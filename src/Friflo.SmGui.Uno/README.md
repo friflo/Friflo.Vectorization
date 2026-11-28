@@ -15,6 +15,7 @@ MainPage.xaml
       Background="{ThemeResource BackgroundBrush}">
 
     <smGui:SkiaGuiControl x:Name="GuiControl" />
+    
 </Page>
 ```
 
