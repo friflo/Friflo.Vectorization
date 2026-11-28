@@ -18,6 +18,7 @@ MainPage.xaml
         Title="AvaloniaApp">
         
     <smGui:SkiaGuiControl x:Name="GuiControl"/>
+    
 </Window>
 ```
 

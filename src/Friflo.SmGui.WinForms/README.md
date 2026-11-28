@@ -20,7 +20,7 @@ public partial class Form1 : Form
         // Controls.Add(guiControl);
 
         // guiControl can be added programmatically of via WinForms Designer
-        guiControl.CreateGuiApp(backend => new BasicGuiApp(backend), new DefaultGuiAssets());
+        guiControl.CreateGuiApp(backend => new MyGuiApp(backend), new DefaultGuiAssets());
     }
 }
 ```

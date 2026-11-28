@@ -16,7 +16,9 @@ MainWindow.xaml
         xmlns:smGui="clr-namespace:Friflo.SmGui.WPF;assembly=Friflo.SmGui.WPF"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
+
     <smGui:SkiaGuiElement x:Name="GuiElement"/>
+    
 </Window>
 ```
 
