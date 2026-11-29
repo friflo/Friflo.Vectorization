@@ -1,9 +1,8 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
-
-using System.Windows.Forms;
+using System.Windows;
+using System.Windows.Input;
 
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable CheckNamespace
@@ -14,23 +13,22 @@ namespace Friflo.SmGui.WPF;
 public static class WpfInputMouse
 {
     [Public]
-    public static void UpdateInput(SmGuiBackend backend, Control control)
+    public static void UpdateInput(SmGuiBackend backend, IInputElement element)
     {
         // --- mouse events
-        var mouse = control.PointToClient(Cursor.Position);
-        var buttons = Control.MouseButtons;
-        backend.AddMousePositionState(mouse.X, mouse.Y);
-        backend.AddMouseButtonState(SmMouseButton.Left,     (buttons & MouseButtons.Left)     != 0);
-        backend.AddMouseButtonState(SmMouseButton.Right,    (buttons & MouseButtons.Right)    != 0);
-        backend.AddMouseButtonState(SmMouseButton.Middle,   (buttons & MouseButtons.Middle)   != 0);
-        backend.AddMouseButtonState(SmMouseButton.X1,       (buttons & MouseButtons.XButton1) != 0);
-        backend.AddMouseButtonState(SmMouseButton.X2,       (buttons & MouseButtons.XButton2) != 0);
+        var mouse = Mouse.GetPosition(element);
+        backend.AddMousePositionState((float)mouse.X, (float)mouse.Y);
+        backend.AddMouseButtonState(SmMouseButton.Left,     Mouse.LeftButton    == MouseButtonState.Pressed);
+        backend.AddMouseButtonState(SmMouseButton.Right,    Mouse.RightButton   == MouseButtonState.Pressed);
+        backend.AddMouseButtonState(SmMouseButton.Middle,   Mouse.MiddleButton  == MouseButtonState.Pressed);
+        backend.AddMouseButtonState(SmMouseButton.X1,       Mouse.XButton1      == MouseButtonState.Pressed);
+        backend.AddMouseButtonState(SmMouseButton.X2,       Mouse.XButton2      == MouseButtonState.Pressed);
     }
     
     private static MouseCursor _mouseCursor;
     
     [Public]
-    public static void SetMouseCursor(SmGuiBackend backend, Control control)
+    public static void SetMouseCursor(SmGuiBackend backend, FrameworkElement element)
     {
         var cursor = backend.input.CurrentCursor;
         if (cursor == _mouseCursor) {
@@ -38,8 +36,8 @@ public static class WpfInputMouse
         }
         _mouseCursor = cursor;
             
-        var winCursor = cursor switch  {
-            MouseCursor.Arrow       => Cursors.Default,
+        var wpfCursor = cursor switch {
+            MouseCursor.Arrow       => Cursors.Arrow,
             MouseCursor.ResizeN     => Cursors.SizeNS,
             MouseCursor.ResizeS     => Cursors.SizeNS,
             MouseCursor.ResizeE     => Cursors.SizeWE,
@@ -48,10 +46,10 @@ public static class WpfInputMouse
             MouseCursor.ResizeSE    => Cursors.SizeNWSE,
             MouseCursor.ResizeNE    => Cursors.SizeNESW,
             MouseCursor.ResizeSW    => Cursors.SizeNESW,
-            _                       => Cursors.Default
+            _                       => Cursors.Arrow
         };
-        control.Cursor = winCursor;
+        element.Cursor = wpfCursor;
     }
 }
 
-#endif
+

@@ -9,12 +9,17 @@ using SkiaSharp;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WPF;
 
+/// Annotated classes and methods must be public to enable custom <see cref="SkiaGuiElement"/> implementations.
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+internal sealed class PublicAttribute : Attribute;
+
 
 public sealed class SkiaGuiElement : FrameworkElement, IDisposable
 {
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
+    private WpfInputKeys?           inputKeys;
 
     private SKBitmap?               skBitmap;
     private SKCanvas?               skCanvas;
@@ -22,12 +27,15 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
 
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
     {
+        Focusable = true; // todo remove
+        
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
         guiBackend  = new SkiaSharpGuiBackend(assets);
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
+        inputKeys   = new WpfInputKeys(this, guiBackend);
     }
 
     protected override void OnRender(DrawingContext drawingContext)
@@ -47,9 +55,11 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
         skCanvas?.Clear(color.AsSkColor());
 
         if (guiBackend != null && batch != null) {
+            WpfInputMouse.UpdateInput(guiBackend, this);
             guiBackend.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
+            WpfInputMouse.SetMouseCursor(guiBackend, this);
         }
 
         // Copy BGRA8888 pixels into WPF WriteableBitmap
@@ -72,6 +82,8 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
 
     public void Dispose()
     {
+        inputKeys?.Dispose();
+        inputKeys = null;
         uiBitmap = null;
         skCanvas?.Dispose();
         skCanvas = null;

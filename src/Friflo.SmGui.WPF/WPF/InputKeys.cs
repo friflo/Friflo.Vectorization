@@ -1,9 +1,8 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
-
-using System.Windows.Forms;
+using System.Windows;
+using System.Windows.Input;
 
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable CheckNamespace
@@ -13,66 +12,60 @@ namespace Friflo.SmGui.WPF;
 [Public]
 public class WpfInputKeys
 {
-    private readonly    SmGuiBackend    backend;
-    private readonly    Control         control;
-    
-    internal WpfInputKeys(Control control, SmGuiBackend backend) {
-        this.backend = backend;
-        this.control = control;
-        control.KeyDown         += HandleKeyDown;
-        control.KeyUp           += HandleKeyUp;
-        control.PreviewKeyDown  += HandlePreviewKeyDown;
-    }
-    
-    internal void Dispose() {
-        control.KeyDown         -= HandleKeyDown;
-        control.KeyUp           -= HandleKeyUp;
-        control.PreviewKeyDown  -= HandlePreviewKeyDown;
-    }
-    
-    private static void HandlePreviewKeyDown(object? sender, PreviewKeyDownEventArgs e)
+    private readonly SmGuiBackend backend;
+    private readonly UIElement element;
+
+    internal WpfInputKeys(UIElement element, SmGuiBackend backend)
     {
-        if (e.KeyCode is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Tab) {
-            e.IsInputKey = true;
-        }
+        this.backend = backend;
+        this.element = element;
+        element.KeyDown += HandleKeyDown;
+        element.KeyUp   += HandleKeyUp;
     }
-    
+
+    internal void Dispose()
+    {
+        element.KeyDown -= HandleKeyDown;
+        element.KeyUp   -= HandleKeyUp;
+    }
+
     private void HandleKeyDown(object? sender, KeyEventArgs e)
     {
-        if (TryMapKey(e.KeyCode, out var keyCode)) {
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (TryMapKey(key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = true };
             backend.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
         }
     }
-    
+
     private void HandleKeyUp(object? sender, KeyEventArgs e)
     {
-        if (TryMapKey(e.KeyCode, out var keyCode)) {
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (TryMapKey(key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = false };
             backend.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
         }
     }
-    
-    private static bool TryMapKey(Keys winKey, out KeyCode keyCode)
+
+    private static bool TryMapKey(Key wpfKey, out KeyCode keyCode)
     {
-        if (winKey == Keys.None) {
+        if (wpfKey == Key.None) {
             keyCode = default;
             return false;
         }
-        keyCode = winKey switch {
-            Keys.Tab    => KeyCode.Tab,
-            Keys.Enter  => KeyCode.Return,
-            Keys.Space  => KeyCode.Space,
+        keyCode = wpfKey switch {
+            Key.Tab => KeyCode.Tab,
+            Key.Enter => KeyCode.Return,
+            Key.Space => KeyCode.Space,
             //
-            Keys.Left   => KeyCode.Left,
-            Keys.Right  => KeyCode.Right,
-            Keys.Up     => KeyCode.Up,
-            Keys.Down   => KeyCode.Down,
+            Key.Left => KeyCode.Left,
+            Key.Right => KeyCode.Right,
+            Key.Up => KeyCode.Up,
+            Key.Down => KeyCode.Down,
 
-            _           => default,
+            _ => default,
         };
         return keyCode != default;
     }
 }
 
-#endif
