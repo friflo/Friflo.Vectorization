@@ -51,6 +51,8 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         inputKeys   = new WpfInputKeys(this, guiBackend);
+        
+        guiBackend.SetClientActions(new WpfClientAction(this));
     }
 
     private void StepFrame()

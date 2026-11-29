@@ -1,41 +1,54 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
-
 using System;
-using Microsoft.Xna.Framework;
+using System.Windows;
+
 
 // ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.WPF;
 
+
 public sealed class WpfClientAction : ClientAction
 {
-    private readonly Game game;
-    private readonly GraphicsDeviceManager graphics;
+    private readonly    FrameworkElement    element;
+    private             WindowStyle         previousWindowStyle = WindowStyle.SingleBorderWindow;
+    private             WindowState         previousWindowState = WindowState.Normal;
+    private             ResizeMode          previousResizeMode  = ResizeMode.CanResize;
+    private             bool                isFullscreen;
 
-    public WpfClientAction(Game game, GraphicsDeviceManager graphics)
+    public WpfClientAction(FrameworkElement element)
     {
-        this.game = game;
-        this.graphics = graphics;
+        this.element = element;
     }
 
     public override void SetDisplayMode(SmDisplayMode mode)
     {
-        game.GraphicsDevice.SetRenderTarget(null);
+        var window = GetWindow();
+        if (window == null) {
+            return;
+        }
+        // Toggle borderless fullscreen on the hosting WPF window
         switch (mode) {
             case SmDisplayMode.Fullscreen:
-                if (!graphics.IsFullScreen) {
-                    graphics.IsFullScreen = true;
-                    graphics.ApplyChanges();
+                if (!isFullscreen) {
+                    previousWindowStyle = window.WindowStyle;
+                    previousWindowState = window.WindowState;
+                    previousResizeMode = window.ResizeMode;
+                    window.WindowStyle = WindowStyle.None;
+                    window.ResizeMode = ResizeMode.NoResize;
+                    window.WindowState = WindowState.Maximized;
+                    isFullscreen = true;
                 }
                 break;
             case SmDisplayMode.Windowed:
-                if (graphics.IsFullScreen) {
-                    graphics.IsFullScreen = false;
-                    graphics.ApplyChanges();
+                if (isFullscreen) {
+                    window.WindowStyle = previousWindowStyle;
+                    window.ResizeMode = previousResizeMode;
+                    window.WindowState = previousWindowState;
+                    isFullscreen = false;
                 }
                 break;
         }
@@ -43,13 +56,20 @@ public sealed class WpfClientAction : ClientAction
 
     public override void SetWindowTitle(ReadOnlySpan<char> value)
     {
-        game.Window.Title = value.ToString();
+        var window = GetWindow();
+        window?.Title = value.ToString();
     }
 
     public override void CloseWindow()
     {
-        game.Exit();
+        var window = GetWindow();
+        window?.Close();
+    }
+
+    private Window? GetWindow()
+    {
+        return Window.GetWindow(element);
     }
 }
 
-#endif
+
