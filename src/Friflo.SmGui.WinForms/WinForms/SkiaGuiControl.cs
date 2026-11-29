@@ -6,8 +6,10 @@ using System.Windows.Forms;
 using Friflo.SmGui.SkiaSharp;
 using SkiaSharp;
 
+// ReSharper disable EmptyConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WinForms;
+
 
 public class SkiaGuiControl : Control
 {
@@ -21,7 +23,14 @@ public class SkiaGuiControl : Control
     
     private readonly bool           isInDesignMode = LicenseManager.UsageMode == LicenseUsageMode.Designtime;
 
-    public SkiaGuiControl() {
+    public SkiaGuiControl() { }
+    
+    protected override void OnCreateControl()
+    {
+        base.OnCreateControl();
+        if (isInDesignMode) {
+            return;
+        }
         // Reduce flicker during repeated OnPaint repaints
         DoubleBuffered = true;
     }
@@ -48,20 +57,16 @@ public class SkiaGuiControl : Control
 
         EnsureBuffers(width, height);
 
-        var color = app?.ClearValue ?? Color32.Transparent;
-        skCanvas?.Clear(color.AsSkColor());
-
-        if (guiBackend != null && batch != null) {
+        if (guiBackend != null && batch != null && skCanvas != null) {
+            var color = app?.ClearValue ?? Color32.Transparent;
+            skCanvas.Clear(color.AsSkColor());
             guiBackend.NewFrame();
             app?.RenderApp(batch, width, height);
             batch.DrawCommandList(skCanvas, 0, 0, width, height);
         }
 
         // Copy BGRA pixel buffer in a single Span.CopyTo call
-        var bmpData = gdiBitmap!.LockBits(
-            new Rectangle(0, 0, width, height),
-            ImageLockMode.WriteOnly,
-            PixelFormat.Format32bppPArgb);
+        var bmpData = gdiBitmap!.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
 
         try {
             int byteLength = width * height * 4;
