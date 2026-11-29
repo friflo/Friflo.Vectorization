@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Friflo.SmGui.SkiaSharp;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -20,26 +21,29 @@ internal sealed class PublicAttribute : Attribute;
 [Public]
 public sealed class SkiaGuiControl : ContentControl, IDisposable
 {
-    private SkiaSharpGuiBackend?    guiBackend;
-    private SkiaSharpBatch?         batch;
-    private SmGuiApp?               app;
-    private UnoInputKeys?           inputKeys;
+    private             SkiaSharpGuiBackend?    guiBackend;
+    private             SkiaSharpBatch?         batch;
+    private             SmGuiApp?               app;
+    private             UnoInputKeys?           inputKeys;
+    private             UnoInputMouse?          inputMouse;
     //
-    private readonly Image          uiImage = new() { Stretch = Stretch.Fill };
-    private SKBitmap?               skBitmap;
-    private SKCanvas?               skCanvas;
-    private WriteableBitmap?        uiBitmap;
-    private byte[]?                 pixelBuffer;
-    private int                     pixelWidth;
-    private int                     pixelHeight;
+    private readonly    Image                   uiImage = new() { Stretch = Stretch.Fill };
+    private             SKBitmap?               skBitmap;
+    private             SKCanvas?               skCanvas;
+    private             WriteableBitmap?        uiBitmap;
+    private             byte[]?                 pixelBuffer;
+    private             int                     pixelWidth;
+    private             int                     pixelHeight;
+    
+    internal            InputCursor             Cursor  { get => ProtectedCursor; set => ProtectedCursor = value; }
 
     public SkiaGuiControl()
     {
         // Attach Image directly as content instead of using a ControlTemplate
-        Content = uiImage;
+        Content     = uiImage;
         SizeChanged += OnSizeChanged;
-        Loaded += OnLoaded;
-        Unloaded += OnUnloaded;
+        Loaded      += OnLoaded;
+        Unloaded    += OnUnloaded;
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -51,7 +55,8 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         
-        inputKeys = new UnoInputKeys(this, guiBackend);
+        inputKeys   = new UnoInputKeys(this, guiBackend);
+        inputMouse  = new UnoInputMouse(this, guiBackend);
         // UnoInput.AttachPointerGestures(canvasView, guiBackend);
     }
 
@@ -110,7 +115,7 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
             guiBackend.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
-            // UnoCursor.SetMouseCursor(guiBackend, this);
+            UnoInputMouse.SetMouseCursor(guiBackend, this);
         }
         
         // using var paint = new SKPaint { Color = SKColors.DodgerBlue, IsAntialias = true, Style = SKPaintStyle.Fill };
@@ -129,10 +134,12 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
     public void Dispose()
     {
         SizeChanged -= OnSizeChanged;
-        Loaded -= OnLoaded;
-        Unloaded -= OnUnloaded;
+        Loaded      -= OnLoaded;
+        Unloaded    -= OnUnloaded;
         CompositionTarget.Rendering -= OnRendering;
 
+        inputMouse?.Dispose();
+        inputMouse = null;
         inputKeys?.Dispose();
         inputKeys = null;
         skCanvas?.Dispose();
