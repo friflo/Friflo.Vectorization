@@ -12,6 +12,7 @@ using System.Windows.Forms;
 namespace Friflo.SmGui.WinForms;
 
 
+[Public]
 public sealed class WinFormsClientAction : ClientAction
 {
     private readonly Control control;

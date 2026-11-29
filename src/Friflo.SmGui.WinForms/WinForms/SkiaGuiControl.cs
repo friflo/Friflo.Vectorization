@@ -13,6 +13,12 @@ using SkiaSharp;
 namespace Friflo.SmGui.WinForms;
 
 
+/// Annotated classes and methods must be public to enable custom <see cref="SkiaGuiControl"/> implementations.
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+internal sealed class PublicAttribute : Attribute;
+
+
+[Public]
 public class SkiaGuiControl : Control
 {
     private SkiaSharpGuiBackend?    guiBackend;

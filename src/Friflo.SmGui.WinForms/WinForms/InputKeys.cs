@@ -8,6 +8,7 @@ using System.Windows.Forms;
 namespace Friflo.SmGui.WinForms;
 
 
+[Public]
 public class WinFormsInputKeys
 {
     private readonly    SmGuiBackend    backend;

@@ -8,8 +8,10 @@ using System.Windows.Forms;
 namespace Friflo.SmGui.WinForms;
 
 
+[Public]
 public static class WinFormsInputMouse
 {
+    [Public]
     public static void UpdateInput(SmGuiBackend backend, Control control)
     {
         // --- mouse events
@@ -25,6 +27,7 @@ public static class WinFormsInputMouse
     
     private static MouseCursor _mouseCursor;
     
+    [Public]
     public static void SetMouseCursor(SmGuiBackend backend, Control control)
     {
         var cursor = backend.input.CurrentCursor;
