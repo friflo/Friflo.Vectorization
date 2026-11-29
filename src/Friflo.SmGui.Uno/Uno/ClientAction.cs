@@ -1,55 +1,85 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
-
 using System;
-using Microsoft.Xna.Framework;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
 
 // ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Uno;
 
+
 public sealed class UnoClientAction : ClientAction
 {
-    private readonly Game game;
-    private readonly GraphicsDeviceManager graphics;
+    private readonly Window window;
+    private readonly AppWindow? appWindow;
 
-    public UnoClientAction(Game game, GraphicsDeviceManager graphics)
+    public UnoClientAction(Window window)
     {
-        this.game = game;
-        this.graphics = graphics;
+        this.window = window;
+        appWindow = window.AppWindow;
     }
 
     public override void SetDisplayMode(SmDisplayMode mode)
     {
-        game.GraphicsDevice.SetRenderTarget(null);
-        switch (mode) {
-            case SmDisplayMode.Fullscreen:
-                if (!graphics.IsFullScreen) {
-                    graphics.IsFullScreen = true;
-                    graphics.ApplyChanges();
-                }
-                break;
-            case SmDisplayMode.Windowed:
-                if (graphics.IsFullScreen) {
-                    graphics.IsFullScreen = false;
-                    graphics.ApplyChanges();
-                }
-                break;
+        if (appWindow == null) {
+            return;
+        }
+        try {
+            switch (mode) {
+                case SmDisplayMode.Fullscreen:
+                    if (appWindow.Presenter.Kind != AppWindowPresenterKind.FullScreen) {
+                        appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+                    }
+                    break;
+                case SmDisplayMode.Windowed:
+                    if (appWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen) {
+                        appWindow.SetPresenter(AppWindowPresenterKind.Default);
+                    }
+                    break;
+            }
+        }
+        catch (NotImplementedException) {
+            // Some non-desktop or web targets do not support presenter switching
+        }
+        catch (PlatformNotSupportedException) {
+            // Ignore unsupported display mode changes on restricted targets
         }
     }
 
     public override void SetWindowTitle(ReadOnlySpan<char> value)
     {
-        game.Window.Title = value.ToString();
+        var title = value.ToString();
+        if (appWindow != null) {
+            try {
+                appWindow.Title = title;
+                return;
+            }
+            catch (NotImplementedException) {
+                // Fall back to Window.Title if AppWindow.Title is not implemented
+            }
+        }
+        window.Title = title;
     }
 
     public override void CloseWindow()
     {
-        game.Exit();
+        if (appWindow != null) {
+            try {
+                appWindow.Destroy();
+                return;
+            }
+            catch (NotImplementedException) {
+                // Fall back to Window.Close() when AppWindow.Destroy is unavailable
+            }
+            catch (PlatformNotSupportedException) {
+                // Fall back to Window.Close() on targets without window destruction
+            }
+        }
+        window.Close();
     }
 }
 
-#endif
+
