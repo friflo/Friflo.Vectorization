@@ -1,41 +1,45 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
-
 using System;
-using Microsoft.Xna.Framework;
+using Avalonia.Controls;
+using Avalonia.Threading;
 
-// ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Avalonia;
 
+
 public sealed class AvaloniaClientAction : ClientAction
 {
-    private readonly Game game;
-    private readonly GraphicsDeviceManager graphics;
+    private readonly Control control;
 
-    public AvaloniaClientAction(Game game, GraphicsDeviceManager graphics)
-    {
-        this.game = game;
-        this.graphics = graphics;
+    public AvaloniaClientAction(Control control) {
+        this.control = control;
     }
+    
+    private Window? GetWindow() => TopLevel.GetTopLevel(control) as Window;
 
     public override void SetDisplayMode(SmDisplayMode mode)
     {
-        game.GraphicsDevice.SetRenderTarget(null);
+        var window = GetWindow();
+        if (window == null) {
+            return;
+        }
         switch (mode) {
             case SmDisplayMode.Fullscreen:
-                if (!graphics.IsFullScreen) {
-                    graphics.IsFullScreen = true;
-                    graphics.ApplyChanges();
+                if (window.WindowState != WindowState.FullScreen) {
+                    Dispatcher.UIThread.Post(() => {
+                        window.WindowState = WindowState.FullScreen;
+                    });
+                    
                 }
                 break;
             case SmDisplayMode.Windowed:
-                if (graphics.IsFullScreen) {
-                    graphics.IsFullScreen = false;
-                    graphics.ApplyChanges();
+                if (window.WindowState == WindowState.FullScreen) {
+                    Dispatcher.UIThread.Post(() => {
+                        window.WindowState = WindowState.Normal;
+                    });
                 }
                 break;
         }
@@ -43,13 +47,17 @@ public sealed class AvaloniaClientAction : ClientAction
 
     public override void SetWindowTitle(ReadOnlySpan<char> value)
     {
-        game.Window.Title = value.ToString();
+        GetWindow()?.Title = value.ToString();
     }
 
     public override void CloseWindow()
     {
-        game.Exit();
+        var window = GetWindow();
+        if (window == null) {
+            return;
+        }
+        // Defer closing outside the active render/input pass
+        Dispatcher.UIThread.Post(window.Close);
     }
 }
 
-#endif

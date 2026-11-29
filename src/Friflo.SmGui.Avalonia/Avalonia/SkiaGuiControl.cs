@@ -36,9 +36,13 @@ public sealed class SkiaGuiControl : Control, IDisposable
     
     public SkiaGuiControl() {
         Focusable = true;
-        idleLoop = new AvaloniaIdleLoop(this, InvalidateVisual);
+        idleLoop = new AvaloniaIdleLoop(this, InvalidateControl);
         AttachedToVisualTree    += (_, _) => idleLoop?.Attach();
         DetachedFromVisualTree  += (_, _) => idleLoop?.Detach();
+    }
+    
+    private void InvalidateControl() {
+        InvalidateVisual();
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -52,6 +56,8 @@ public sealed class SkiaGuiControl : Control, IDisposable
         
         inputMouse  = new AvaloniaInputMouse(this, guiBackend);
         inputKeys   = new AvaloniaInputKeys(this, guiBackend);
+
+        guiBackend.SetClientActions(new AvaloniaClientAction(this));
     }
 
     public override void Render(DrawingContext context)
