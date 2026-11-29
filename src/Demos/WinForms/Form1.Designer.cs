@@ -31,6 +31,7 @@ partial class Form1
         // 
         // guiControl
         // 
+        guiControl.BackColor = System.Drawing.Color.AntiqueWhite;
         guiControl.Dock = System.Windows.Forms.DockStyle.Fill;
         guiControl.Location = new System.Drawing.Point(0, 0);
         guiControl.Name = "guiControl";

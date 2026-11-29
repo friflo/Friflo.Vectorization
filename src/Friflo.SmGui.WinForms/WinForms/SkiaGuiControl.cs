@@ -2,13 +2,11 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Friflo.SmGui.SkiaSharp;
 using SkiaSharp;
 
 // ReSharper disable MergeIntoPattern
-// ReSharper disable EmptyConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WinForms;
 
@@ -25,15 +23,17 @@ public class SkiaGuiControl : Control
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
     private WinFormsInputKeys?      inputKeys;
+    private WinFormsIdleLoop?       idleLoop;
     
     private SKBitmap?               bitmap;
     private SKCanvas?               skCanvas;
     private Bitmap?                 gdiBitmap;
     
     private readonly bool           isInDesignMode = LicenseManager.UsageMode == LicenseUsageMode.Designtime;
-    private bool                    isLoopAttached;
 
-    public SkiaGuiControl() { }
+    public SkiaGuiControl() {
+        idleLoop = new WinFormsIdleLoop(this, StepFrame);
+    }
     
     protected override void OnCreateControl()
     {
@@ -55,8 +55,8 @@ public class SkiaGuiControl : Control
         guiBackend.SetClientActions(new WinFormsClientAction(this));
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
-        // ValoniaInput.AttachPointerGestures(canvasView, guiBackend);
-        inputKeys = new WinFormsInputKeys(this, guiBackend);
+
+        inputKeys   = new WinFormsInputKeys(this, guiBackend);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -118,10 +118,8 @@ public class SkiaGuiControl : Control
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
-            if (isLoopAttached) {
-                Application.Idle -= OnApplicationIdle;
-                isLoopAttached = false;
-            }
+            idleLoop?.Dispose();
+            idleLoop = null;
             inputKeys?.Dispose();
             inputKeys = null;
             skCanvas?.Dispose();
@@ -138,29 +136,16 @@ public class SkiaGuiControl : Control
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        if (isInDesignMode || isLoopAttached) {
+        if (isInDesignMode) {
             return;
         }
-        // Drive the main-thread render loop when the UI message queue is idle
-        Application.Idle += OnApplicationIdle;
-        isLoopAttached = true;
+        idleLoop?.Attach();
     }
 
     protected override void OnHandleDestroyed(EventArgs e)
     {
-        if (isLoopAttached) {
-            Application.Idle -= OnApplicationIdle;
-            isLoopAttached = false;
-        }
+        idleLoop?.Detach();
         base.OnHandleDestroyed(e);
-    }
-
-    private void OnApplicationIdle(object? sender, EventArgs e)
-    {
-        // Yield as soon as new Windows messages arrive so UI input stays responsive
-        while (IsHandleCreated && Visible && !IsDisposed && AppStillIdle()) {
-            StepFrame();
-        }
     }
 
     private void StepFrame()
@@ -174,26 +159,5 @@ public class SkiaGuiControl : Control
         WinFormsInputMouse.SetMouseCursor(guiBackend, this);
         Invalidate();
     }
-
-
-    private static bool AppStillIdle()
-    {
-        return !PeekMessage(out _, IntPtr.Zero, 0, 0, 0);
-    }
-    
-    [DllImport("user32.dll")]
-    private static extern bool PeekMessage(out NativeMessage lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
-
-#pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
-    private struct NativeMessage
-    {
-        public IntPtr   handle;
-        public uint     msg;
-        public IntPtr   wParam;
-        public IntPtr   lParam;
-        public uint     time;
-        public Point    point;
-    }
 #endregion
-
 }
