@@ -27,12 +27,15 @@ public sealed class SkiaGuiControl : Control, IDisposable
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
     private AvaloniaInputMouse?     inputMouse;
+    private AvaloniaInputKeys?      inputKeys;
     
     private SKBitmap?               skBitmap;
     private SKCanvas?               skCanvas;
     private WriteableBitmap?        uiBitmap;
     
-    public SkiaGuiControl() { }
+    public SkiaGuiControl() {
+        Focusable = true;
+    }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
     {
@@ -44,6 +47,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         app         = createGuiApp(guiBackend);
         
         inputMouse  = new AvaloniaInputMouse(this, guiBackend);
+        inputKeys   = new AvaloniaInputKeys(this, guiBackend);
     }
 
     public override void Render(DrawingContext context)
@@ -77,6 +81,8 @@ public sealed class SkiaGuiControl : Control, IDisposable
 
     public void Dispose()
     {
+        inputKeys?.Dispose();
+        inputKeys = null;
         inputMouse?.Dispose();
         inputMouse= null;
         uiBitmap?.Dispose();
