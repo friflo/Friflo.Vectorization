@@ -26,6 +26,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
+    private AvaloniaInputMouse?     inputMouse;
     
     private SKBitmap?               skBitmap;
     private SKCanvas?               skCanvas;
@@ -41,7 +42,8 @@ public sealed class SkiaGuiControl : Control, IDisposable
         guiBackend  = new SkiaSharpGuiBackend(assets);
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
-        // ValoniaInput.AttachPointerGestures(canvasView, guiBackend);
+        
+        inputMouse  = new AvaloniaInputMouse(this, guiBackend);
     }
 
     public override void Render(DrawingContext context)
@@ -64,7 +66,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
             guiBackend.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
-            // AvaloniaCursor.SetMouseCursor(guiBackend, this);
+            AvaloniaInputMouse.SetMouseCursor(guiBackend, this);
         }
         // using var paint = new SKPaint { Color = SKColors.DodgerBlue, IsAntialias = true };
         // canvas.DrawCircle((float)(bounds.Width * 0.5), (float)(bounds.Height * 0.5), 40f, paint);
@@ -75,6 +77,8 @@ public sealed class SkiaGuiControl : Control, IDisposable
 
     public void Dispose()
     {
+        inputMouse?.Dispose();
+        inputMouse= null;
         uiBitmap?.Dispose();
         uiBitmap = null;
         skCanvas?.Dispose();
