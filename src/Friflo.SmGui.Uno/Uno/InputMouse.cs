@@ -6,6 +6,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 
+// ReSharper disable InconsistentNaming
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Uno;
@@ -90,6 +91,12 @@ public sealed class UnoInputMouse
         };
     }
 
+    private static readonly InputCursor CursorArrow         = InputSystemCursor.Create(InputSystemCursorShape.Arrow);
+    private static readonly InputCursor CursorResizeNS      = InputSystemCursor.Create(InputSystemCursorShape.SizeNorthSouth);
+    private static readonly InputCursor CursorResizeEW      = InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast);
+    private static readonly InputCursor CursorResizeNWSE    = InputSystemCursor.Create(InputSystemCursorShape.SizeNorthwestSoutheast);
+    private static readonly InputCursor CursorResizeNESW    = InputSystemCursor.Create(InputSystemCursorShape.SizeNortheastSouthwest);
+
     [Public]
     public static void SetMouseCursor(SmGuiBackend backend, SkiaGuiControl control)
     {
@@ -99,17 +106,14 @@ public sealed class UnoInputMouse
         }
         _mouseCursor = cursor;
 
+        // Reuse static cursor fields without dictionary overhead
         var unoCursor = cursor switch {
-            MouseCursor.Arrow       => InputSystemCursor.Create(InputSystemCursorShape.Arrow),
-            MouseCursor.ResizeN     => InputSystemCursor.Create(InputSystemCursorShape.SizeNorthSouth),
-            MouseCursor.ResizeS     => InputSystemCursor.Create(InputSystemCursorShape.SizeNorthSouth),
-            MouseCursor.ResizeE     => InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast),
-            MouseCursor.ResizeW     => InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast),
-            MouseCursor.ResizeNW    => InputSystemCursor.Create(InputSystemCursorShape.SizeNorthwestSoutheast),
-            MouseCursor.ResizeSE    => InputSystemCursor.Create(InputSystemCursorShape.SizeNorthwestSoutheast),
-            MouseCursor.ResizeNE    => InputSystemCursor.Create(InputSystemCursorShape.SizeNortheastSouthwest),
-            MouseCursor.ResizeSW    => InputSystemCursor.Create(InputSystemCursorShape.SizeNortheastSouthwest),
-            _                       => InputSystemCursor.Create(InputSystemCursorShape.Arrow)
+            MouseCursor.Arrow                               => CursorArrow,
+            MouseCursor.ResizeN  or MouseCursor.ResizeS     => CursorResizeNS,
+            MouseCursor.ResizeE  or MouseCursor.ResizeW     => CursorResizeEW,
+            MouseCursor.ResizeNW or MouseCursor.ResizeSE    => CursorResizeNWSE,
+            MouseCursor.ResizeNE or MouseCursor.ResizeSW    => CursorResizeNESW,
+            _                                               => CursorArrow
         };
         control.Cursor = unoCursor;
     }

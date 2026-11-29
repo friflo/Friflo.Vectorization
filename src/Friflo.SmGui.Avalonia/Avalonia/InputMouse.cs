@@ -5,6 +5,7 @@ using System.Numerics;
 using Avalonia.Controls;
 using Avalonia.Input;
 
+// ReSharper disable InconsistentNaming
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Avalonia;
@@ -88,6 +89,14 @@ public sealed class AvaloniaInputMouse
         };
     }
 
+    private static readonly Cursor CursorArrow       = new(StandardCursorType.Arrow);
+    private static readonly Cursor CursorResizeNS    = new(StandardCursorType.SizeNorthSouth);
+    private static readonly Cursor CursorResizeEW    = new(StandardCursorType.SizeWestEast);
+    private static readonly Cursor CursorResizeNW    = new(StandardCursorType.TopLeftCorner);
+    private static readonly Cursor CursorResizeSE    = new(StandardCursorType.BottomRightCorner);
+    private static readonly Cursor CursorResizeNE    = new(StandardCursorType.TopRightCorner);
+    private static readonly Cursor CursorResizeSW    = new(StandardCursorType.BottomLeftCorner);
+
     [Public]
     public static void SetMouseCursor(SmGuiBackend backend, Control control)
     {
@@ -97,17 +106,16 @@ public sealed class AvaloniaInputMouse
         }
         _mouseCursor = cursor;
 
+        // Reuse static Cursor instances without per-change allocations
         var avaloniaCursor = cursor switch {
-            MouseCursor.Arrow       => new Cursor(StandardCursorType.Arrow),
-            MouseCursor.ResizeN     => new Cursor(StandardCursorType.SizeNorthSouth),
-            MouseCursor.ResizeS     => new Cursor(StandardCursorType.SizeNorthSouth),
-            MouseCursor.ResizeE     => new Cursor(StandardCursorType.SizeWestEast),
-            MouseCursor.ResizeW     => new Cursor(StandardCursorType.SizeWestEast),
-            MouseCursor.ResizeNW    => new Cursor(StandardCursorType.TopLeftCorner),
-            MouseCursor.ResizeSE    => new Cursor(StandardCursorType.BottomRightCorner),
-            MouseCursor.ResizeNE    => new Cursor(StandardCursorType.TopRightCorner),
-            MouseCursor.ResizeSW    => new Cursor(StandardCursorType.BottomLeftCorner),
-            _                       => new Cursor(StandardCursorType.Arrow)
+            MouseCursor.Arrow                           => CursorArrow,
+            MouseCursor.ResizeN or MouseCursor.ResizeS  => CursorResizeNS,
+            MouseCursor.ResizeE or MouseCursor.ResizeW  => CursorResizeEW,
+            MouseCursor.ResizeNW                        => CursorResizeNW,
+            MouseCursor.ResizeSE                        => CursorResizeSE,
+            MouseCursor.ResizeNE                        => CursorResizeNE,
+            MouseCursor.ResizeSW                        => CursorResizeSW,
+            _                                           => CursorArrow
         };
         control.Cursor = avaloniaCursor;
     }
