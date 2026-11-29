@@ -1,21 +1,20 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
-
-using System.Windows;
-using System.Windows.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable CheckNamespace
-namespace Friflo.SmGui.UNO;
+namespace Friflo.SmGui.Uno;
 
 
 [Public]
 public class UnoInputKeys
 {
-    private readonly SmGuiBackend backend;
-    private readonly UIElement element;
+    private readonly SmGuiBackend   backend;
+    private readonly UIElement      element;
 
     internal UnoInputKeys(UIElement element, SmGuiBackend backend)
     {
@@ -31,44 +30,39 @@ public class UnoInputKeys
         element.KeyUp   -= HandleKeyUp;
     }
 
-    private void HandleKeyDown(object? sender, KeyEventArgs e)
+    private void HandleKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        var key = e.Key == Key.System ? e.SystemKey : e.Key;
-        if (TryMapKey(key, out var keyCode)) {
+        if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = true };
             backend.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
         }
     }
 
-    private void HandleKeyUp(object? sender, KeyEventArgs e)
+    private void HandleKeyUp(object sender, KeyRoutedEventArgs e)
     {
-        var key = e.Key == Key.System ? e.SystemKey : e.Key;
-        if (TryMapKey(key, out var keyCode)) {
+        if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = false };
             backend.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
         }
     }
 
-    private static bool TryMapKey(Key wpfKey, out KeyCode keyCode)
+    private static bool TryMapKey(VirtualKey unoKey, out KeyCode keyCode)
     {
-        if (wpfKey == Key.None) {
+        if (unoKey == VirtualKey.None) {
             keyCode = default;
             return false;
         }
-        keyCode = wpfKey switch {
-            Key.Tab => KeyCode.Tab,
-            Key.Enter => KeyCode.Return,
-            Key.Space => KeyCode.Space,
-            //
-            Key.Left => KeyCode.Left,
-            Key.Right => KeyCode.Right,
-            Key.Up => KeyCode.Up,
-            Key.Down => KeyCode.Down,
+        keyCode = unoKey switch {
+            VirtualKey.Tab    => KeyCode.Tab,
+            VirtualKey.Enter  => KeyCode.Return,
+            VirtualKey.Space  => KeyCode.Space,
+            VirtualKey.Left   => KeyCode.Left,
+            VirtualKey.Right  => KeyCode.Right,
+            VirtualKey.Up     => KeyCode.Up,
+            VirtualKey.Down   => KeyCode.Down,
 
             _ => default,
         };
         return keyCode != default;
     }
 }
-
-#endif

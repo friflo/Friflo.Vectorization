@@ -23,6 +23,7 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
+    private UnoInputKeys?           inputKeys;
     //
     private readonly Image          uiImage = new() { Stretch = Stretch.Fill };
     private SKBitmap?               skBitmap;
@@ -49,6 +50,8 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
         guiBackend  = new SkiaSharpGuiBackend(assets);
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
+        
+        inputKeys = new UnoInputKeys(this, guiBackend);
         // UnoInput.AttachPointerGestures(canvasView, guiBackend);
     }
 
@@ -130,6 +133,8 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
         Unloaded -= OnUnloaded;
         CompositionTarget.Rendering -= OnRendering;
 
+        inputKeys?.Dispose();
+        inputKeys = null;
         skCanvas?.Dispose();
         skBitmap?.Dispose();
         pixelBuffer = null;
