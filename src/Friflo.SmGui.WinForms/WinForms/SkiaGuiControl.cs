@@ -17,6 +17,7 @@ public class SkiaGuiControl : Control
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
+    private WinFormsInputKeys?      inputKeys;
     
     private SKBitmap?               bitmap;
     private SKCanvas?               skCanvas;
@@ -47,7 +48,7 @@ public class SkiaGuiControl : Control
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         // ValoniaInput.AttachPointerGestures(canvasView, guiBackend);
-        WinFormsInput.Attach(this);
+        inputKeys = new WinFormsInputKeys(this, guiBackend);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -109,6 +110,8 @@ public class SkiaGuiControl : Control
                 Application.Idle -= OnApplicationIdle;
                 isLoopAttached = false;
             }
+            inputKeys?.Dispose();
+            inputKeys = null;
             skCanvas?.Dispose();
             skCanvas = null;
             bitmap?.Dispose();
@@ -154,9 +157,9 @@ public class SkiaGuiControl : Control
             return;
         }
         // Update input, advance SmGui state, and request repaint on the main thread
-        WinFormsInput.UpdateInput(guiBackend, this);
+        WinFormsInputMouse.UpdateInput(guiBackend, this);
         // guiBackend.Update();
-        WinFormsInput.SetMouseCursor(guiBackend, this);
+        WinFormsInputMouse.SetMouseCursor(guiBackend, this);
         Invalidate();
     }
 
