@@ -20,15 +20,30 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
     private WpfInputKeys?           inputKeys;
+    private WpfIdleLoop?            idleLoop;
 
     private SKBitmap?               skBitmap;
     private SKCanvas?               skCanvas;
     private WriteableBitmap?        uiBitmap;
+    
+    public SkiaGuiElement() {
+        Focusable   = true; // support getting key events
+        idleLoop    = new WpfIdleLoop(this, StepFrame);
+        idleLoop.Attach();
+        Loaded      += OnLoaded;
+        Unloaded    += OnUnloaded;
+    }
+    
+    private void OnLoaded(object sender, RoutedEventArgs e) {
+        idleLoop?.Attach();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e) {
+        idleLoop?.Detach();
+    }
 
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
     {
-        Focusable = true; // todo remove
-        
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
@@ -36,6 +51,16 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         inputKeys   = new WpfInputKeys(this, guiBackend);
+    }
+
+    private void StepFrame()
+    {
+        if (guiBackend == null || app == null) {
+            return;
+        }
+        // Update pointer state, advance SmGui frame, and request visual redraw on UI thread
+        WpfInputMouse.UpdateInput(guiBackend, this);
+        InvalidateVisual();
     }
 
     protected override void OnRender(DrawingContext drawingContext)
@@ -54,8 +79,7 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
         var color = app?.ClearValue ?? Color32.Transparent;
         skCanvas?.Clear(color.AsSkColor());
 
-        if (guiBackend != null && batch != null) {
-            WpfInputMouse.UpdateInput(guiBackend, this);
+        if (guiBackend != null && batch != null && skCanvas != null) {
             guiBackend.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
@@ -82,6 +106,10 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
 
     public void Dispose()
     {
+        Loaded      -= OnLoaded;
+        Unloaded    -= OnUnloaded;
+        idleLoop?.Dispose();
+        idleLoop = null;
         inputKeys?.Dispose();
         inputKeys = null;
         uiBitmap = null;
