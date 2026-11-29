@@ -53,10 +53,8 @@ public sealed class SkiaSharpBatch : SmBatch
             Matrix4x4.CreateScale(width * 0.5f, -height * 0.5f, 1f) *
             Matrix4x4.CreateTranslation(x + width * 0.5f, y + height * 0.5f, 0f);
 
-        var vertexBuffer = (SkiaSharpVertexBuffer)gpuVertexBuffer;
-        var indexBuffer  = (SkiaSharpIndexBuffer) gpuIndexBuffer;
-        var vertices = vertexBuffer.Memory.Span;
-        var indices  = indexBuffer. Memory.Span;
+        var vertices = gpuVertexBuffer.Memory.Span;
+        var indices  = gpuIndexBuffer. Memory.Span;
         
         if (positionsBuffer.Length < vertices.Length) {
             var newLen = (int)(vertices.Length * 1.3);
