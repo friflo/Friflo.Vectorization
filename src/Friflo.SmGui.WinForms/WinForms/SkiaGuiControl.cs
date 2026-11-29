@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Friflo.SmGui.SkiaSharp;
 using SkiaSharp;
@@ -22,6 +23,7 @@ public class SkiaGuiControl : Control
     private Bitmap?                 gdiBitmap;
     
     private readonly bool           isInDesignMode = LicenseManager.UsageMode == LicenseUsageMode.Designtime;
+    private bool                    isLoopAttached;
 
     public SkiaGuiControl() { }
     
@@ -33,6 +35,7 @@ public class SkiaGuiControl : Control
         }
         // Reduce flicker during repeated OnPaint repaints
         DoubleBuffered = true;
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint , true);
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -44,6 +47,7 @@ public class SkiaGuiControl : Control
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         // ValoniaInput.AttachPointerGestures(canvasView, guiBackend);
+        WinFormsInput.Attach(this);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -83,7 +87,8 @@ public class SkiaGuiControl : Control
         e.Graphics.DrawImageUnscaled(gdiBitmap, 0, 0);
     }
 
-    private void EnsureBuffers(int width, int height) {
+    private void EnsureBuffers(int width, int height)
+    {
         // Recreate backing bitmaps only when control size changes
         if (bitmap is not null && bitmap.Width == width && bitmap.Height == height && skCanvas is not null && gdiBitmap is not null) {
             return;
@@ -100,6 +105,10 @@ public class SkiaGuiControl : Control
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
+            if (isLoopAttached) {
+                Application.Idle -= OnApplicationIdle;
+                isLoopAttached = false;
+            }
             skCanvas?.Dispose();
             skCanvas = null;
             bitmap?.Dispose();
@@ -109,4 +118,67 @@ public class SkiaGuiControl : Control
         }
         base.Dispose(disposing);
     }
+    
+#region message / idle loop
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (isInDesignMode || isLoopAttached) {
+            return;
+        }
+        // Drive the main-thread render loop when the UI message queue is idle
+        Application.Idle += OnApplicationIdle;
+        isLoopAttached = true;
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        if (isLoopAttached) {
+            Application.Idle -= OnApplicationIdle;
+            isLoopAttached = false;
+        }
+        base.OnHandleDestroyed(e);
+    }
+
+    private void OnApplicationIdle(object? sender, EventArgs e)
+    {
+        // Yield as soon as new Windows messages arrive so UI input stays responsive
+        while (IsHandleCreated && Visible && !IsDisposed && AppStillIdle()) {
+            StepFrame();
+        }
+    }
+
+    private void StepFrame()
+    {
+        if (guiBackend == null || app == null) {
+            return;
+        }
+        // Update input, advance SmGui state, and request repaint on the main thread
+        WinFormsInput.UpdateInput(guiBackend, this);
+        // guiBackend.Update();
+        WinFormsInput.SetMouseCursor(guiBackend, this);
+        Invalidate();
+    }
+
+
+    private static bool AppStillIdle()
+    {
+        return !PeekMessage(out _, IntPtr.Zero, 0, 0, 0);
+    }
+    
+    [DllImport("user32.dll")]
+    private static extern bool PeekMessage(out NativeMessage lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
+
+#pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
+    private struct NativeMessage
+    {
+        public IntPtr   handle;
+        public uint     msg;
+        public IntPtr   wParam;
+        public IntPtr   lParam;
+        public uint     time;
+        public Point    point;
+    }
+#endregion
+
 }
