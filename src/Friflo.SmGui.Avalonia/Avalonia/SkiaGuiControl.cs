@@ -76,8 +76,6 @@ public sealed class SkiaGuiControl : Control, IDisposable
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
             AvaloniaInputMouse.SetMouseCursor(guiBackend, this);
         }
-        // using var paint = new SKPaint { Color = SKColors.DodgerBlue, IsAntialias = true };
-        // canvas.DrawCircle((float)(bounds.Width * 0.5), (float)(bounds.Height * 0.5), 40f, paint);
 
         CopyPixelsToWriteableBitmap(skBitmap!, uiBitmap!);
         context.DrawImage(uiBitmap!, new Rect(0, 0, uiBitmap!.PixelSize.Width, uiBitmap.PixelSize.Height), bounds);

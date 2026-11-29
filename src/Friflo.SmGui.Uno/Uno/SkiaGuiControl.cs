@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Friflo.SmGui.SkiaSharp;
 using Microsoft.UI.Input;
@@ -31,7 +30,7 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
     private             SKBitmap?               skBitmap;
     private             SKCanvas?               skCanvas;
     private             WriteableBitmap?        uiBitmap;
-    private             byte[]?                 pixelBuffer;
+    private             Stream?                 dstStream;
     private             int                     pixelWidth;
     private             int                     pixelHeight;
     
@@ -84,28 +83,31 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
 
     private void EnsureSurfaces(int width, int height)
     {
-        if (width == pixelWidth && height == pixelHeight && skBitmap != null && uiBitmap != null) {
+        if (width == pixelWidth && height == pixelHeight && skBitmap != null && uiBitmap != null && dstStream != null) {
             return;
         }
 
         pixelWidth = width;
         pixelHeight = height;
 
+        dstStream?.Dispose();
+        dstStream = null;
         skCanvas?.Dispose();
         skBitmap?.Dispose();
 
-        // Allocate reusable SKBitmap and SKCanvas on the UI thread
+        // Allocate reusable SKBitmap, SKCanvas, and pixel buffer on the UI thread
         skBitmap = new SKBitmap(pixelWidth, pixelHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
         skCanvas = new SKCanvas(skBitmap);
-        pixelBuffer = new byte[pixelWidth * pixelHeight * 4];
 
         uiBitmap = new WriteableBitmap(pixelWidth, pixelHeight);
+        // Cache the stream once per WriteableBitmap to avoid per-frame wrapper allocations
+        dstStream = uiBitmap.PixelBuffer.AsStream();
         uiImage.Source = uiBitmap;
     }
 
     private void RenderBatch()
     {
-        if (skCanvas == null || skBitmap == null || uiBitmap == null || pixelBuffer == null) {
+        if (skCanvas == null || skBitmap == null || uiBitmap == null || dstStream == null) {
             return;
         }
         var color = app?.ClearValue ?? Color32.Transparent;
@@ -117,17 +119,14 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
             UnoInputMouse.SetMouseCursor(guiBackend, this);
         }
-        
-        // using var paint = new SKPaint { Color = SKColors.DodgerBlue, IsAntialias = true, Style = SKPaintStyle.Fill };
-        // skCanvas.DrawCircle((float)(pixelWidth * 0.5), (float)(pixelHeight * 0.5), 40f, paint);
 
-        // Copy SKBitmap pixels into the reusable buffer and blit to WriteableBitmap
+        // Copy SKBitmap pixels directly to the cached stream
         IntPtr srcPtr = skBitmap.GetPixels();
-        Marshal.Copy(srcPtr, pixelBuffer, 0, pixelBuffer.Length);
-
-        using Stream dstStream = uiBitmap.PixelBuffer.AsStream();
-        dstStream.Seek(0, SeekOrigin.Begin);
-        dstStream.Write(pixelBuffer, 0, pixelBuffer.Length);
+        unsafe {
+            var srcSpan = new ReadOnlySpan<byte>(srcPtr.ToPointer(), skBitmap.ByteCount);
+            dstStream.Position = 0;
+            dstStream.Write(srcSpan);
+        }
         uiBitmap.Invalidate();
     }
 
@@ -142,9 +141,10 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
         inputMouse = null;
         inputKeys?.Dispose();
         inputKeys = null;
+        dstStream?.Dispose();
+        dstStream = null;
         skCanvas?.Dispose();
         skBitmap?.Dispose();
-        pixelBuffer = null;
         uiBitmap = null;
     }
 }
