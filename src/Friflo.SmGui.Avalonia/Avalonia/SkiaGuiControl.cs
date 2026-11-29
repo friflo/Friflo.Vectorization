@@ -28,6 +28,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
     private SmGuiApp?               app;
     private AvaloniaInputMouse?     inputMouse;
     private AvaloniaInputKeys?      inputKeys;
+    private AvaloniaIdleLoop?       idleLoop;
     
     private SKBitmap?               skBitmap;
     private SKCanvas?               skCanvas;
@@ -35,6 +36,9 @@ public sealed class SkiaGuiControl : Control, IDisposable
     
     public SkiaGuiControl() {
         Focusable = true;
+        idleLoop = new AvaloniaIdleLoop(this, InvalidateVisual);
+        AttachedToVisualTree    += (_, _) => idleLoop?.Attach();
+        DetachedFromVisualTree  += (_, _) => idleLoop?.Detach();
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -66,7 +70,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         var color = app?.ClearValue ?? Color32.Transparent;
         skCanvas?.Clear(color.AsSkColor());
 
-        if (guiBackend != null && batch != null) {
+        if (guiBackend != null && batch != null && skCanvas != null) {
             guiBackend.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
@@ -81,6 +85,8 @@ public sealed class SkiaGuiControl : Control, IDisposable
 
     public void Dispose()
     {
+        idleLoop?.Dispose();
+        idleLoop = null;
         inputKeys?.Dispose();
         inputKeys = null;
         inputMouse?.Dispose();

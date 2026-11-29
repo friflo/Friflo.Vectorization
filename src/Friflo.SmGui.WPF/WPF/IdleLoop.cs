@@ -10,9 +10,9 @@ namespace Friflo.SmGui.WPF;
 
 public sealed class WpfIdleLoop : IDisposable
 {
-    private readonly FrameworkElement element;
-    private readonly Action stepFrame;
-    private bool isAttached;
+    private readonly    FrameworkElement    element;
+    private readonly    Action              stepFrame;
+    private             bool                isAttached;
 
     public WpfIdleLoop(FrameworkElement element, Action stepFrame)
     {
