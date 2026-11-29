@@ -22,6 +22,8 @@ public sealed class SkiaSharpBatch : SmBatch
     private             SKPoint[]                   positionsBuffer = [];
     private             SKPoint[]                   texsBuffer      = [];
     private             SKColor[]                   colorsBuffer    = [];
+    private             ushort[]                    skIndicesBuffer = [];
+    
         
     internal SkiaSharpBatch(SkiaSharpGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
@@ -81,22 +83,23 @@ public sealed class SkiaSharpBatch : SmBatch
                 m.M14, m.M24, m.M44
             );
 
-            // indices are relative to vertexView.offset (like baseVertex) -> no subtraction
-            var skIndices = new ushort[indexLen];
-            uint maxIndex  = 0;
-            for (int i = 0; i < indexLen; i++) {
-                var index    = indices[indexView.offset + i];
-                skIndices[i] = (ushort)index;
-                if (index > maxIndex) maxIndex = index;
+            if (skIndicesBuffer.Length < indexLen) {
+                skIndicesBuffer = new ushort[(int)(indexLen * 1.3)];
             }
-            uint vertexLen = maxIndex + 1;
+            // indices are relative to vertexView.offset (like baseVertex) -> no subtraction
+            var skIndices = skIndicesBuffer.AsSpan(0, indexLen);
+            for (int i = 0; i < indexLen; i++) {
+                skIndices[i] = (ushort)indices[indexView.offset + i];
+            }
+            uint vertexLen      = (uint)vertexView.length;
+            int  vertexOffset   = vertexView.offset;
 
             var bitmap    = (SKBitmap)cmd.texture.native!;
             var positions = positionsBuffer .AsSpan(0, (int)vertexLen);
             var texs      = texsBuffer      .AsSpan(0, (int)vertexLen);
             var colors    = colorsBuffer    .AsSpan(0, (int)vertexLen);
             for (int i = 0; i < vertexLen; i++) {
-                ref readonly var v = ref vertices[vertexView.offset + i];
+                ref readonly var v = ref vertices[vertexOffset + i];
                 positions[i] = new SKPoint(v.position.X, v.position.Y);
                 texs[i]      = new SKPoint(v.uv.X * bitmap.Width, v.uv.Y * bitmap.Height);   // Skia: bitmap shader uses pixel coords
                 colors[i]    = ToSKColor(v.color);
@@ -121,6 +124,7 @@ public sealed class SkiaSharpBatch : SmBatch
             var skVertices = SkiaApiNative.CreateCopy(SKVertexMode.Triangles, positions, texs, colors, skIndices);
             // var skVertices = SKVertices.CreateCopy(SKVertexMode.Triangles, positions, texs, colors, skIndices);
             canvas.DrawVertices(skVertices, blendMode, paint);
+            skVertices.Dispose();
 
             canvas.Restore();
         }
