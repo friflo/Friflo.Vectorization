@@ -63,7 +63,7 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         CompositionTarget.Rendering += OnRendering;
-        RenderCircle();
+        RenderBatch();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -74,12 +74,12 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
         EnsureSurfaces((int)Math.Max(1, e.NewSize.Width), (int)Math.Max(1, e.NewSize.Height));
-        RenderCircle();
+        RenderBatch();
     }
 
     private void OnRendering(object? sender, object e)
     {
-        RenderCircle();
+        RenderBatch();
     }
 
     private void EnsureSurfaces(int width, int height)
@@ -103,7 +103,7 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
         uiImage.Source = uiBitmap;
     }
 
-    private void RenderCircle()
+    private void RenderBatch()
     {
         if (skCanvas == null || skBitmap == null || uiBitmap == null || pixelBuffer == null) {
             return;
