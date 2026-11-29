@@ -17,13 +17,22 @@ public class WinFormsInputKeys
     internal WinFormsInputKeys(Control control, SmGuiBackend backend) {
         this.backend = backend;
         this.control = control;
-        control.KeyDown += HandleKeyDown;
-        control.KeyUp   += HandleKeyUp;
+        control.KeyDown         += HandleKeyDown;
+        control.KeyUp           += HandleKeyUp;
+        control.PreviewKeyDown  += HandlePreviewKeyDown;
     }
     
     internal void Dispose() {
-        control.KeyDown -= HandleKeyDown;
-        control.KeyUp   -= HandleKeyUp;
+        control.KeyDown         -= HandleKeyDown;
+        control.KeyUp           -= HandleKeyUp;
+        control.PreviewKeyDown  -= HandlePreviewKeyDown;
+    }
+    
+    private static void HandlePreviewKeyDown(object? sender, PreviewKeyDownEventArgs e)
+    {
+        if (e.KeyCode is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Tab) {
+            e.IsInputKey = true;
+        }
     }
     
     private void HandleKeyDown(object? sender, KeyEventArgs e)
