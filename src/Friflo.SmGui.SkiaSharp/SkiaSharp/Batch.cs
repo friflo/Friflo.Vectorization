@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -16,8 +17,11 @@ namespace Friflo.SmGui.SkiaSharp;
 
 public sealed class SkiaSharpBatch : SmBatch
 {
-    private readonly SKPaint                    paint;
-    private readonly Dictionary<nint, SKShader> bitmapShader = new();
+    private readonly    SKPaint                     paint;
+    private readonly    Dictionary<nint, SKShader>  bitmapShader    = new();
+    private             SKPoint[]                   positionsBuffer = [];
+    private             SKPoint[]                   texsBuffer      = [];
+    private             SKColor[]                   colorsBuffer    = [];
         
     internal SkiaSharpBatch(SkiaSharpGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
@@ -49,16 +53,22 @@ public sealed class SkiaSharpBatch : SmBatch
 
         var vertexBuffer = (SkiaSharpVertexBuffer)gpuVertexBuffer;
         var indexBuffer  = (SkiaSharpIndexBuffer) gpuIndexBuffer;
-        gpuVertexBuffer.Write(0, Vertices.Length);
         var vertices = vertexBuffer.Memory.Span;
         var indices  = indexBuffer. Memory.Span;
+        
+        if (positionsBuffer.Length < vertices.Length) {
+            var newLen = (int)(vertices.Length * 1.3);
+            positionsBuffer = new SKPoint[newLen];
+            texsBuffer      = new SKPoint[newLen];
+            colorsBuffer    = new SKColor[newLen]; 
+        }
 
         foreach (var cmd in DrawList)
         {
-            var indexView  = cmd.indexView;
-            var vertexView = cmd.vertexView;
-            int iCount     = indexView.length;
-            if (iCount == 0) {
+            var indexView   = cmd.indexView;
+            var vertexView  = cmd.vertexView;
+            int indexLen    = indexView.length;
+            if (indexLen == 0) {
                 continue;
             }
             canvas.Save();
@@ -72,20 +82,20 @@ public sealed class SkiaSharpBatch : SmBatch
             );
 
             // indices are relative to vertexView.offset (like baseVertex) -> no subtraction
-            var skIndices = new ushort[iCount];
+            var skIndices = new ushort[indexLen];
             uint maxIndex  = 0;
-            for (int i = 0; i < iCount; i++) {
+            for (int i = 0; i < indexLen; i++) {
                 var index    = indices[indexView.offset + i];
                 skIndices[i] = (ushort)index;
                 if (index > maxIndex) maxIndex = index;
             }
-            uint vCount = maxIndex + 1;
+            uint vertexLen = maxIndex + 1;
 
             var bitmap    = (SKBitmap)cmd.texture.native!;
-            var positions = new SKPoint[vCount];
-            var texs      = new SKPoint[vCount];
-            var colors    = new SKColor[vCount];
-            for (int i = 0; i < vCount; i++) {
+            var positions = positionsBuffer .AsSpan(0, (int)vertexLen);
+            var texs      = texsBuffer      .AsSpan(0, (int)vertexLen);
+            var colors    = colorsBuffer    .AsSpan(0, (int)vertexLen);
+            for (int i = 0; i < vertexLen; i++) {
                 ref readonly var v = ref vertices[vertexView.offset + i];
                 positions[i] = new SKPoint(v.position.X, v.position.Y);
                 texs[i]      = new SKPoint(v.uv.X * bitmap.Width, v.uv.Y * bitmap.Height);   // Skia: bitmap shader uses pixel coords
