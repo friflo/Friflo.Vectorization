@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using Friflo.SmGui.SkiaSharp;
 using SkiaSharp;
 
+// ReSharper disable MergeIntoPattern
 // ReSharper disable EmptyConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WinForms;
@@ -45,6 +46,7 @@ public class SkiaGuiControl : Control
             throw new InvalidOperationException("GuiApp already attached");
         }
         guiBackend  = new SkiaSharpGuiBackend(assets);
+        guiBackend.SetClientActions(new WinFormsClientAction(this));
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         // ValoniaInput.AttachPointerGestures(canvasView, guiBackend);
@@ -67,7 +69,11 @@ public class SkiaGuiControl : Control
             skCanvas.Clear(color.AsSkColor());
             guiBackend.NewFrame();
             app?.RenderApp(batch, width, height);
-            batch.DrawCommandList(skCanvas, 0, 0, width, height);
+            
+            var parent = Parent;
+            if (parent != null && !parent.IsDisposed) {
+                batch.DrawCommandList(skCanvas, 0, 0, width, height);
+            }
         }
 
         // Copy BGRA pixel buffer in a single Span.CopyTo call

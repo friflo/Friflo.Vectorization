@@ -1,55 +1,103 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
 
 using System;
-using Microsoft.Xna.Framework;
+using System.Windows.Forms;
 
+// ReSharper disable MergeIntoPattern
 // ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.WinForms;
 
+
 public sealed class WinFormsClientAction : ClientAction
 {
-    private readonly Game game;
-    private readonly GraphicsDeviceManager graphics;
+    private readonly Control control;
 
-    public WinFormsClientAction(Game game, GraphicsDeviceManager graphics)
+    public WinFormsClientAction(Control control)
     {
-        this.game = game;
-        this.graphics = graphics;
+        this.control = control;
     }
 
     public override void SetDisplayMode(SmDisplayMode mode)
     {
-        game.GraphicsDevice.SetRenderTarget(null);
+        var form = control.FindForm();
+        if (form == null) {
+            return;
+        }
+
         switch (mode) {
             case SmDisplayMode.Fullscreen:
-                if (!graphics.IsFullScreen) {
-                    graphics.IsFullScreen = true;
-                    graphics.ApplyChanges();
-                }
+                SetFullscreen(form, true);
                 break;
             case SmDisplayMode.Windowed:
-                if (graphics.IsFullScreen) {
-                    graphics.IsFullScreen = false;
-                    graphics.ApplyChanges();
-                }
+                SetFullscreen(form, false);
                 break;
         }
     }
 
     public override void SetWindowTitle(ReadOnlySpan<char> value)
     {
-        game.Window.Title = value.ToString();
+        var form = control.FindForm();
+        if (form == null) {
+            return;
+        }
+
+        var title = value.ToString();
+        if (form.InvokeRequired) {
+            // Marshal title updates to the UI thread when invoked off-thread
+            form.BeginInvoke(() => form.Text = title);
+            return;
+        }
+        form.Text = title;
     }
 
     public override void CloseWindow()
     {
-        game.Exit();
+        var form = control.FindForm();
+        if (form == null) {
+            return;
+        }
+
+        if (form.InvokeRequired) {
+            // Request form close on the UI thread
+            form.BeginInvoke(form.Close);
+            return;
+        }
+        form.Close();
+    }
+
+    private static void SetFullscreen(Form form, bool fullscreen)
+    {
+        if (form.InvokeRequired) {
+            // Ensure window style and bounds changes run on the UI thread
+            form.BeginInvoke(() => SetFullscreen(form, fullscreen));
+            return;
+        }
+
+        if (fullscreen) {
+            if (form.FormBorderStyle == FormBorderStyle.None && form.WindowState == FormWindowState.Maximized) {
+                return;
+            }
+            // Switch to borderless maximized mode covering the active display
+            form.SuspendLayout();
+            form.FormBorderStyle = FormBorderStyle.None;
+            form.WindowState = FormWindowState.Maximized;
+            form.ResumeLayout(true);
+        }
+        else {
+            if (form.FormBorderStyle != FormBorderStyle.None && form.WindowState == FormWindowState.Normal) {
+                return;
+            }
+            // Restore standard window chrome and normal state
+            form.SuspendLayout();
+            form.FormBorderStyle = FormBorderStyle.Sizable;
+            form.WindowState = FormWindowState.Normal;
+            form.ResumeLayout(true);
+        }
     }
 }
 
-#endif
+
