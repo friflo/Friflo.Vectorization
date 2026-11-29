@@ -79,12 +79,12 @@ public sealed class AvaloniaInputMouse
     private static SmMouseButton MapMouseButton(PointerUpdateKind kind)
     {
         return kind switch {
-            PointerUpdateKind.LeftButtonPressed    or PointerUpdateKind.LeftButtonReleased    => (SmMouseButton)1,
-            PointerUpdateKind.RightButtonPressed   or PointerUpdateKind.RightButtonReleased   => (SmMouseButton)3,
-            PointerUpdateKind.MiddleButtonPressed  or PointerUpdateKind.MiddleButtonReleased  => (SmMouseButton)2,
-            PointerUpdateKind.XButton1Pressed      or PointerUpdateKind.XButton1Released      => (SmMouseButton)4,
-            PointerUpdateKind.XButton2Pressed      or PointerUpdateKind.XButton2Released      => (SmMouseButton)5,
-            _                                                                                => (SmMouseButton)1
+            PointerUpdateKind.LeftButtonPressed    or PointerUpdateKind.LeftButtonReleased    => SmMouseButton.Left,
+            PointerUpdateKind.RightButtonPressed   or PointerUpdateKind.RightButtonReleased   => SmMouseButton.Right,
+            PointerUpdateKind.MiddleButtonPressed  or PointerUpdateKind.MiddleButtonReleased  => SmMouseButton.Middle,
+            PointerUpdateKind.XButton1Pressed      or PointerUpdateKind.XButton1Released      => SmMouseButton.X1,
+            PointerUpdateKind.XButton2Pressed      or PointerUpdateKind.XButton2Released      => SmMouseButton.X2,
+            _                                                                                 => default
         };
     }
 
