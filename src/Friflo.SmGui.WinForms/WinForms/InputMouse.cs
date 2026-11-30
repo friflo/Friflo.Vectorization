@@ -1,6 +1,7 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System.Numerics;
 using System.Windows.Forms;
 
 // ReSharper disable SuggestVarOrType_SimpleTypes
@@ -18,22 +19,40 @@ public class WinFormsInputMouse
     internal WinFormsInputMouse(Control control, SmGuiBackend backend) {
         this.control = control;
         this.backend = backend;
-    }
-        
-    [Public]
-    public void UpdateInput()
-    {
-        // --- mouse events
-        var mouse = control.PointToClient(Cursor.Position);
-        var buttons = Control.MouseButtons;
-        backend.AddMousePositionState(mouse.X, mouse.Y);
-        backend.AddMouseButtonState(SmMouseButton.Left,     (buttons & MouseButtons.Left)     != 0);
-        backend.AddMouseButtonState(SmMouseButton.Right,    (buttons & MouseButtons.Right)    != 0);
-        backend.AddMouseButtonState(SmMouseButton.Middle,   (buttons & MouseButtons.Middle)   != 0);
-        backend.AddMouseButtonState(SmMouseButton.X1,       (buttons & MouseButtons.XButton1) != 0);
-        backend.AddMouseButtonState(SmMouseButton.X2,       (buttons & MouseButtons.XButton2) != 0);
+        control.MouseDown   += MouseDown;
+        control.MouseUp     += MouseUp;
+        control.MouseMove   += MouseMove;
     }
     
+    private void MouseDown(object? sender, MouseEventArgs e) {
+        var loc     = e.Location;
+        var button = GetButton(e.Button);
+        backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, new Vector2(loc.X, loc.Y)));
+    }
+    
+    private void MouseUp(object? sender, MouseEventArgs e) {
+        var loc     = e.Location;
+        var button  = GetButton(e.Button);
+        backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, new Vector2(loc.X, loc.Y)));
+    }
+    
+    private void MouseMove(object? sender, MouseEventArgs e) {
+        
+        var loc = e.Location;
+        backend.AddEvent(new SmEvent(SmEventType.MouseMotion, new Vector2(loc.X, loc.Y)));
+    }
+    
+    private static SmMouseButton GetButton(MouseButtons buttons)
+    {
+        return buttons switch {
+            MouseButtons.Left       => SmMouseButton.Left,
+            MouseButtons.Right      => SmMouseButton.Right,
+            MouseButtons.Middle     => SmMouseButton.Middle,
+            MouseButtons.XButton1   => SmMouseButton.X1,
+            MouseButtons.XButton2   => SmMouseButton.X2,
+            _                       => default
+        };
+    }
     
     [Public]
     public void SetMouseCursor()

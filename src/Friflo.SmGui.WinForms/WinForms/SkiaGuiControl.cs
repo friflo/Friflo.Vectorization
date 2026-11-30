@@ -74,7 +74,7 @@ public class SkiaGuiControl : SKGLControl
             skCanvas.Clear(color.AsSkColor());
             guiBackend.NewFrame();
             app?.RenderApp(batch, width, height);
-            
+            inputMouse?.SetMouseCursor();
             var parent = Parent;
             if (parent != null && !parent.IsDisposed) {
                 batch.DrawCommandList(skCanvas, 0, 0, width, height);
@@ -121,10 +121,6 @@ public class SkiaGuiControl : SKGLControl
         if (guiBackend == null || app == null) {
             return;
         }
-        // Update input, advance SmGui state, and request repaint on the main thread
-        inputMouse?.UpdateInput();
-        // guiBackend.Update();
-        inputMouse?.SetMouseCursor();
         Invalidate();
     }
 #endregion
