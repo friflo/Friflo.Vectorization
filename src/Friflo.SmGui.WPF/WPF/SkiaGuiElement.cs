@@ -80,13 +80,13 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
         
         var color = GetClearColor();
         var skCanvas = e.Surface.Canvas;
-        skCanvas?.Clear(color.AsSkColor());
+        skCanvas.Clear(color.AsSkColor());
 
-        if (guiBackend != null && batch != null && skCanvas != null) {
+        if (guiBackend != null && batch != null) {
             guiBackend.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
-            batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
             inputMouse?.SetMouseCursor();
+            batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
         }
     }
     
