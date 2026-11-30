@@ -31,6 +31,7 @@ public class WpfInputMouse
         var pos     = GetPosition(loc);
         var button  = GetButton(e.ChangedButton);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+        element.InvalidateVisual();
     }
     
     private void MouseUp(object sender, MouseButtonEventArgs e) {
@@ -38,12 +39,14 @@ public class WpfInputMouse
         var pos     = GetPosition(loc);
         var button  = GetButton(e.ChangedButton);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+        element.InvalidateVisual();
     }
     
     private void MouseMove(object sender, MouseEventArgs e) {
         var loc     = e.GetPosition(element);
         var pos     = GetPosition(loc);
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+        element.InvalidateVisual();
     }
     
     private Vector2 GetPosition(Point point)
