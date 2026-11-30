@@ -3,7 +3,6 @@
 
 using System.Numerics;
 using Microsoft.UI.Input;
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 
 // ReSharper disable InconsistentNaming
@@ -15,11 +14,11 @@ namespace Friflo.SmGui.Uno;
 [Public]
 public sealed class UnoInputMouse
 {
-    private readonly SmGuiBackend backend;
-    private readonly UIElement element;
-    private static MouseCursor _mouseCursor;
+    private readonly    SmGuiBackend    backend;
+    private readonly    SkiaGuiControl  element;
+    private             MouseCursor     mouseCursor;
 
-    internal UnoInputMouse(UIElement element, SmGuiBackend backend)
+    internal UnoInputMouse(SkiaGuiControl element, SmGuiBackend backend)
     {
         this.element = element;
         this.backend = backend;
@@ -73,10 +72,10 @@ public sealed class UnoInputMouse
         return GetScaledPosition(e.GetCurrentPoint(element));
     }
 
-    private static Vector2 GetScaledPosition(PointerPoint point)
+    private Vector2 GetScaledPosition(PointerPoint point)
     {
-        var dpiScale = new Vector2(1,1); // TODO
-        return new Vector2(dpiScale.X * (float)point.Position.X, dpiScale.Y * (float)point.Position.Y);
+        var scale = element.XamlRoot?.RasterizationScale ?? 1.0;
+        return new Vector2((float)(scale * point.Position.X), (float)(scale * point.Position.Y));
     }
 
     private static SmMouseButton MapMouseButton(PointerUpdateKind kind)
@@ -98,13 +97,13 @@ public sealed class UnoInputMouse
     private static readonly InputCursor CursorResizeNESW    = InputSystemCursor.Create(InputSystemCursorShape.SizeNortheastSouthwest);
 
     [Public]
-    public static void SetMouseCursor(SmGuiBackend backend, SkiaGuiControl control)
+    public void SetMouseCursor()
     {
         var cursor = backend.input.CurrentCursor;
-        if (cursor == _mouseCursor) {
+        if (cursor == mouseCursor) {
             return;
         }
-        _mouseCursor = cursor;
+        mouseCursor = cursor;
 
         // Reuse static cursor fields without dictionary overhead
         var unoCursor = cursor switch {
@@ -115,7 +114,7 @@ public sealed class UnoInputMouse
             MouseCursor.ResizeNE or MouseCursor.ResizeSW    => CursorResizeNESW,
             _                                               => CursorArrow
         };
-        control.Cursor = unoCursor;
+        element.Cursor = unoCursor;
     }
 }
 

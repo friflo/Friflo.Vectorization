@@ -1,14 +1,13 @@
 ﻿using System;
-using System.IO;
-using System.Runtime.InteropServices.WindowsRuntime;
+using Windows.Foundation;
 using Friflo.SmGui.SkiaSharp;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
 using SkiaSharp;
+using Uno.WinUI.Graphics2DSK;
 
+// ReSharper disable MergeIntoPattern
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Uno;
 
@@ -18,7 +17,7 @@ internal sealed class PublicAttribute : Attribute;
 
 
 [Public]
-public sealed class SkiaGuiControl : ContentControl, IDisposable
+public sealed class SkiaGuiControl : SKCanvasElement, IDisposable
 {
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         batch;
@@ -26,20 +25,13 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
     private             UnoInputKeys?           inputKeys;
     private             UnoInputMouse?          inputMouse;
     //
-    private readonly    Image                   uiImage = new() { Stretch = Stretch.Fill };
-    private             SKBitmap?               skBitmap;
-    private             SKCanvas?               skCanvas;
-    private             WriteableBitmap?        uiBitmap;
-    private             Stream?                 dstStream;
-    private             int                     pixelWidth;
-    private             int                     pixelHeight;
-    
     internal            InputCursor             Cursor  { get => ProtectedCursor; set => ProtectedCursor = value; }
 
     public SkiaGuiControl()
     {
-        // Attach Image directly as content instead of using a ControlTemplate
-        Content     = uiImage;
+        // IsHitTestVisible = true;
+        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // required to get mouse events
+
         SizeChanged += OnSizeChanged;
         Loaded      += OnLoaded;
         Unloaded    += OnUnloaded;
@@ -50,19 +42,24 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend  = new SkiaSharpGuiBackend(assets);
-        batch       = guiBackend.CreateBatch();
-        app         = createGuiApp(guiBackend);
-        
-        inputKeys   = new UnoInputKeys(this, guiBackend);
-        inputMouse  = new UnoInputMouse(this, guiBackend);
-        // UnoInput.AttachPointerGestures(canvasView, guiBackend);
+        guiBackend = new SkiaSharpGuiBackend(assets);
+        batch      = guiBackend.CreateBatch();
+        app        = createGuiApp(guiBackend);
+
+        inputKeys  = new UnoInputKeys(this, guiBackend);
+        inputMouse = new UnoInputMouse(this, guiBackend);
+
+        InvalidateCanvas();
+    }
+    
+    private void InvalidateCanvas() {
+        Invalidate();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         CompositionTarget.Rendering += OnRendering;
-        RenderBatch();
+        InvalidateCanvas();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -72,15 +69,88 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        EnsureSurfaces((int)Math.Max(1, e.NewSize.Width), (int)Math.Max(1, e.NewSize.Height));
-        RenderBatch();
+        if (e.NewSize.Width > 0 && e.NewSize.Height > 0) {
+            InvalidateCanvas();
+        }
     }
 
     private void OnRendering(object? sender, object e)
     {
-        RenderBatch();
+        if (ActualWidth > 0 && ActualHeight > 0) {
+            InvalidateCanvas();
+        }
     }
 
+    protected override void RenderOverride(SKCanvas skCanvas, Size area)
+    {
+        if (area.Width <= 0 || area.Height <= 0) {
+            return;
+        }
+
+        double scale       = XamlRoot?.RasterizationScale ?? 1.0;
+        int pixelWidth     = Math.Max(1, (int)Math.Ceiling(area.Width * scale));
+        int pixelHeight    = Math.Max(1, (int)Math.Ceiling(area.Height * scale));
+
+        skCanvas.Save();
+        try {
+            // Map logical area bounds to physical pixels when DPI scaling is active.
+            if (scale > 0 && Math.Abs(scale - 1.0) > 0.0001) {
+                skCanvas.Scale((float)(1.0 / scale));
+            }
+
+            var color = app?.ClearValue ?? Color32.Transparent;
+            skCanvas.Clear(color.AsSkColor());
+
+            if (guiBackend != null && batch != null) {
+                guiBackend.NewFrame();
+                app?.RenderApp(batch, pixelWidth, pixelHeight);
+                batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
+                inputMouse?.SetMouseCursor();
+            }
+        }
+        finally {
+            skCanvas.Restore();
+        }
+    }
+
+    public void Dispose()
+    {
+        SizeChanged                 -= OnSizeChanged;
+        Loaded                      -= OnLoaded;
+        Unloaded                    -= OnUnloaded;
+        CompositionTarget.Rendering -= OnRendering;
+
+        inputMouse?.Dispose();
+        inputMouse = null;
+        inputKeys?.Dispose();
+        inputKeys  = null;
+    }
+}
+
+// ------------------------- obsolete drawing via WriteableBitmap -------------------------
+/*
+
+    private readonly    Image                   uiImage = new() { Stretch = Stretch.Fill };
+    private             SKBitmap?               skBitmap;
+    private             SKCanvas?               skCanvas;
+    private             WriteableBitmap?        uiBitmap;
+    private             Stream?                 dstStream;
+    
+    private             int                     pixelWidth;
+    private             int                     pixelHeight;
+
+    
+    private void CopyBitmap() {
+        // Copy SKBitmap pixels directly to the cached stream
+        IntPtr srcPtr = skBitmap.GetPixels();
+        unsafe {
+            var srcSpan = new ReadOnlySpan<byte>(srcPtr.ToPointer(), skBitmap.ByteCount);
+            dstStream.Position = 0;
+            dstStream.Write(srcSpan);
+        }
+        uiBitmap.Invalidate();
+    }
+    
     private void EnsureSurfaces(int width, int height)
     {
         if (width == pixelWidth && height == pixelHeight && skBitmap != null && uiBitmap != null && dstStream != null) {
@@ -105,46 +175,4 @@ public sealed class SkiaGuiControl : ContentControl, IDisposable
         uiImage.Source = uiBitmap;
     }
 
-    private void RenderBatch()
-    {
-        if (skCanvas == null || skBitmap == null || uiBitmap == null || dstStream == null) {
-            return;
-        }
-        var color = app?.ClearValue ?? Color32.Transparent;
-        skCanvas.Clear(color.AsSkColor());
-        
-        if (guiBackend != null && batch != null) {
-            guiBackend.NewFrame();
-            app?.RenderApp(batch, pixelWidth, pixelHeight);
-            batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
-            UnoInputMouse.SetMouseCursor(guiBackend, this);
-        }
-
-        // Copy SKBitmap pixels directly to the cached stream
-        IntPtr srcPtr = skBitmap.GetPixels();
-        unsafe {
-            var srcSpan = new ReadOnlySpan<byte>(srcPtr.ToPointer(), skBitmap.ByteCount);
-            dstStream.Position = 0;
-            dstStream.Write(srcSpan);
-        }
-        uiBitmap.Invalidate();
-    }
-
-    public void Dispose()
-    {
-        SizeChanged -= OnSizeChanged;
-        Loaded      -= OnLoaded;
-        Unloaded    -= OnUnloaded;
-        CompositionTarget.Rendering -= OnRendering;
-
-        inputMouse?.Dispose();
-        inputMouse = null;
-        inputKeys?.Dispose();
-        inputKeys = null;
-        dstStream?.Dispose();
-        dstStream = null;
-        skCanvas?.Dispose();
-        skBitmap?.Dispose();
-        uiBitmap = null;
-    }
-}
+*/
