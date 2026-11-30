@@ -7,7 +7,7 @@ using Microsoft.Maui.Controls;
 namespace Friflo.SmGui.MAUI;
 
 
-public sealed class MauiClientAction : ClientAction
+public sealed partial class MauiClientAction : ClientAction
 {
     private readonly VisualElement element;
 
@@ -58,29 +58,5 @@ public sealed class MauiClientAction : ClientAction
     {
         // Ensure window mode changes run on the UI thread
         window.Dispatcher.Dispatch(() => ApplyFullscreenPlatform(window, fullscreen));
-    }
-
-    private static void ApplyFullscreenPlatform(Window window, bool fullscreen)
-    {
-#if WINDOWS
-        if (window.Handler?.PlatformView is Microsoft.UI.Xaml.Window winUiWindow) {
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(winUiWindow);
-            var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd);
-            var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
-            var targetKind = fullscreen
-                ? Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen
-                : Microsoft.UI.Windowing.AppWindowPresenterKind.Overlapped;
-            if (appWindow.Presenter.Kind != targetKind) {
-                appWindow.SetPresenter(targetKind);
-            }
-        }
-#elif MACCATALYST
-        if (window.Handler?.PlatformView is UIKit.UIWindow uiWindow) {
-            var rootVc = uiWindow.RootViewController;
-            if (fullscreen && rootVc?.PresentedViewController == null) {
-                // Enter full screen on Mac Catalyst via window scene / view controller if needed
-            }
-        }
-#endif
     }
 }
