@@ -22,6 +22,7 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
     private WpfInputKeys?           inputKeys;
+    private WpfInputMouse?          inputMouse;
     private WpfIdleLoop?            idleLoop;
     private readonly bool           designMode;
 
@@ -51,6 +52,7 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         inputKeys   = new WpfInputKeys(this, guiBackend);
+        inputMouse  = new WpfInputMouse(this, guiBackend);
         
         guiBackend.SetClientActions(new WpfClientAction(this));
     }
@@ -61,7 +63,7 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
             return;
         }
         // Update pointer state, advance SmGui frame, and request visual redraw on UI thread
-        WpfInputMouse.UpdateInput(guiBackend, this);
+        inputMouse?.UpdateInput();
         InvalidateVisual();
     }
     
@@ -86,7 +88,7 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
             guiBackend.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
-            WpfInputMouse.SetMouseCursor(guiBackend, this);
+            inputMouse?.SetMouseCursor();
         }
     }
     

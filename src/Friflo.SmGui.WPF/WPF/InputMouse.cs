@@ -1,7 +1,6 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-using System.Windows;
 using System.Windows.Input;
 using SkiaSharp.Views.WPF;
 
@@ -11,10 +10,18 @@ namespace Friflo.SmGui.WPF;
 
 
 [Public]
-public static class WpfInputMouse
+public class WpfInputMouse
 {
+    private readonly    SmGuiBackend    backend;
+    private readonly    SKGLElement     element;
+    
+    internal WpfInputMouse (SKGLElement element, SmGuiBackend backend) {
+        this.backend = backend;
+        this.element = element;
+    }
+        
     [Public]
-    public static void UpdateInput(SmGuiBackend backend, SKGLElement element)
+    public void UpdateInput()
     {
         // --- mouse events
         var mouse = Mouse.GetPosition(element);
@@ -33,7 +40,7 @@ public static class WpfInputMouse
     private static MouseCursor _mouseCursor;
     
     [Public]
-    public static void SetMouseCursor(SmGuiBackend backend, FrameworkElement element)
+    public void SetMouseCursor()
     {
         var cursor = backend.input.CurrentCursor;
         if (cursor == _mouseCursor) {
