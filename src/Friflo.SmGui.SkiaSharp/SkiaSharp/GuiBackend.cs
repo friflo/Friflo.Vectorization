@@ -39,7 +39,7 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
         return new SkiaSharpIndexBuffer(indexCount);
     }
     
-    public override SmTexture LoadTexture(Stream stream, string label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
+    public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
         // TODO  check SKAlphaType.Unpremul is correct (was: SKAlphaType.Premul)

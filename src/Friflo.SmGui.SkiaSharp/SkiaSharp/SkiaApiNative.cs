@@ -10,6 +10,7 @@ using SkiaSharp;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SkiaSharp;
 
+#pragma warning disable CS1574 // XML comment has cref attribute 'GetObject' that could not be resolved
 
 internal static unsafe class SkiaApiNative
 {
@@ -62,8 +63,9 @@ internal static unsafe class SkiaApiNative
         return method.CreateDelegate<SkVerticesMakeCopyDelegate>();
     }
     
+    /// Same behavior as <see cref="SKVertices.GetObject"/>
     private static SKVertices GetObject(IntPtr handle) {
-        return handle != IntPtr.Zero ? Create(handle, true) : null;
+        return handle != IntPtr.Zero ? Create(handle, true) : null!; // return null 
     }
     
 
