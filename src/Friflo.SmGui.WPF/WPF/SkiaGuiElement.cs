@@ -1,10 +1,10 @@
 
 using System;
+using System.ComponentModel;
 using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using Friflo.SmGui.SkiaSharp;
-using SkiaSharp;
+using SkiaSharp.Views.Desktop;
+using SkiaSharp.Views.WPF;
 
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WPF;
@@ -14,24 +14,22 @@ namespace Friflo.SmGui.WPF;
 internal sealed class PublicAttribute : Attribute;
 
 
-public sealed class SkiaGuiElement : FrameworkElement, IDisposable
+public sealed class SkiaGuiElement : SKGLElement, IDisposable
 {
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
     private WpfInputKeys?           inputKeys;
     private WpfIdleLoop?            idleLoop;
+    private readonly bool           designMode;
 
-    private SKBitmap?               skBitmap;
-    private SKCanvas?               skCanvas;
-    private WriteableBitmap?        uiBitmap;
-    
     public SkiaGuiElement() {
         Focusable   = true; // support getting key events
         idleLoop    = new WpfIdleLoop(this, StepFrame);
         idleLoop.Attach();
         Loaded      += OnLoaded;
         Unloaded    += OnUnloaded;
+        designMode  = DesignerProperties.GetIsInDesignMode(this);
     }
     
     private void OnLoaded(object sender, RoutedEventArgs e) {
@@ -64,21 +62,22 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
         WpfInputMouse.UpdateInput(guiBackend, this);
         InvalidateVisual();
     }
-
-    protected override void OnRender(DrawingContext drawingContext)
+    
+    protected override void OnPaintSurface(SKPaintGLSurfaceEventArgs e)
     {
-        base.OnRender(drawingContext);
-
-        if (ActualWidth <= 0 || ActualHeight <= 0) {
+        base.OnPaintSurface(e);
+        if (designMode) {
             return;
         }
-
-        int pixelWidth  = Math.Max(1, (int)Math.Ceiling(ActualWidth));
-        int pixelHeight = Math.Max(1, (int)Math.Ceiling(ActualHeight));
-
-        EnsureBitmaps(pixelWidth, pixelHeight);
-
+        var pixelWidth   = e.Info.Width;
+        var pixelHeight  = e.Info.Height;
+        if (pixelWidth <= 0 || pixelHeight <= 0) {
+            return;
+        }
+        // EnsureBitmaps(pixelWidth, pixelHeight);
+        
         var color = app?.ClearValue ?? Color32.Transparent;
+        var skCanvas = e.Surface.Canvas;
         skCanvas?.Clear(color.AsSkColor());
 
         if (guiBackend != null && batch != null && skCanvas != null) {
@@ -87,7 +86,33 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
             WpfInputMouse.SetMouseCursor(guiBackend, this);
         }
+    }
+    
+    public void Dispose()
+    {
+        Loaded      -= OnLoaded;
+        Unloaded    -= OnUnloaded;
+        idleLoop?.Dispose();
+        idleLoop = null;
+        inputKeys?.Dispose();
+        inputKeys = null;
+        // uiBitmap = null;
+        // skBitmap?.Dispose();
+        // skBitmap = null;
+    }
+}
 
+// ------------------------- obsolete drawing via WriteableBitmap -------------------------
+/*
+
+public sealed class SkiaGuiElement : FrameworkElement, IDisposable
+    ...
+    private SKBitmap?            skBitmap;
+    private SKCanvas?            skCanvas;
+    private WriteableBitmap?     uiBitmap;
+
+    private void DrawImageBitmap_Obsolete(int pixelWidth, int pixelHeight)
+    {
         // Copy BGRA8888 pixels into WPF WriteableBitmap
         uiBitmap!.Lock();
         try {
@@ -102,37 +127,19 @@ public sealed class SkiaGuiElement : FrameworkElement, IDisposable
         finally {
             uiBitmap.Unlock();
         }
-
-        drawingContext.DrawImage(uiBitmap, new Rect(0, 0, ActualWidth, ActualHeight));
-    }
-
-    public void Dispose()
-    {
-        Loaded      -= OnLoaded;
-        Unloaded    -= OnUnloaded;
-        idleLoop?.Dispose();
-        idleLoop = null;
-        inputKeys?.Dispose();
-        inputKeys = null;
-        uiBitmap = null;
-        skCanvas?.Dispose();
-        skCanvas = null;
-        skBitmap?.Dispose();
-        skBitmap = null;
+        // drawingContext.DrawImage(uiBitmap, new Rect(0, 0, ActualWidth, ActualHeight));
     }
 
     private void EnsureBitmaps(int width, int height)
     {
         // Recreate backing bitmaps only when control size changes
-        if (skBitmap is not null && skBitmap.Width == width && skBitmap.Height == height && skCanvas is not null && uiBitmap is not null) {
+        if (skBitmap is not null && skBitmap.Width == width && skBitmap.Height == height && uiBitmap is not null) {
             return;
         }
-
-        skCanvas?.Dispose();
         skBitmap?.Dispose();
 
         skBitmap = new SKBitmap(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
-        skCanvas = new SKCanvas(skBitmap);
         uiBitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Bgra32, null);
     }
-}
+*/
+
