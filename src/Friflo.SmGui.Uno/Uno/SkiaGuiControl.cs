@@ -31,6 +31,8 @@ public sealed class SkiaGuiControl : SKCanvasElement, IDisposable
     {
         // IsHitTestVisible = true;
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // required to get mouse events
+        IsTabStop = true;
+        AllowFocusOnInteraction = true;
 
         SizeChanged += OnSizeChanged;
         Loaded      += OnLoaded;
