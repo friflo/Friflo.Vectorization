@@ -1,6 +1,8 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System.Numerics;
+using System.Windows;
 using System.Windows.Input;
 using SkiaSharp.Views.WPF;
 
@@ -16,29 +18,53 @@ public class WpfInputMouse
     private readonly    SKGLElement     element;
     private             MouseCursor     mouseCursor;
 
-    
     internal WpfInputMouse (SKGLElement element, SmGuiBackend backend) {
         this.backend = backend;
         this.element = element;
-    }
-        
-    [Public]
-    public void UpdateInput()
-    {
-        // --- mouse events
-        var mouse = Mouse.GetPosition(element);
-        var canvasSize = element.CanvasSize;
-        var x = mouse.X * canvasSize.Width  / element.ActualWidth; 
-        var y = mouse.Y * canvasSize.Height / element.ActualHeight; 
-        
-        backend.AddMousePositionState((float)x, (float)y);
-        backend.AddMouseButtonState(SmMouseButton.Left,     Mouse.LeftButton    == MouseButtonState.Pressed);
-        backend.AddMouseButtonState(SmMouseButton.Right,    Mouse.RightButton   == MouseButtonState.Pressed);
-        backend.AddMouseButtonState(SmMouseButton.Middle,   Mouse.MiddleButton  == MouseButtonState.Pressed);
-        backend.AddMouseButtonState(SmMouseButton.X1,       Mouse.XButton1      == MouseButtonState.Pressed);
-        backend.AddMouseButtonState(SmMouseButton.X2,       Mouse.XButton2      == MouseButtonState.Pressed);
+        element.MouseDown   += MouseDown;
+        element.MouseUp     += MouseUp;
+        element.MouseMove   += MouseMove;
     }
     
+    private void MouseDown(object sender, MouseButtonEventArgs e) {
+        var loc     = e.GetPosition(element);
+        var pos     = GetPosition(loc);
+        var button  = GetButton(e.ChangedButton);
+        backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+    }
+    
+    private void MouseUp(object sender, MouseButtonEventArgs e) {
+        var loc     = e.GetPosition(element);
+        var pos     = GetPosition(loc);
+        var button  = GetButton(e.ChangedButton);
+        backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+    }
+    
+    private void MouseMove(object sender, MouseEventArgs e) {
+        var loc     = e.GetPosition(element);
+        var pos     = GetPosition(loc);
+        backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+    }
+    
+    private Vector2 GetPosition(Point point)
+    {
+        var canvasSize = element.CanvasSize;
+        var x = point.X * canvasSize.Width  / element.ActualWidth; 
+        var y = point.Y * canvasSize.Height / element.ActualHeight;
+        return new Vector2((float)x, (float)y);
+    }
+    
+    private static SmMouseButton GetButton(MouseButton button)
+    {
+        return button switch {
+            MouseButton.Left        => SmMouseButton.Left,
+            MouseButton.Right       => SmMouseButton.Right,
+            MouseButton.Middle      => SmMouseButton.Middle,
+            MouseButton.XButton1    => SmMouseButton.X1,
+            MouseButton.XButton2    => SmMouseButton.X2,
+            _                       => default
+        };
+    }
     
     [Public]
     public void SetMouseCursor()

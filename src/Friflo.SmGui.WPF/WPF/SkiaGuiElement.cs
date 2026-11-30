@@ -62,8 +62,6 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
         if (guiBackend == null || app == null) {
             return;
         }
-        // Update pointer state, advance SmGui frame, and request visual redraw on UI thread
-        inputMouse?.UpdateInput();
         InvalidateVisual();
     }
     
