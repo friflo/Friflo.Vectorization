@@ -38,41 +38,37 @@ public sealed class UnoInputMouse
 
     private void HandlePointerMoved(object sender, PointerRoutedEventArgs e)
     {
-        var pos = GetScaledPosition(e);
+        var point   = e.GetCurrentPoint(element);
+        var pos     = GetPosition(point);
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
     }
 
     private void HandlePointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        var point = e.GetCurrentPoint(element);
-        var pos = GetScaledPosition(point);
-        var button = MapMouseButton(point.Properties.PointerUpdateKind);
+        var point   = e.GetCurrentPoint(element);
+        var pos     = GetPosition(point);
+        var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
     }
 
     private void HandlePointerReleased(object sender, PointerRoutedEventArgs e)
     {
-        var point = e.GetCurrentPoint(element);
-        var pos = GetScaledPosition(point);
-        var button = MapMouseButton(point.Properties.PointerUpdateKind);
+        var point   = e.GetCurrentPoint(element);
+        var pos     = GetPosition(point);
+        var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
     }
 
     private void HandlePointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
-        var props = e.GetCurrentPoint(element).Properties;
+        var props   = e.GetCurrentPoint(element).Properties;
         // Normalize wheel delta similar to SDL wheel ticks
-        float wheelX = props.IsHorizontalMouseWheel ? props.MouseWheelDelta / 120f : 0f;
+        float wheelX = props.IsHorizontalMouseWheel  ? props.MouseWheelDelta / 120f : 0f;
         float wheelY = !props.IsHorizontalMouseWheel ? props.MouseWheelDelta / 120f : 0f;
         backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(wheelX, wheelY) });
     }
 
-    private Vector2 GetScaledPosition(PointerRoutedEventArgs e)
-    {
-        return GetScaledPosition(e.GetCurrentPoint(element));
-    }
-
-    private Vector2 GetScaledPosition(PointerPoint point)
+    private Vector2 GetPosition(PointerPoint point)
     {
         var scale = element.XamlRoot?.RasterizationScale ?? 1.0;
         return new Vector2((float)(scale * point.Position.X), (float)(scale * point.Position.Y));
