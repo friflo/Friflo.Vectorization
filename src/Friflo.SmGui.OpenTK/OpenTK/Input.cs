@@ -1,7 +1,6 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-using System;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using MouseCursorShape = OpenTK.Windowing.Common.Input.MouseCursor;
@@ -13,9 +12,6 @@ namespace Friflo.SmGui.OpenTK;
 
 public static class OpenTkInput
 {
-    private static readonly Keys[] AllKeys          = Enum.GetValues<Keys>();
-    private static readonly bool[] KeyDownStates    = new bool[512];
-    
     public static void UpdateInput(SmGuiBackend backend, NativeWindow window)
     {
         // --- mouse events
@@ -27,43 +23,7 @@ public static class OpenTkInput
         backend.AddMouseButtonState(SmMouseButton.X1,       mouse.IsButtonDown(MouseButton.Button4));
         backend.AddMouseButtonState(SmMouseButton.X2,       mouse.IsButtonDown(MouseButton.Button5));
         
-        // --- keyboard events
-        var keyboard = window.KeyboardState;
-        var keyStates = KeyDownStates;
-        foreach (var key in AllKeys)
-        {
-            if (!TryMapKey(key, out KeyCode keyCode)) {
-                continue;
-            }
-            var isKeyDown = keyboard.IsKeyDown(key);
-            if (keyStates[(int)key] == isKeyDown) {
-                continue;
-            }
-            keyStates[(int)key] = isKeyDown;
-            var keyEvent = new KeyEvent { code = keyCode, isDown = isKeyDown };
-            backend.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
-        }
-    }
-    
-    private static bool TryMapKey(Keys openTkKey, out KeyCode keyCode)
-    {
-        if (openTkKey == Keys.Unknown) {
-            keyCode = default;
-            return false;
-        }
-        keyCode = openTkKey switch {
-            Keys.Tab    => KeyCode.Tab,
-            Keys.Enter  => KeyCode.Return,
-            Keys.Space  => KeyCode.Space,
-            //
-            Keys.Left   => KeyCode.Left,
-            Keys.Right  => KeyCode.Right,
-            Keys.Up     => KeyCode.Up,
-            Keys.Down   => KeyCode.Down,
-
-            _           => default,
-        };
-        return keyCode != default;
+        OpenTkInputKeys.UpdateInput(backend, window);
     }
     
     private static MouseCursor _mouseCursor;

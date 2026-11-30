@@ -27,14 +27,7 @@ public static class GodotInput
             return;
         }
         
-        // --- keyboard events
-        if (ev is InputEventKey keyEvent && !keyEvent.Echo) {
-            if (TryMapKey(keyEvent.Keycode, out KeyCode keyCode)) {
-                var isKeyDown = keyEvent.Pressed;
-                var smKeyEvent = new KeyEvent { code = keyCode, isDown = isKeyDown };
-                backend.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, smKeyEvent));
-            }
-        }
+        GodotInputKeys.UpdateInput(backend, ev);
     }
 
     private static bool TryMapMouseButton(MouseButton buttonIndex, out SmMouseButton smButton)
@@ -49,29 +42,6 @@ public static class GodotInput
         };
         return buttonIndex is MouseButton.Left or MouseButton.Right or MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2;
     }
-    
-    private static bool TryMapKey(Key godotKey, out KeyCode keyCode)
-    {
-        if (godotKey == Key.None) {
-            keyCode = default;
-            return false;
-        }
-        keyCode = godotKey switch {
-            Key.Tab     => KeyCode.Tab,
-            Key.Enter   => KeyCode.Return,
-            Key.KpEnter => KeyCode.Return,
-            Key.Space   => KeyCode.Space,
-            //
-            Key.Left    => KeyCode.Left,
-            Key.Right   => KeyCode.Right,
-            Key.Up      => KeyCode.Up,
-            Key.Down    => KeyCode.Down,
-
-            _           => default,
-        };
-        return keyCode != default;
-    }
-    
     
     public static void SetMouseCursor(SmGuiBackend backend)
     {
