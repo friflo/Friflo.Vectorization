@@ -30,7 +30,7 @@ public sealed class SkiaGuiControl : SKCanvasElement, IDisposable
     public SkiaGuiControl()
     {
         // IsHitTestVisible = true;
-        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // required to get mouse events
+        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // Background != null is required to get mouse events
         IsTabStop = true;
         AllowFocusOnInteraction = true;
 
@@ -99,9 +99,9 @@ public sealed class SkiaGuiControl : SKCanvasElement, IDisposable
             if (scale > 0 && Math.Abs(scale - 1.0) > 0.0001) {
                 skCanvas.Scale((float)(1.0 / scale));
             }
-
-            var color = app?.ClearValue ?? Color32.Transparent;
-            skCanvas.Clear(color.AsSkColor());
+            
+            var color = GetClearColor().AsSkColor();
+            skCanvas.Clear(color);
 
             if (guiBackend != null && batch != null) {
                 guiBackend.NewFrame();
@@ -113,6 +113,17 @@ public sealed class SkiaGuiControl : SKCanvasElement, IDisposable
         finally {
             skCanvas.Restore();
         }
+    }
+    
+    private Color32 GetClearColor() {
+        if (app?.ClearValue != null) {
+            return app.ClearValue.Value;
+        }
+        if (Background is SolidColorBrush b) {
+            var c = b.Color;
+            return new Color32(c.R, c.G, c.B, c.A);
+        }
+        return Color32.Transparent;
     }
 
     public void Dispose()
