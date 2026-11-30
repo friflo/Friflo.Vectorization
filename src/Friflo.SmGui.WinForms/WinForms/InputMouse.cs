@@ -9,10 +9,19 @@ namespace Friflo.SmGui.WinForms;
 
 
 [Public]
-public static class WinFormsInputMouse
+public class WinFormsInputMouse
 {
+    private readonly    Control         control;
+    private readonly    SmGuiBackend    backend;
+    private             MouseCursor     mouseCursor;
+    
+    internal WinFormsInputMouse(Control control, SmGuiBackend backend) {
+        this.control = control;
+        this.backend = backend;
+    }
+        
     [Public]
-    public static void UpdateInput(SmGuiBackend backend, Control control)
+    public void UpdateInput()
     {
         // --- mouse events
         var mouse = control.PointToClient(Cursor.Position);
@@ -25,16 +34,15 @@ public static class WinFormsInputMouse
         backend.AddMouseButtonState(SmMouseButton.X2,       (buttons & MouseButtons.XButton2) != 0);
     }
     
-    private static MouseCursor _mouseCursor;
     
     [Public]
-    public static void SetMouseCursor(SmGuiBackend backend, Control control)
+    public void SetMouseCursor()
     {
         var cursor = backend.input.CurrentCursor;
-        if (cursor == _mouseCursor) {
+        if (cursor == mouseCursor) {
             return;
         }
-        _mouseCursor = cursor;
+        mouseCursor = cursor;
             
         var winCursor = cursor switch  {
             MouseCursor.Arrow       => Cursors.Default,

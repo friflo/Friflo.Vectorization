@@ -21,6 +21,7 @@ public class SkiaGuiControl : SKGLControl
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
     private WinFormsInputKeys?      inputKeys;
+    private WinFormsInputMouse?     inputMouse;
     private WinFormsIdleLoop?       idleLoop;
     
     private readonly bool           isInDesignMode = LicenseManager.UsageMode == LicenseUsageMode.Designtime;
@@ -52,6 +53,7 @@ public class SkiaGuiControl : SKGLControl
         app         = createGuiApp(guiBackend);
 
         inputKeys   = new WinFormsInputKeys(this, guiBackend);
+        inputMouse  = new WinFormsInputMouse(this, guiBackend);
     }
 
     protected override void OnPaintSurface(SKPaintGLSurfaceEventArgs e)
@@ -120,9 +122,9 @@ public class SkiaGuiControl : SKGLControl
             return;
         }
         // Update input, advance SmGui state, and request repaint on the main thread
-        WinFormsInputMouse.UpdateInput(guiBackend, this);
+        inputMouse?.UpdateInput();
         // guiBackend.Update();
-        WinFormsInputMouse.SetMouseCursor(guiBackend, this);
+        inputMouse?.SetMouseCursor();
         Invalidate();
     }
 #endregion
