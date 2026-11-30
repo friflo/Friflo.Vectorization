@@ -14,7 +14,7 @@ internal static class GodotInputKeys
     internal static void UpdateInput(SmGuiBackend backend, InputEvent ev)
     {
         // --- keyboard events
-        if (ev is InputEventKey keyEvent && !keyEvent.Echo) {
+        if (ev is InputEventKey keyEvent) {
             if (TryMapKey(keyEvent.Keycode, out KeyCode keyCode)) {
                 var isKeyDown = keyEvent.Pressed;
                 var smKeyEvent = new KeyEvent { code = keyCode, isDown = isKeyDown };
