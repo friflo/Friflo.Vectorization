@@ -31,18 +31,20 @@ partial class Form1
         // 
         // guiControl
         // 
-        guiControl.BackColor = System.Drawing.Color.AntiqueWhite;
+        guiControl.BackColor = System.Drawing.Color.DarkGray;
         guiControl.Dock = System.Windows.Forms.DockStyle.Fill;
         guiControl.Location = new System.Drawing.Point(0, 0);
+        guiControl.Margin = new System.Windows.Forms.Padding(8, 9, 8, 9);
         guiControl.Name = "guiControl";
         guiControl.Size = new System.Drawing.Size(1111, 1055);
         guiControl.TabIndex = 0;
-        guiControl.Text = "skiaGuiControl1";
+        guiControl.VSync = false;
         // 
         // Form1
         // 
         AutoScaleDimensions = new System.Drawing.SizeF(15F, 37F);
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+        BackColor = System.Drawing.Color.DarkGray;
         ClientSize = new System.Drawing.Size(1111, 1055);
         Controls.Add(guiControl);
         Text = "Form1";

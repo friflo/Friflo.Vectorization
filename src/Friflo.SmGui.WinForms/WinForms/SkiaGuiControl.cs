@@ -68,7 +68,7 @@ public class SkiaGuiControl : SKGLControl
         
         var skCanvas = e.Surface.Canvas;
         if (guiBackend != null && batch != null && skCanvas != null) {
-            var color = app?.ClearValue ?? Color32.Transparent;
+            var color = GetClearColor();
             skCanvas.Clear(color.AsSkColor());
             guiBackend.NewFrame();
             app?.RenderApp(batch, width, height);
@@ -78,6 +78,14 @@ public class SkiaGuiControl : SKGLControl
                 batch.DrawCommandList(skCanvas, 0, 0, width, height);
             }
         }
+    }
+    
+    private Color32 GetClearColor() {
+        if (app?.ClearValue != null) {
+            return app.ClearValue.Value;
+        }
+        var c = BackColor;
+        return new Color32(c.R, c.G, c.B, c.A);
     }
 
     protected override void Dispose(bool disposing) {

@@ -2,6 +2,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Media;
 using Friflo.SmGui.SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using SkiaSharp.Views.WPF;
@@ -16,6 +17,7 @@ internal sealed class PublicAttribute : Attribute;
 
 public sealed class SkiaGuiElement : SKGLElement, IDisposable
 {
+    public  Brush?                  Background { get; set; }
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
@@ -76,7 +78,7 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
         }
         // EnsureBitmaps(pixelWidth, pixelHeight);
         
-        var color = app?.ClearValue ?? Color32.Transparent;
+        var color = GetClearColor();
         var skCanvas = e.Surface.Canvas;
         skCanvas?.Clear(color.AsSkColor());
 
@@ -86,6 +88,17 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
             WpfInputMouse.SetMouseCursor(guiBackend, this);
         }
+    }
+    
+    private Color32 GetClearColor() {
+        if (app?.ClearValue != null) {
+            return app.ClearValue.Value;
+        }
+        if (Background is SolidColorBrush b) {
+            var c = b.Color;
+            return new Color32(c.R, c.G, c.B, c.A);
+        }
+        return Color32.Transparent;
     }
     
     public void Dispose()
