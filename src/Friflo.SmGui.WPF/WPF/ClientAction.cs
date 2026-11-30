@@ -4,7 +4,7 @@
 using System;
 using System.Windows;
 
-
+// ReSharper disable UseNullPropagation
 // ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
@@ -30,25 +30,29 @@ public sealed class WpfClientAction : ClientAction
         if (window == null) {
             return;
         }
-        // Toggle borderless fullscreen on the hosting WPF window
+        window.Dispatcher.BeginInvoke(() => ApplyDisplayMode(window, mode));
+    }
+    
+    private void ApplyDisplayMode(Window window, SmDisplayMode mode)
+    {
         switch (mode) {
             case SmDisplayMode.Fullscreen:
                 if (!isFullscreen) {
                     previousWindowStyle = window.WindowStyle;
                     previousWindowState = window.WindowState;
-                    previousResizeMode = window.ResizeMode;
-                    window.WindowStyle = WindowStyle.None;
-                    window.ResizeMode = ResizeMode.NoResize;
-                    window.WindowState = WindowState.Maximized;
-                    isFullscreen = true;
+                    previousResizeMode  = window.ResizeMode;
+                    window.WindowStyle  = WindowStyle.None;
+                    window.ResizeMode   = ResizeMode.NoResize;
+                    window.WindowState  = WindowState.Maximized;
+                    isFullscreen        = true;
                 }
                 break;
             case SmDisplayMode.Windowed:
                 if (isFullscreen) {
-                    window.WindowStyle = previousWindowStyle;
-                    window.ResizeMode = previousResizeMode;
-                    window.WindowState = previousWindowState;
-                    isFullscreen = false;
+                    window.WindowStyle  = previousWindowStyle;
+                    window.ResizeMode   = previousResizeMode;
+                    window.WindowState  = previousWindowState;
+                    isFullscreen        = false;
                 }
                 break;
         }
@@ -63,7 +67,10 @@ public sealed class WpfClientAction : ClientAction
     public override void CloseWindow()
     {
         var window = GetWindow();
-        window?.Close();
+        if (window == null) {
+            return;
+        }
+        window.Dispatcher.BeginInvoke(window.Close);
     }
 
     private Window? GetWindow()
