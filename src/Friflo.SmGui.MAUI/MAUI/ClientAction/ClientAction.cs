@@ -40,7 +40,21 @@ public sealed partial class MauiClientAction : ClientAction
             return;
         }
         var title = value.ToString();
-        window.Dispatcher.Dispatch(() => window.Title = title);
+        window.Dispatcher.Dispatch(() => {
+            if (window.TitleBar is TitleBar oldTitleBar) {
+                window.TitleBar = new TitleBar {
+                    Title           = title,
+                    Subtitle        = oldTitleBar.Subtitle,
+                    Icon            = oldTitleBar.Icon,
+                    Style           = oldTitleBar.Style,
+                    Content         = oldTitleBar.Content,
+                    LeadingContent  = oldTitleBar.LeadingContent,
+                    TrailingContent = oldTitleBar.TrailingContent
+                };
+            } else {
+                window.TitleBar = new TitleBar { Title = title };
+            }
+        });
     }
 
     /// Called from <see cref="SmGuiApp.RenderApp"/>, so defer execution to the UI message loop.
