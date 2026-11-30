@@ -3,6 +3,7 @@
 
 using System.Windows;
 using System.Windows.Input;
+using SkiaSharp.Views.WPF;
 
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable CheckNamespace
@@ -13,11 +14,15 @@ namespace Friflo.SmGui.WPF;
 public static class WpfInputMouse
 {
     [Public]
-    public static void UpdateInput(SmGuiBackend backend, IInputElement element)
+    public static void UpdateInput(SmGuiBackend backend, SKGLElement element)
     {
         // --- mouse events
         var mouse = Mouse.GetPosition(element);
-        backend.AddMousePositionState((float)mouse.X, (float)mouse.Y);
+        var canvasSize = element.CanvasSize;
+        var x = mouse.X * canvasSize.Width  / element.ActualWidth; 
+        var y = mouse.Y * canvasSize.Height / element.ActualHeight; 
+        
+        backend.AddMousePositionState((float)x, (float)y);
         backend.AddMouseButtonState(SmMouseButton.Left,     Mouse.LeftButton    == MouseButtonState.Pressed);
         backend.AddMouseButtonState(SmMouseButton.Right,    Mouse.RightButton   == MouseButtonState.Pressed);
         backend.AddMouseButtonState(SmMouseButton.Middle,   Mouse.MiddleButton  == MouseButtonState.Pressed);
