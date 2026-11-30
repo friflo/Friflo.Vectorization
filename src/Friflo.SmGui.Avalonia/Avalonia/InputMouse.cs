@@ -98,7 +98,7 @@ public sealed class AvaloniaInputMouse
     private static readonly Cursor CursorResizeSW    = new(StandardCursorType.BottomLeftCorner);
 
     [Public]
-    public static void SetMouseCursor(SmGuiBackend backend, Control control)
+    public void SetMouseCursor()
     {
         var cursor = backend.input.CurrentCursor;
         if (cursor == _mouseCursor) {
@@ -117,6 +117,6 @@ public sealed class AvaloniaInputMouse
             MouseCursor.ResizeSW                        => CursorResizeSW,
             _                                           => CursorArrow
         };
-        control.Cursor = avaloniaCursor;
+        element.Cursor = avaloniaCursor;
     }
 }

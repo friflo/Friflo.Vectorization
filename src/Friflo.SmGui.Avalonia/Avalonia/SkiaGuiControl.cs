@@ -80,7 +80,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
             guiBackend.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
-            AvaloniaInputMouse.SetMouseCursor(guiBackend, this);
+            inputMouse?.SetMouseCursor();
         }
 
         CopyPixelsToWriteableBitmap(skBitmap!, uiBitmap!);
