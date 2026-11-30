@@ -42,6 +42,8 @@ public sealed class SkiaGuiView : ContentView
         guiBackend  = new SkiaSharpGuiBackend(assets);
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
+        
+        guiBackend.SetClientActions(new MauiClientAction(this));
         MauiInput.AttachPointerGestures(canvasView, guiBackend);
     }
     
