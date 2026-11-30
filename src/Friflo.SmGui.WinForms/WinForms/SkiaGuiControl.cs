@@ -1,11 +1,9 @@
 using System;
 using System.ComponentModel;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Windows.Forms;
 using Friflo.SmGui.SkiaSharp;
-using SkiaSharp;
+using SkiaSharp.Views.Desktop;
 
+// ReSharper disable RedundantJumpStatement
 // ReSharper disable MergeIntoPattern
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WinForms;
@@ -17,17 +15,13 @@ internal sealed class PublicAttribute : Attribute;
 
 
 [Public]
-public class SkiaGuiControl : Control
+public class SkiaGuiControl : SKGLControl
 {
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
     private WinFormsInputKeys?      inputKeys;
     private WinFormsIdleLoop?       idleLoop;
-    
-    private SKBitmap?               bitmap;
-    private SKCanvas?               skCanvas;
-    private Bitmap?                 gdiBitmap;
     
     private readonly bool           isInDesignMode = LicenseManager.UsageMode == LicenseUsageMode.Designtime;
 
@@ -41,9 +35,10 @@ public class SkiaGuiControl : Control
         if (isInDesignMode) {
             return;
         }
-        // Reduce flicker during repeated OnPaint repaints
-        DoubleBuffered = true;
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint , true);
+        // classic Skia rendering via GDI
+        // DoubleBuffered = true; // Reduce flicker during repeated OnPaint repaints. Used for classic GDI
+        // NOTE! Don't use for GL (GPU) rendering - it will flicker and degrade performance hard by using internal SKBitmap's
+        // SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint , true);
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -59,17 +54,19 @@ public class SkiaGuiControl : Control
         inputKeys   = new WinFormsInputKeys(this, guiBackend);
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void OnPaintSurface(SKPaintGLSurfaceEventArgs e)
     {
-        base.OnPaint(e);
+        base.OnPaintSurface(e);
+        
         if (isInDesignMode) {
             return;
         }
         int width = Math.Max(1, ClientSize.Width);
         int height = Math.Max(1, ClientSize.Height);
 
-        EnsureBuffers(width, height);
-
+        // EnsureBuffers(width, height);
+        
+        var skCanvas = e.Surface.Canvas;
         if (guiBackend != null && batch != null && skCanvas != null) {
             var color = app?.ClearValue ?? Color32.Transparent;
             skCanvas.Clear(color.AsSkColor());
@@ -81,39 +78,6 @@ public class SkiaGuiControl : Control
                 batch.DrawCommandList(skCanvas, 0, 0, width, height);
             }
         }
-
-        // Copy BGRA pixel buffer in a single Span.CopyTo call
-        var bmpData = gdiBitmap!.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
-
-        try {
-            int byteLength = width * height * 4;
-            unsafe {
-                var src = new ReadOnlySpan<byte>((void*)bitmap!.GetPixels(), byteLength);
-                var dst = new Span<byte>((void*)bmpData.Scan0, byteLength);
-                src.CopyTo(dst);
-            }
-        }
-        finally {
-            gdiBitmap.UnlockBits(bmpData);
-        }
-
-        e.Graphics.DrawImageUnscaled(gdiBitmap, 0, 0);
-    }
-
-    private void EnsureBuffers(int width, int height)
-    {
-        // Recreate backing bitmaps only when control size changes
-        if (bitmap is not null && bitmap.Width == width && bitmap.Height == height && skCanvas is not null && gdiBitmap is not null) {
-            return;
-        }
-
-        skCanvas?.Dispose();
-        bitmap?.Dispose();
-        gdiBitmap?.Dispose();
-
-        bitmap = new SKBitmap(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
-        skCanvas = new SKCanvas(bitmap);
-        gdiBitmap = new Bitmap(width, height, PixelFormat.Format32bppPArgb);
     }
 
     protected override void Dispose(bool disposing) {
@@ -122,12 +86,6 @@ public class SkiaGuiControl : Control
             idleLoop = null;
             inputKeys?.Dispose();
             inputKeys = null;
-            skCanvas?.Dispose();
-            skCanvas = null;
-            bitmap?.Dispose();
-            bitmap = null;
-            gdiBitmap?.Dispose();
-            gdiBitmap = null;
         }
         base.Dispose(disposing);
     }
@@ -161,3 +119,49 @@ public class SkiaGuiControl : Control
     }
 #endregion
 }
+
+// ------------------------- obsolete drawing via WriteableBitmap -------------------------
+/*
+
+public class SkiaGuiControl : Control
+    ...
+    private SKBitmap?               bitmap;
+    private SKCanvas?               skCanvas;
+    private Bitmap?                 gdiBitmap;
+  
+    private void DrawImageBitmap(Graphics graphics, int width, int height)
+    {
+        // Copy BGRA pixel buffer in a single Span.CopyTo call
+        var bmpData = gdiBitmap!.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
+
+        try {
+            int byteLength = width * height * 4;
+            unsafe {
+                var src = new ReadOnlySpan<byte>((void*)bitmap!.GetPixels(), byteLength);
+                var dst = new Span<byte>((void*)bmpData.Scan0, byteLength);
+                src.CopyTo(dst);
+            }
+        }
+        finally {
+            gdiBitmap.UnlockBits(bmpData);
+        }
+
+        graphics.DrawImageUnscaled(gdiBitmap, 0, 0);
+    }
+
+    private void EnsureBuffers(int width, int height)
+    {
+        // Recreate backing bitmaps only when control size changes
+        if (bitmap is not null && bitmap.Width == width && bitmap.Height == height && skCanvas is not null && gdiBitmap is not null) {
+            return;
+        }
+
+        skCanvas?.Dispose();
+        bitmap?.Dispose();
+        gdiBitmap?.Dispose();
+
+        bitmap = new SKBitmap(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        skCanvas = new SKCanvas(bitmap);
+        gdiBitmap = new Bitmap(width, height, PixelFormat.Format32bppPArgb);
+    }
+*/
