@@ -14,6 +14,8 @@ public class WpfInputMouse
 {
     private readonly    SmGuiBackend    backend;
     private readonly    SKGLElement     element;
+    private             MouseCursor     mouseCursor;
+
     
     internal WpfInputMouse (SKGLElement element, SmGuiBackend backend) {
         this.backend = backend;
@@ -37,16 +39,15 @@ public class WpfInputMouse
         backend.AddMouseButtonState(SmMouseButton.X2,       Mouse.XButton2      == MouseButtonState.Pressed);
     }
     
-    private static MouseCursor _mouseCursor;
     
     [Public]
     public void SetMouseCursor()
     {
         var cursor = backend.input.CurrentCursor;
-        if (cursor == _mouseCursor) {
+        if (cursor == mouseCursor) {
             return;
         }
-        _mouseCursor = cursor;
+        mouseCursor = cursor;
             
         var wpfCursor = cursor switch {
             MouseCursor.Arrow       => Cursors.Arrow,

@@ -14,9 +14,9 @@ namespace Friflo.SmGui.Avalonia;
 [Public]
 public sealed class AvaloniaInputMouse
 {
-    private readonly SmGuiBackend backend;
-    private readonly Control element;
-    private static MouseCursor _mouseCursor;
+    private readonly    SmGuiBackend    backend;
+    private readonly    Control         element;
+    private             MouseCursor     mouseCursor;
 
     internal AvaloniaInputMouse(Control element, SmGuiBackend backend)
     {
@@ -101,10 +101,10 @@ public sealed class AvaloniaInputMouse
     public void SetMouseCursor()
     {
         var cursor = backend.input.CurrentCursor;
-        if (cursor == _mouseCursor) {
+        if (cursor == mouseCursor) {
             return;
         }
-        _mouseCursor = cursor;
+        mouseCursor = cursor;
 
         // Reuse static Cursor instances without per-change allocations
         var avaloniaCursor = cursor switch {
