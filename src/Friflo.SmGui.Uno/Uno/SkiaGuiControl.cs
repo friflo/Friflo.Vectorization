@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using SkiaSharp;
 using Uno.WinUI.Graphics2DSK;
 
+// ReSharper disable NotAccessedField.Local
 // ReSharper disable MergeIntoPattern
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Uno;
@@ -17,15 +18,15 @@ internal sealed class PublicAttribute : Attribute;
 
 
 [Public]
-public sealed class SkiaGuiControl : SKCanvasElement, IDisposable
+public sealed class SkiaGuiControl : SKCanvasElement
 {
-    private             SkiaSharpGuiBackend?    guiBackend;
-    private             SkiaSharpBatch?         batch;
-    private             SmGuiApp?               app;
-    private             UnoInputKeys?           inputKeys;
-    private             UnoInputMouse?          inputMouse;
+    private     SkiaSharpGuiBackend?    guiBackend;
+    private     SkiaSharpBatch?         batch;
+    private     SmGuiApp?               app;
+    private     UnoInputKeys?           inputKeys;
+    private     UnoInputMouse?          inputMouse;
     //
-    internal            InputCursor             Cursor  { get => ProtectedCursor; set => ProtectedCursor = value; }
+    internal    InputCursor             Cursor  { get => ProtectedCursor; set => ProtectedCursor = value; }
 
     public SkiaGuiControl()
     {
@@ -124,19 +125,6 @@ public sealed class SkiaGuiControl : SKCanvasElement, IDisposable
             return new Color32(c.R, c.G, c.B, c.A);
         }
         return Color32.Transparent;
-    }
-
-    public void Dispose()
-    {
-        SizeChanged                 -= OnSizeChanged;
-        Loaded                      -= OnLoaded;
-        Unloaded                    -= OnUnloaded;
-        CompositionTarget.Rendering -= OnRendering;
-
-        inputMouse?.Dispose();
-        inputMouse = null;
-        inputKeys?.Dispose();
-        inputKeys  = null;
     }
 }
 
