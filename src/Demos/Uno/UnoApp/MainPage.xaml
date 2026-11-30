@@ -4,7 +4,5 @@
       xmlns:smGui="using:Friflo.SmGui.Uno"
       Background="{ThemeResource BackgroundBrush}">
 
-    <smGui:SkiaGuiControl x:Name="GuiControl" Background="Azure"
-                       HorizontalAlignment="Stretch"
-                       VerticalAlignment="Stretch" />
+    <smGui:SkiaGuiControl x:Name="GuiControl" Background="LightBlue"/>
 </Page>
