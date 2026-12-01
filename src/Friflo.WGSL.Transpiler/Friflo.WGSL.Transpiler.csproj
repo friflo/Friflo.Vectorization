@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>exe</OutputType>
-    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks> <!-- net8.0 required for execution as pre-build setp -->
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks> <!-- net10.0 required for execution as pre-build setp -->
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <RootNamespace>Friflo.WGSL.Transpiler</RootNamespace>

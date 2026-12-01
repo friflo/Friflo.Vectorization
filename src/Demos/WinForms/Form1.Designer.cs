@@ -41,7 +41,6 @@ partial class Form1
         guiControl.Name = "guiControl";
         guiControl.Size = new System.Drawing.Size(1095, 998);
         guiControl.TabIndex = 0;
-        guiControl.VSync = false;
         // 
         // tableLayoutPanel1
         // 
