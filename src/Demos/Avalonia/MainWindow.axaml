@@ -7,5 +7,10 @@
         x:Class="AvaloniaApp.MainWindow"
         Title="AvaloniaApp"
         Icon="/Assets/Logo.png">
-    <smGui:SkiaGuiControl x:Name="GuiControl" Background="RoyalBlue"/>
+    <Grid RowDefinitions="Auto,*">
+        <Label Grid.Row="0" Content="SkiaGuiControl below" />
+        <smGui:SkiaGuiControl Grid.Row="1"
+                              x:Name="GuiControl"
+                              Background="RoyalBlue" />
+    </Grid>
 </Window>

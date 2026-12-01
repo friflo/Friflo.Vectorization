@@ -87,13 +87,18 @@ public sealed class SkiaGuiControl : Control, IDisposable
         }
         context.Custom(drawOperation);
     }
+    
+    private readonly SKPaint clearPaint = new() { BlendMode = SKBlendMode.Src, IsAntialias = false };
 
     /// called by <see cref="SkiaDrawOperation.Render(ImmediateDrawingContext)"/>
     internal void RenderCanvas(SKCanvas skCanvas)
     {
+        var clearRect = new SKRect(0, 0, (int)canvasBounds.Width, (int)canvasBounds.Height);
+        clearPaint.Color = clearColor;
+        skCanvas.DrawRect(clearRect, clearPaint);
+        
         skCanvas.Scale((float)(1.0 / canvasScale));
-        skCanvas.Clear(clearColor);
-
+        
         var batch = skiaBatch;
         if (batch != null) {
             lock (batchLock) {
@@ -116,6 +121,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
 
     public void Dispose()
     {
+        clearPaint.Dispose();
         idleLoop?.Dispose();
         idleLoop = null;
         inputKeys?.Dispose();
