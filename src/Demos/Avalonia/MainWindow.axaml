@@ -8,7 +8,8 @@
         Title="AvaloniaApp"
         Icon="/Assets/Logo.png">
     <Grid RowDefinitions="Auto,*">
-        <Label Grid.Row="0" Content="SkiaGuiControl below" />
+        <Label Grid.Row="0" Content="SkiaGuiControl"
+               HorizontalAlignment="Center"/>
         <smGui:SkiaGuiControl Grid.Row="1"
                               x:Name="GuiControl"
                               Background="RoyalBlue" />
