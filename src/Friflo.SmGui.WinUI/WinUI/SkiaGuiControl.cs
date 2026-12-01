@@ -19,7 +19,7 @@ internal sealed class PublicAttribute : Attribute;
 
 
 [Public]
-public sealed class SkiaGuiControl : SKXamlCanvas
+public sealed class SkiaGuiControl : SKSwapChainPanel
 {
     private     SkiaSharpGuiBackend?    guiBackend;
     private     SkiaSharpBatch?         batch;
@@ -32,11 +32,11 @@ public sealed class SkiaGuiControl : SKXamlCanvas
     public SkiaGuiControl()
     {
         // IsHitTestVisible = true;
-        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // Background != null is required to get mouse events
+        // Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // Background != null is required to get mouse events   todo
         IsTabStop = true;
         AllowFocusOnInteraction = true;
 
-        PaintSurface += OnPaintSurface;
+        // PaintSurface += OnPaintSurface;
         SizeChanged  += OnSizeChanged;
         Loaded       += OnLoaded;
         Unloaded     += OnUnloaded;
@@ -89,7 +89,7 @@ public sealed class SkiaGuiControl : SKXamlCanvas
         }
     }
 
-    private void OnPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
+    protected override void OnPaintSurface(SKPaintGLSurfaceEventArgs  e)
     {
         int pixelWidth  = e.Info.Width;
         int pixelHeight = e.Info.Height;
@@ -112,10 +112,6 @@ public sealed class SkiaGuiControl : SKXamlCanvas
     private Color32 GetClearColor() {
         if (app?.ClearValue != null) {
             return app.ClearValue.Value;
-        }
-        if (Background is SolidColorBrush b) {
-            var c = b.Color;
-            return new Color32(c.R, c.G, c.B, c.A);
         }
         return Color32.Transparent;
     }

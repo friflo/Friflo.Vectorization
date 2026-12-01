@@ -24,14 +24,7 @@
             </TitleBar.IconSource>
         </TitleBar>
         
-        <!--
-            The Frame hosts pages for your application content. Add your UI to
-            MainPage.xaml rather than here so you can use Page features such as
-            navigation events and the Loaded lifecycle.
-        -->
-        <Frame x:Name="RootFrame" Grid.Row="1">
-            <smGui:SkiaGuiControl x:Name="GuiControl"
-                                  Background="CadetBlue" />
-        </Frame>
+        <smGui:SkiaGuiControl x:Name="GuiControl"
+                              Grid.Row="1" />
     </Grid>
 </Window>
