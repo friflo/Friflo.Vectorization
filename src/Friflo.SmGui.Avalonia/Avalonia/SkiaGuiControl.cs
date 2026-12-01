@@ -23,7 +23,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
 {
     public              IBrush?                 Background { get; set; }
     private             SkiaSharpGuiBackend?    guiBackend;
-    private             SkiaSharpBatch?         batch;
+    private             SkiaSharpBatch?         skiaBatch;
     private             SmGuiApp?               app;
     private             AvaloniaInputMouse?     inputMouse;
     private             AvaloniaInputKeys?      inputKeys;
@@ -56,7 +56,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         }
         guiBackend  = new SkiaSharpGuiBackend(assets);
         lock (batchLock) {
-            batch   = guiBackend.CreateBatch();
+            skiaBatch = guiBackend.CreateBatch();
         }
         app         = createGuiApp(guiBackend);
         
@@ -77,6 +77,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         canvasBounds    = new Rect(0, 0, Math.Max(1, Math.Round(Bounds.Width   * canvasScale)),
                                          Math.Max(1, Math.Round(Bounds.Height  * canvasScale)));
         
+        var batch = skiaBatch;
         if (guiBackend != null && batch != null) {
             guiBackend.NewFrame();
             lock (batchLock) {
@@ -93,6 +94,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         skCanvas.Scale((float)(1.0 / canvasScale));
         skCanvas.Clear(clearColor);
 
+        var batch = skiaBatch;
         if (batch != null) {
             lock (batchLock) {
                 batch.DrawCommandList(skCanvas, 0, 0, (int)canvasBounds.Width, (int)canvasBounds.Height);
