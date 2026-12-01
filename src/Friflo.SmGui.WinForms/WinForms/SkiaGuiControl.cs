@@ -57,15 +57,15 @@ public class SkiaGuiControl : SKGLControl
         inputMouse  = new WinFormsInputMouse(this, guiBackend);
     }
     
-    private readonly SKPaint clearPaint = new() { BlendMode = SKBlendMode.Src, IsAntialias = false };
+    private  SKPaint? clearPaint; // create on demand, otherwise Forms Designer fails to open with an exception
 
     protected override void OnPaintSurface(SKPaintGLSurfaceEventArgs e)
     {
         base.OnPaintSurface(e);
-        
         if (isInDesignMode) {
             return;
         }
+        clearPaint ??= new SKPaint { BlendMode = SKBlendMode.Src, IsAntialias = false };
         int width = Math.Max(1, ClientSize.Width);
         int height = Math.Max(1, ClientSize.Height);
 
