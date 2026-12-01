@@ -4,7 +4,13 @@
              xmlns:smGui="using:Friflo.SmGui.MAUI"
              x:Class="SkiaMaui.MainPage">
 
-    <smGui:SkiaGuiView x:Name="GuiView"
-                       Background="#512BD4"/>
+    <Grid RowDefinitions="Auto,*">
+        <Label Grid.Row="0"
+               Text="SkiaGuiView"
+               HorizontalTextAlignment="Center"/>
+        <smGui:SkiaGuiView Grid.Row="1"
+                              x:Name="GuiView"
+                              BackgroundColor="SlateBlue"/>
+    </Grid>
     
 </ContentPage>
