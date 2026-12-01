@@ -2,9 +2,14 @@
 // See LICENSE file in the project root for full license information.
 
 using System;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Uno.UI;
 
+// ReSharper disable MemberCanBePrivate.Global
+// ReSharper disable ConvertClosureToMethodGroup
+// ReSharper disable UseNullPropagation
 // ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
@@ -13,20 +18,47 @@ namespace Friflo.SmGui.Uno;
 
 public sealed class UnoClientAction : ClientAction
 {
-    private readonly Window window;
-    private readonly AppWindow? appWindow;
+    private readonly FrameworkElement element;
 
-    public UnoClientAction(Window window)
+    public UnoClientAction(FrameworkElement element)
     {
-        this.window = window;
-        appWindow = window.AppWindow;
+        this.element = element;        
+    }
+    
+    private Window? GetWindow()
+    {
+        var windows = ApplicationHelper.Windows;
+        var xamlRoot = element.XamlRoot;
+        if (xamlRoot != null) {
+            foreach (var window in windows) {
+                if (window.Content?.XamlRoot == xamlRoot) {
+                    return window;
+                }
+            }
+        }
+        // Fallback if XamlRoot is not attached yet or window content differs.
+        foreach (var window in ApplicationHelper.Windows) {
+            return window;
+        }
+        return null;
+    }
+    
+    public DispatcherQueue? GetDispatcherQueue() {
+        return element.DispatcherQueue ?? DispatcherQueue.GetForCurrentThread();
     }
 
     public override void SetDisplayMode(SmDisplayMode mode)
     {
+        var appWindow = GetWindow()?.AppWindow;
         if (appWindow == null) {
             return;
         }
+        var queue = GetDispatcherQueue();
+        queue?.TryEnqueue(() => ApplyDisplayMode(mode, appWindow));
+    }
+    
+    private static void ApplyDisplayMode(SmDisplayMode mode, AppWindow appWindow)
+    {
         try {
             switch (mode) {
                 case SmDisplayMode.Fullscreen:
@@ -48,37 +80,25 @@ public sealed class UnoClientAction : ClientAction
             // Ignore unsupported display mode changes on restricted targets
         }
     }
+    
 
     public override void SetWindowTitle(ReadOnlySpan<char> value)
     {
-        var title = value.ToString();
-        if (appWindow != null) {
-            try {
-                appWindow.Title = title;
-                return;
-            }
-            catch (NotImplementedException) {
-                // Fall back to Window.Title if AppWindow.Title is not implemented
-            }
+        var appWindow = GetWindow()?.AppWindow;
+        if (appWindow == null) {
+            return;
         }
-        window.Title = title;
+        appWindow.Title = value.ToString();
     }
 
     public override void CloseWindow()
     {
-        if (appWindow != null) {
-            try {
-                appWindow.Destroy();
-                return;
-            }
-            catch (NotImplementedException) {
-                // Fall back to Window.Close() when AppWindow.Destroy is unavailable
-            }
-            catch (PlatformNotSupportedException) {
-                // Fall back to Window.Close() on targets without window destruction
-            }
+        var window = GetWindow();
+        if (window == null) {
+            return;
         }
-        window.Close();
+        var queue = GetDispatcherQueue();
+        queue?.TryEnqueue(() => window.Close());
     }
 }
 
