@@ -25,7 +25,7 @@ public sealed class UnoClientAction : ClientAction
         this.element = element;        
     }
     
-    private Window? GetWindow()
+    public Window? GetWindow()
     {
         var windows = ApplicationHelper.Windows;
         var xamlRoot = element.XamlRoot;
