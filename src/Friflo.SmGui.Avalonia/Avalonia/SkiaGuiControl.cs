@@ -78,11 +78,11 @@ public sealed class SkiaGuiControl : Control, IDisposable
                                          Math.Max(1, Math.Round(Bounds.Height  * canvasScale)));
         
         if (guiBackend != null && batch != null) {
+            guiBackend.NewFrame();
             lock (batchLock) {
-                guiBackend.NewFrame();
                 app?.RenderApp(batch, (int)canvasBounds.Width, (int)canvasBounds.Height);
-                inputMouse?.SetMouseCursor();
             }
+            inputMouse?.SetMouseCursor();
         }
         context.Custom(drawOperation);
     }
