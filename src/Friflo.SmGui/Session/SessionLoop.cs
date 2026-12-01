@@ -68,7 +68,7 @@ public delegate void SessionsChanged(SessionsChangedArgs args);
 public sealed partial class SmSessionLoop : IDisposable
 {
     public   readonly   AssetResources          resources;
-    public              IAppConfig              Config                  => config           ?? throw AppConfig.SessionLoopException;
+    public              IAppConfig              Config                  => config;
     public              int                     SessionCount            => sessions.Count;
     public   event      SessionsChanged?        SessionsChanged;
     public              AppTimer                AppTimer                => appTimer;
@@ -76,7 +76,7 @@ public sealed partial class SmSessionLoop : IDisposable
     public   override   string                  ToString()              => $"sessions: {sessions.Count}";
 
 #region private fields
-    internal            IAppConfig?                                 config;
+    internal            IAppConfig                                  config              = new AppConfig(); // add default config without a session loop
     internal            bool                                        useSecureSessionGuids;
     // --- queue
     internal readonly   SmEventQueue                                eventQueue;
