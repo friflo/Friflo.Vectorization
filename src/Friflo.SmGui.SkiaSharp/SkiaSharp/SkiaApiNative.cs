@@ -4,8 +4,13 @@
 using System;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using SkiaSharp;
+using sk_vertices_t = System.IntPtr;
 
+// ReSharper disable UseSymbolAlias
+// ReSharper disable InconsistentNaming
+// ReSharper disable BuiltInTypeReferenceStyle
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SkiaSharp;
@@ -31,37 +36,11 @@ internal static unsafe class SkiaApiNative
         fixed (SKPoint* texs1       = texs)
         fixed (SKColor* colors1     = colors)
         fixed(ushort*   indices1    = indices) {
-            var handle = MakeCopy(vmode, vertexCount, positions1, texs1, (uint*)colors1, indices.Length, indices1);
+            var handle = sk_vertices_make_copy(vmode, vertexCount, positions1, texs1, (uint*)colors1, indices.Length, indices1);
             return GetObject(handle);
         }
     }
-    
-    private delegate IntPtr SkVerticesMakeCopyDelegate(
-        SKVertexMode vmode,
-        int vertexCount,
-        SKPoint* positions,
-        SKPoint* texs,
-        uint* colors,
-        int indexCount,
-        ushort* indices);
 
-    private static readonly SkVerticesMakeCopyDelegate MakeCopy = CreateDelegate();
-
-    private static SkVerticesMakeCopyDelegate CreateDelegate()
-    {
-        // Assembly of a known SkiaSharp type, e.g. SKVertices or SKCanvas
-        Assembly skiaAssembly = typeof(SKVertices).Assembly;
-
-        Type skiaApiType = skiaAssembly.GetType("SkiaSharp.SkiaApi", throwOnError: false)
-                            ?? throw new MissingMemberException("SkiaSharp.SkiaApi not found.");
-
-        MethodInfo method = skiaApiType.GetMethod(
-                                 "sk_vertices_make_copy",
-                                 BindingFlags.Static | BindingFlags.NonPublic)
-                             ?? throw new MissingMethodException("sk_vertices_make_copy not found.");
-
-        return method.CreateDelegate<SkVerticesMakeCopyDelegate>();
-    }
     
     /// Same behavior as <see cref="SKVertices.GetObject"/>
     private static SKVertices GetObject(IntPtr handle) {
@@ -83,9 +62,19 @@ internal static unsafe class SkiaApiNative
                                ?? throw new MissingMemberException(nameof(SKVertices), ".ctor(IntPtr, bool)");
 
         ParameterExpression handleParam = Expression.Parameter(typeof(IntPtr), "x");
-        ParameterExpression ownsParam = Expression.Parameter(typeof(bool), "owns");
-        NewExpression newExpr = Expression.New(ctor, handleParam, ownsParam);
+        ParameterExpression ownsParam   = Expression.Parameter(typeof(bool), "owns");
+        NewExpression       newExpr     = Expression.New(ctor, handleParam, ownsParam);
 
         return Expression.Lambda<Func<IntPtr, bool, SKVertices>>(newExpr, handleParam, ownsParam).Compile();
     }
+    
+    
+    // --- Note:  DllImport required for WinUI release build
+#if __IOS__ || __TVOS__
+	private const string SKIA = "@rpath/libSkiaSharp.framework/libSkiaSharp";
+#else
+    private const string SKIA = "libSkiaSharp";
+#endif
+    [DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
+    private static extern sk_vertices_t sk_vertices_make_copy (SKVertexMode vmode, Int32 vertexCount, SKPoint* positions, SKPoint* texs, UInt32* colors, Int32 indexCount, UInt16* indices);
 }
