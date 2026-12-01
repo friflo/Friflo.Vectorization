@@ -82,13 +82,19 @@ internal static unsafe class SkiaApiNative
 #else
     private const string SKIA = "libSkiaSharp";
 #endif
+    
+#if USE_LIBRARY_IMPORT
+	[LibraryImport (SKIA)]
+    private static partial sk_vertices_t sk_vertices_make_copy (SKVertexMode vmode, Int32 vertexCount, SKPoint* positions, SKPoint* texs, UInt32* colors, Int32 indexCount, UInt16* indices);
+#else // !USE_LIBRARY_IMPORT
     [DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
     private static extern sk_vertices_t sk_vertices_make_copy (SKVertexMode vmode, Int32 vertexCount, SKPoint* positions, SKPoint* texs, UInt32* colors, Int32 indexCount, UInt16* indices);
+#endif
     
     
 #if USE_LIBRARY_IMPORT
 	[LibraryImport (SKIA)]
-	internal static partial void sk_canvas_draw_vertices (sk_canvas_t ccanvas, sk_vertices_t vertices, SKBlendMode mode, sk_paint_t paint);
+	private static partial void sk_canvas_draw_vertices (sk_canvas_t ccanvas, sk_vertices_t vertices, SKBlendMode mode, sk_paint_t paint);
 #else // !USE_LIBRARY_IMPORT
     [DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
     private static extern void sk_canvas_draw_vertices (sk_canvas_t ccanvas, sk_vertices_t vertices, SKBlendMode mode, sk_paint_t paint);
@@ -96,7 +102,7 @@ internal static unsafe class SkiaApiNative
     
 #if USE_LIBRARY_IMPORT
 	[LibraryImport (SKIA)]
-	internal static partial void sk_vertices_unref (sk_vertices_t cvertices);
+	private static partial void sk_vertices_unref (sk_vertices_t cvertices);
 #else // !USE_LIBRARY_IMPORT
     [DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
     private static extern void sk_vertices_unref (sk_vertices_t cvertices);
