@@ -7,5 +7,17 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800"
         Icon="Assets/wpf_logo.png">
-    <smGui:SkiaGuiElement x:Name="GuiElement" Background="SteelBlue" />
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Label Grid.Row="0" Content="SkiaGuiElement"
+               HorizontalAlignment="Center"/>
+        <smGui:SkiaGuiElement Grid.Row="1"
+                              x:Name="GuiElement"
+                              Background="SteelBlue" />
+    </Grid>
 </Window>
