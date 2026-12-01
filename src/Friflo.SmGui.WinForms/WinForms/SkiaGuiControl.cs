@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using Friflo.SmGui.SkiaSharp;
+using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 
 // ReSharper disable RedundantJumpStatement
@@ -55,6 +56,8 @@ public class SkiaGuiControl : SKGLControl
         inputKeys   = new WinFormsInputKeys(this, guiBackend);
         inputMouse  = new WinFormsInputMouse(this, guiBackend);
     }
+    
+    private readonly SKPaint clearPaint = new() { BlendMode = SKBlendMode.Src, IsAntialias = false };
 
     protected override void OnPaintSurface(SKPaintGLSurfaceEventArgs e)
     {
@@ -67,11 +70,15 @@ public class SkiaGuiControl : SKGLControl
         int height = Math.Max(1, ClientSize.Height);
 
         // EnsureBuffers(width, height);
-        
         var skCanvas = e.Surface.Canvas;
-        if (guiBackend != null && batch != null && skCanvas != null) {
-            var color = GetClearColor();
-            skCanvas.Clear(color.AsSkColor());
+        if (skCanvas == null) {
+            return;
+        }
+        var clearRect = new SKRect(0, 0, width, height);
+        clearPaint.Color = GetClearColor().AsSkColor();
+        skCanvas.DrawRect(clearRect, clearPaint);
+        
+        if (guiBackend != null && batch != null) {
             guiBackend.NewFrame();
             app?.RenderApp(batch, width, height);
             inputMouse?.SetMouseCursor();

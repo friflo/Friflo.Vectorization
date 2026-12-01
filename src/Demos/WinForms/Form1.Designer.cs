@@ -27,29 +27,64 @@ partial class Form1
     /// </summary>
     private void InitializeComponent() {
         guiControl = new Friflo.SmGui.WinForms.SkiaGuiControl();
+        tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
+        label1 = new System.Windows.Forms.Label();
+        tableLayoutPanel1.SuspendLayout();
         SuspendLayout();
         // 
         // guiControl
         // 
         guiControl.BackColor = System.Drawing.Color.DarkGray;
         guiControl.Dock = System.Windows.Forms.DockStyle.Fill;
-        guiControl.Location = new System.Drawing.Point(0, 0);
+        guiControl.Location = new System.Drawing.Point(8, 48);
         guiControl.Margin = new System.Windows.Forms.Padding(8, 9, 8, 9);
         guiControl.Name = "guiControl";
-        guiControl.Size = new System.Drawing.Size(1111, 1055);
+        guiControl.Size = new System.Drawing.Size(1095, 998);
         guiControl.TabIndex = 0;
         guiControl.VSync = false;
+        // 
+        // tableLayoutPanel1
+        // 
+        tableLayoutPanel1.ColumnCount = 1;
+        tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+        tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+        tableLayoutPanel1.Controls.Add(guiControl, 0, 1);
+        tableLayoutPanel1.Controls.Add(label1, 0, 0);
+        tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
+        tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
+        tableLayoutPanel1.Name = "tableLayoutPanel1";
+        tableLayoutPanel1.RowCount = 2;
+        tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 3.6966825F));
+        tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 96.303314F));
+        tableLayoutPanel1.Size = new System.Drawing.Size(1111, 1055);
+        tableLayoutPanel1.TabIndex = 1;
+        // 
+        // label1
+        // 
+        label1.AutoSize = true;
+        label1.Dock = System.Windows.Forms.DockStyle.Top;
+        label1.Location = new System.Drawing.Point(3, 0);
+        label1.Name = "label1";
+        label1.Size = new System.Drawing.Size(1105, 37);
+        label1.TabIndex = 1;
+        label1.Text = "SkiaGuiElement";
+        label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
         // 
         // Form1
         // 
         AutoScaleDimensions = new System.Drawing.SizeF(15F, 37F);
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-        BackColor = System.Drawing.Color.DarkGray;
+        BackColor = System.Drawing.Color.White;
         ClientSize = new System.Drawing.Size(1111, 1055);
-        Controls.Add(guiControl);
+        Controls.Add(tableLayoutPanel1);
         Text = "Form1";
+        tableLayoutPanel1.ResumeLayout(false);
+        tableLayoutPanel1.PerformLayout();
         ResumeLayout(false);
     }
+
+    private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
+    private System.Windows.Forms.Label label1;
 
     private Friflo.SmGui.WinForms.SkiaGuiControl guiControl;
 
