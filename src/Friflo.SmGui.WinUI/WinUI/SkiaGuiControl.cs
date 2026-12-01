@@ -36,7 +36,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         IsTabStop = true;
         AllowFocusOnInteraction = true;
 
-        // PaintSurface += OnPaintSurface;
+        PaintSurface += PaintGuiSurface;
         SizeChanged  += OnSizeChanged;
         Loaded       += OnLoaded;
         Unloaded     += OnUnloaded;
@@ -89,7 +89,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         }
     }
 
-    protected override void OnPaintSurface(SKPaintGLSurfaceEventArgs  e)
+    private void PaintGuiSurface(object? sender, SKPaintGLSurfaceEventArgs  e)
     {
         int pixelWidth  = e.Info.Width;
         int pixelHeight = e.Info.Height;
