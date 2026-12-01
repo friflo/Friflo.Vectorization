@@ -2,7 +2,6 @@
 // See LICENSE file in the project root for full license information.
 
 using System.Numerics;
-using Avalonia.Controls;
 using Avalonia.Input;
 
 // ReSharper disable InconsistentNaming
@@ -15,46 +14,47 @@ namespace Friflo.SmGui.Avalonia;
 public sealed class AvaloniaInputMouse
 {
     private readonly    SmGuiBackend    backend;
-    private readonly    Control         element;
+    private readonly    SkiaGuiControl  control;
     private             MouseCursor     mouseCursor;
 
-    internal AvaloniaInputMouse(Control element, SmGuiBackend backend)
+    internal AvaloniaInputMouse(SkiaGuiControl control, SmGuiBackend backend)
     {
-        this.element = element;
+        this.control = control;
         this.backend = backend;
-        element.PointerMoved        += HandlePointerMoved;
-        element.PointerPressed      += HandlePointerPressed;
-        element.PointerReleased     += HandlePointerReleased;
-        element.PointerWheelChanged += HandlePointerWheelChanged;
+        control.PointerMoved        += HandlePointerMoved;
+        control.PointerPressed      += HandlePointerPressed;
+        control.PointerReleased     += HandlePointerReleased;
+        control.PointerWheelChanged += HandlePointerWheelChanged;
     }
 
     internal void Dispose()
     {
-        element.PointerMoved        -= HandlePointerMoved;
-        element.PointerPressed      -= HandlePointerPressed;
-        element.PointerReleased     -= HandlePointerReleased;
-        element.PointerWheelChanged -= HandlePointerWheelChanged;
+        control.PointerMoved        -= HandlePointerMoved;
+        control.PointerPressed      -= HandlePointerPressed;
+        control.PointerReleased     -= HandlePointerReleased;
+        control.PointerWheelChanged -= HandlePointerWheelChanged;
     }
 
     private void HandlePointerMoved(object? sender, PointerEventArgs e)
     {
-        var pos = GetScaledPosition(e);
+        var point   = e.GetCurrentPoint(control);
+        var pos     = GetScaledPosition(point);
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
     }
 
     private void HandlePointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        var point = e.GetCurrentPoint(element);
-        var pos = GetScaledPosition(point);
-        var button = MapMouseButton(point.Properties.PointerUpdateKind);
+        var point   = e.GetCurrentPoint(control);
+        var pos     = GetScaledPosition(point);
+        var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
     }
 
     private void HandlePointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        var point = e.GetCurrentPoint(element);
-        var pos = GetScaledPosition(point);
-        var button = MapMouseButton(point.Properties.PointerUpdateKind);
+        var point   = e.GetCurrentPoint(control);
+        var pos     = GetScaledPosition(point);
+        var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
     }
 
@@ -66,15 +66,10 @@ public sealed class AvaloniaInputMouse
         backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(wheelX, wheelY) });
     }
 
-    private Vector2 GetScaledPosition(PointerEventArgs e)
+    private Vector2 GetScaledPosition(in PointerPoint point)
     {
-        return GetScaledPosition(e.GetCurrentPoint(element));
-    }
-
-    private static Vector2 GetScaledPosition(PointerPoint point)
-    {
-        var dpiScale = new Vector2(1,1); // backend.dpiScale;  TODO
-        return new Vector2(dpiScale.X * (float)point.Position.X, dpiScale.Y * (float)point.Position.Y);
+        var dpiScale = control.CanvasScale;
+        return new Vector2((float)(dpiScale * point.Position.X), (float)(dpiScale * point.Position.Y));
     }
 
     private static SmMouseButton MapMouseButton(PointerUpdateKind kind)
@@ -117,6 +112,6 @@ public sealed class AvaloniaInputMouse
             MouseCursor.ResizeSW                        => CursorResizeSW,
             _                                           => CursorArrow
         };
-        element.Cursor = avaloniaCursor;
+        control.Cursor = avaloniaCursor;
     }
 }

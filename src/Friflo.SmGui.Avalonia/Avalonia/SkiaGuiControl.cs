@@ -2,15 +2,13 @@
 // See LICENSE file in the project root for full license information.
 
 using System;
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Friflo.SmGui.SkiaSharp;
 using SkiaSharp;
 
+// ReSharper disable ConvertToAutoPropertyWithPrivateSetter
 // ReSharper disable EmptyConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Avalonia;
@@ -23,20 +21,26 @@ internal sealed class PublicAttribute : Attribute;
 [Public]
 public sealed class SkiaGuiControl : Control, IDisposable
 {
-    private SkiaSharpGuiBackend?    guiBackend;
-    private SkiaSharpBatch?         batch;
-    private SmGuiApp?               app;
-    private AvaloniaInputMouse?     inputMouse;
-    private AvaloniaInputKeys?      inputKeys;
-    private AvaloniaIdleLoop?       idleLoop;
+    public              IBrush?                 Background { get; set; }
+    private             SkiaSharpGuiBackend?    guiBackend;
+    private             SkiaSharpBatch?         batch;
+    private             SmGuiApp?               app;
+    private             AvaloniaInputMouse?     inputMouse;
+    private             AvaloniaInputKeys?      inputKeys;
+    private             AvaloniaIdleLoop?       idleLoop;
+    private readonly    object                  batchLock = new();
+    private readonly    SkiaDrawOperation       drawOperation;
+    private             Rect                    canvasBounds;
+    private             double                  canvasScale;
+    private             SKColor                 clearColor;
     
-    private SKBitmap?               skBitmap;
-    private SKCanvas?               skCanvas;
-    private WriteableBitmap?        uiBitmap;
+    internal            Rect                    CanvasBounds    => canvasBounds;
+    internal            double                  CanvasScale     => canvasScale;
     
     public SkiaGuiControl() {
         Focusable = true;
         idleLoop = new AvaloniaIdleLoop(this, InvalidateControl);
+        drawOperation = new SkiaDrawOperation(this);
         AttachedToVisualTree    += (_, _) => idleLoop?.Attach();
         DetachedFromVisualTree  += (_, _) => idleLoop?.Detach();
     }
@@ -51,7 +55,9 @@ public sealed class SkiaGuiControl : Control, IDisposable
             throw new InvalidOperationException("GuiApp already attached");
         }
         guiBackend  = new SkiaSharpGuiBackend(assets);
-        batch       = guiBackend.CreateBatch();
+        lock (batchLock) {
+            batch   = guiBackend.CreateBatch();
+        }
         app         = createGuiApp(guiBackend);
         
         inputMouse  = new AvaloniaInputMouse(this, guiBackend);
@@ -62,29 +68,48 @@ public sealed class SkiaGuiControl : Control, IDisposable
 
     public override void Render(DrawingContext context)
     {
-        var bounds = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        if (bounds.Width <= 0 || bounds.Height <= 0) {
+        if (Bounds.Width <= 0 || Bounds.Height <= 0) {
             return;
         }
-
-        // Runs on the UI/Main thread: update bitmaps if size changed, draw SmGui/Skia, and copy pixels.
-        var pixelWidth  = Math.Max(1, (int)Math.Ceiling(bounds.Width));
-        var pixelHeight = Math.Max(1, (int)Math.Ceiling(bounds.Height));
-
-        EnsureBitmaps(pixelWidth, pixelHeight);
         
-        var color = app?.ClearValue ?? Color32.Transparent;
-        skCanvas?.Clear(color.AsSkColor());
-
-        if (guiBackend != null && batch != null && skCanvas != null) {
-            guiBackend.NewFrame();
-            app?.RenderApp(batch, pixelWidth, pixelHeight);
-            batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
-            inputMouse?.SetMouseCursor();
+        clearColor      = GetClearColor().AsSkColor();
+        canvasScale     = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
+        canvasBounds    = new Rect(0, 0, Math.Max(1, Math.Round(Bounds.Width   * canvasScale)),
+                                         Math.Max(1, Math.Round(Bounds.Height  * canvasScale)));
+        
+        if (guiBackend != null && batch != null) {
+            lock (batchLock) {
+                guiBackend.NewFrame();
+                app?.RenderApp(batch, (int)canvasBounds.Width, (int)canvasBounds.Height);
+                inputMouse?.SetMouseCursor();
+            }
         }
+        context.Custom(drawOperation);
+    }
 
-        CopyPixelsToWriteableBitmap(skBitmap!, uiBitmap!);
-        context.DrawImage(uiBitmap!, new Rect(0, 0, uiBitmap!.PixelSize.Width, uiBitmap.PixelSize.Height), bounds);
+    /// called by <see cref="SkiaDrawOperation.Render(ImmediateDrawingContext)"/>
+    internal void RenderCanvas(SKCanvas skCanvas)
+    {
+        skCanvas.Scale((float)(1.0 / canvasScale));
+        skCanvas.Clear(clearColor);
+
+        if (batch != null) {
+            lock (batchLock) {
+                batch.DrawCommandList(skCanvas, 0, 0, (int)canvasBounds.Width, (int)canvasBounds.Height);
+            }
+        }
+    }
+    
+    private Color32 GetClearColor()
+    {
+        if (app?.ClearValue != null) {
+            return app.ClearValue.Value;
+        }
+        if (Background is ISolidColorBrush b) {
+            var c = b.Color;
+            return new Color32(c.R, c.G, c.B, c.A);
+        }
+        return Color32.Transparent;
     }
 
     public void Dispose()
@@ -95,13 +120,15 @@ public sealed class SkiaGuiControl : Control, IDisposable
         inputKeys = null;
         inputMouse?.Dispose();
         inputMouse= null;
-        uiBitmap?.Dispose();
-        uiBitmap = null;
-        skCanvas?.Dispose();
-        skCanvas = null;
-        skBitmap?.Dispose();
-        skBitmap = null;
     }
+}
+
+// ------------------------- obsolete drawing via WriteableBitmap -------------------------
+/*
+    private SKBitmap?               skBitmap;
+    private SKCanvas?               skCanvas;
+    private WriteableBitmap?        uiBitmap;
+
 
     private void EnsureBitmaps(int width, int height)
     {
@@ -142,4 +169,14 @@ public sealed class SkiaGuiControl : Control, IDisposable
             Marshal.Copy(rowBuffer, 0, dstPtr + y * dstRowBytes, rowBuffer.Length);
         }
     }
-}
+    
+    public override void Render(DrawingContext context)
+    {
+        ...
+        // EnsureBitmaps(pixelWidth, pixelHeight);
+        ...
+        // CopyPixelsToWriteableBitmap(skBitmap!, uiBitmap!);
+        // context.DrawImage(uiBitmap!, new Rect(0, 0, uiBitmap!.PixelSize.Width, uiBitmap.PixelSize.Height), bounds);
+    }
+
+*/

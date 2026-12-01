@@ -44,6 +44,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.0" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="1.1.1"    PrivateAssets="All" />
   </ItemGroup>
 
