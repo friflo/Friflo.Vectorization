@@ -119,10 +119,13 @@ public sealed class SkiaSharpBatch : SmBatch
             
             var blendMode = GetBlendMode(cmd.blendState);
             
-            SKVertices skVertices = SkiaApiNative.CreateCopy(SKVertexMode.Triangles, positions, texs, colors, skIndices);
+            nint skVertices = SkiaApiNative.CreateCopy(SKVertexMode.Triangles, positions, texs, colors, skIndices);
             // var skVertices = SKVertices.CreateCopy(SKVertexMode.Triangles, positions, texs, colors, skIndices);
-            canvas.DrawVertices(skVertices, blendMode, paint);
-            skVertices.Dispose();
+            
+            SkiaApiNative.DrawVertices(canvas.Handle, skVertices, blendMode, paint.Handle);
+            // canvas.DrawVertices(skVertices, blendMode, paint);
+            
+            SkiaApiNative.DisposeVertices(skVertices);
 
             canvas.Restore();
         }

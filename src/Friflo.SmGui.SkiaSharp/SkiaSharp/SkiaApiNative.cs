@@ -2,10 +2,12 @@
 // See LICENSE file in the project root for full license information.
 
 using System;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using SkiaSharp;
-using sk_vertices_t = System.IntPtr;
+
+using sk_vertices_t = nint;
+using sk_canvas_t   = nint;
+using sk_paint_t    = nint;
 
 // ReSharper disable UseSymbolAlias
 // ReSharper disable InconsistentNaming
@@ -20,7 +22,7 @@ internal static unsafe class SkiaApiNative
 {
     /// Use native method to avoid allocation required otherwise.
     /// <see cref="SKVertices.CreateCopy(SKVertexMode, SKPoint[], SKPoint[], SKColor[], ushort[])"/>
-    internal static SKVertices CreateCopy(
+    internal static nint CreateCopy(
         SKVertexMode    vmode,
         Span<SKPoint>   positions,
         Span<SKPoint>   texs,
@@ -36,11 +38,21 @@ internal static unsafe class SkiaApiNative
         fixed (SKColor* colors1     = colors)
         fixed(ushort*   indices1    = indices) {
             var handle = sk_vertices_make_copy(vmode, vertexCount, positions1, texs1, (uint*)colors1, indices.Length, indices1);
-            return GetObject(handle);
+            return handle;
         }
     }
-
     
+    /// Same behavior as <see cref="SKCanvas.DrawVertices(SKVertices, SKBlendMode, SKPaint)"/>
+    internal static void DrawVertices(sk_canvas_t ccanvas, sk_vertices_t vertices, SKBlendMode mode, sk_paint_t paint) {
+        sk_canvas_draw_vertices(ccanvas, vertices, mode, paint);
+    }
+    
+    /// Same behavior as <see cref="SKVertices.UnreferenceNative"/>
+    internal static void DisposeVertices(sk_vertices_t vertices) {
+        sk_vertices_unref(vertices);
+    }
+
+    /*
     /// Same behavior as <see cref="SKVertices.GetObject"/>
     private static SKVertices GetObject(IntPtr handle) {
         return handle != IntPtr.Zero ? Create(handle, true) : null!; // return null 
@@ -61,7 +73,7 @@ internal static unsafe class SkiaApiNative
                                ?? throw new MissingMemberException(nameof(SKVertices), ".ctor(IntPtr, bool)");
 
         return (handle, owns) => (SKVertices)ctor.Invoke([handle, owns]);
-    }
+    } */
     
     
     // --- Note:  DllImport required for WinUI release build
@@ -72,4 +84,21 @@ internal static unsafe class SkiaApiNative
 #endif
     [DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
     private static extern sk_vertices_t sk_vertices_make_copy (SKVertexMode vmode, Int32 vertexCount, SKPoint* positions, SKPoint* texs, UInt32* colors, Int32 indexCount, UInt16* indices);
+    
+    
+#if USE_LIBRARY_IMPORT
+	[LibraryImport (SKIA)]
+	internal static partial void sk_canvas_draw_vertices (sk_canvas_t ccanvas, sk_vertices_t vertices, SKBlendMode mode, sk_paint_t paint);
+#else // !USE_LIBRARY_IMPORT
+    [DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
+    private static extern void sk_canvas_draw_vertices (sk_canvas_t ccanvas, sk_vertices_t vertices, SKBlendMode mode, sk_paint_t paint);
+#endif
+    
+#if USE_LIBRARY_IMPORT
+	[LibraryImport (SKIA)]
+	internal static partial void sk_vertices_unref (sk_vertices_t cvertices);
+#else // !USE_LIBRARY_IMPORT
+    [DllImport (SKIA, CallingConvention = CallingConvention.Cdecl)]
+    private static extern void sk_vertices_unref (sk_vertices_t cvertices);
+#endif
 }
