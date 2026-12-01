@@ -2,7 +2,6 @@
 // See LICENSE file in the project root for full license information.
 
 using System;
-using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using SkiaSharp;
@@ -57,15 +56,11 @@ internal static unsafe class SkiaApiNative
         ConstructorInfo ctor = type.GetConstructor(
                                    BindingFlags.Instance | BindingFlags.NonPublic,
                                    binder: null,
-                                   types: new[] { typeof(IntPtr), typeof(bool) },
+                                   types: [typeof(IntPtr), typeof(bool)],
                                    modifiers: null)
                                ?? throw new MissingMemberException(nameof(SKVertices), ".ctor(IntPtr, bool)");
 
-        ParameterExpression handleParam = Expression.Parameter(typeof(IntPtr), "x");
-        ParameterExpression ownsParam   = Expression.Parameter(typeof(bool), "owns");
-        NewExpression       newExpr     = Expression.New(ctor, handleParam, ownsParam);
-
-        return Expression.Lambda<Func<IntPtr, bool, SKVertices>>(newExpr, handleParam, ownsParam).Compile();
+        return (handle, owns) => (SKVertices)ctor.Invoke([handle, owns]);
     }
     
     
