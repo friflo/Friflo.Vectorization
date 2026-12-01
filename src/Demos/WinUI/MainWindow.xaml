@@ -20,7 +20,7 @@
         
         <TitleBar x:Name="AppTitleBar" Title="WinUIApp">
             <TitleBar.IconSource>
-                <ImageIconSource ImageSource="Assets/AppIcon.ico" />
+                <ImageIconSource ImageSource="Assets/winui-logo-64x64.png" />
             </TitleBar.IconSource>
         </TitleBar>
         
