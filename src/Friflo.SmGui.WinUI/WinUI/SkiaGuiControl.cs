@@ -21,6 +21,7 @@ internal sealed class PublicAttribute : Attribute;
 [Public]
 public sealed class SkiaGuiControl : SKSwapChainPanel
 {
+    public  new Brush                   Background { get; set; }
     private     SkiaSharpGuiBackend?    guiBackend;
     private     SkiaSharpBatch?         batch;
     private     SmGuiApp?               app;
@@ -32,7 +33,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
     public SkiaGuiControl()
     {
         // IsHitTestVisible = true;
-        // Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // Background != null is required to get mouse events   todo
+        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // Background != null is required to get mouse events   todo
         IsTabStop = true;
         AllowFocusOnInteraction = true;
 
@@ -112,6 +113,10 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
     private Color32 GetClearColor() {
         if (app?.ClearValue != null) {
             return app.ClearValue.Value;
+        }
+        if (Background is SolidColorBrush b) {
+            var c = b.Color;
+            return new Color32(c.R, c.G, c.B, c.A);
         }
         return Color32.Transparent;
     }
