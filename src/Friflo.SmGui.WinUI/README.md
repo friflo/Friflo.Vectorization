@@ -1,7 +1,7 @@
 # Friflo.SmGui.WinUI
 
 
-SmGui backend for WPF using Skia: https://github.com/microsoft/microsoft-ui-XAML
+SmGui backend for WinUI using Skia: https://github.com/microsoft/microsoft-ui-XAML
 
 
 ## Example
