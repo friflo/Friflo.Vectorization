@@ -1,13 +1,12 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
+
 
 using System;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Uno.UI;
 
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable ConvertClosureToMethodGroup
@@ -27,6 +26,7 @@ public sealed class WinUiClientAction : ClientAction
         this.element = element;        
     }
     
+    /*
     public Window? GetWindow()
     {
         var windows = ApplicationHelper.Windows;
@@ -102,7 +102,7 @@ public sealed class WinUiClientAction : ClientAction
         var queue = GetDispatcherQueue();
         queue?.TryEnqueue(() => window.Close());
     }
+    */
 }
 
 
-#endif

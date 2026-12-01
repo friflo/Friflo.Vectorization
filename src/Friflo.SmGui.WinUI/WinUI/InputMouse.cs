@@ -1,7 +1,6 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if TODO
 
 using System.Numerics;
 using Microsoft.UI.Input;
@@ -115,5 +114,3 @@ public sealed class WinUiInputMouse
         element.Cursor = unoCursor;
     }
 }
-
-#endif

@@ -1,3 +1,5 @@
+using Demos.BasicGui;
+using Friflo.SmGui;
 using Microsoft.UI.Xaml;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -20,6 +22,8 @@ namespace WinUIApp
 			SetTitleBar(AppTitleBar);
 
 			AppWindow.SetIcon("Assets/AppIcon.ico");
+			
+			GuiControl.CreateGuiApp(backend => new BasicGuiApp(backend), new DefaultGuiAssets());
 
 			// Navigate the root frame to the main page on startup.
 			RootFrame.Navigate(typeof(MainPage));
