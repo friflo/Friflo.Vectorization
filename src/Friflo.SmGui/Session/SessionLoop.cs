@@ -272,7 +272,6 @@ public sealed partial class SmSessionLoop : IDisposable
         eventQueue.TryEnqueueEvent(null, default, LoopEventType.SetAppDirty, null, default, 0);
     }
     
-    /*
     /// <summary>
     /// Enqueues a redraw (<see cref="GuiView.RenderView"/>) for all clients of a specific session.
     /// </summary>
@@ -289,7 +288,7 @@ public sealed partial class SmSessionLoop : IDisposable
             return;
         }
         session.client.TryEnqueueSessionEvent(LoopEventType.RenderView, default);
-    } */
+    }
     
     /// <summary>
     /// Attaches this session loop to remote session handlers (such as an HTTP server or signaling client)
