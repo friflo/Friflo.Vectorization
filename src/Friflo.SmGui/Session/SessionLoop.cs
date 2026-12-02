@@ -291,19 +291,6 @@ public sealed partial class SmSessionLoop : IDisposable
     }
     
     /// <summary>
-    /// Attaches this session loop to remote session handlers (such as an HTTP server or signaling client)
-    /// configured in <paramref name="config"/>.
-    /// </summary>
-    /// <param name="config">Configuration providing the session handlers to attach to.</param>
-    public void AttachSessionHandlers(AppConfig config)
-    {
-        this.config = config;
-        foreach (var handler in config.list) {
-            handler.AddSessionLoop(this);
-        }
-    } 
-    
-    /// <summary>
     /// Dispatches the current asynchronous continuation to be executed on the session loop thread.<br/>
     /// After processing use <see cref="ThreadPoolAwaiter.SwitchToAsync"/> to switch execution
     /// to worker thread before entering a blocking state. 

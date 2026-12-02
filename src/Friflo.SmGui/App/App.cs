@@ -35,6 +35,23 @@ public abstract class SmGuiApp : IDisposable
     
     public abstract void RenderApp(SmBatch batch, int width, int height);
     public virtual  void Dispose() { }
+    
+    /// <summary>
+    /// Enables remote session support (such as an HTTP server or signaling client)
+    /// for the GUI application using handlers configured in <paramref name="config"/>.
+    /// </summary>
+    /// <param name="config">Configuration providing the session handlers to attach.</param>
+    public SmGuiApp WithSessions(AppConfig config)
+    {
+        var loop = SessionLoop;
+        if (loop != null) {
+            SessionLoop?.config = config;
+            foreach (var handler in config.list) {
+                handler.AddSessionLoop(loop);
+            }
+        }
+        return this;
+    }
 }
 
 /// <summary>

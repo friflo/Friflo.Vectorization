@@ -14,11 +14,8 @@ public static class SmGuiSetup
     /// <summary>
     /// Creates a <see cref="SmGuiApp"/> entry point for the given <paramref name="backend"/>.
     /// </summary>
-    public static SmGuiApp CreateGuiApp(SmGuiBackend backend)
-    {
-        var app = new BasicGuiApp(backend);
-        app.SessionLoop?.AttachSessionHandlers(Config);
-        return app;
+    public static SmGuiApp CreateGuiApp(SmGuiBackend backend) {
+        return new BasicGuiApp(backend).WithSessions(Config);
     }
     
     /// <summary>
