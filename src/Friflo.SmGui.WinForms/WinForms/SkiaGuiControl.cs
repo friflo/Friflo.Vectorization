@@ -125,7 +125,6 @@ public class SkiaGuiControl : SKGLControl
 
     private void StepFrame()
     {
-        app.SessionLoop?.IterateSessions();
         if (guiBackend == null || app == null) {
             return;
         }
