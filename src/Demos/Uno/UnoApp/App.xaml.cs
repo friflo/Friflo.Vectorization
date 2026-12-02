@@ -1,4 +1,5 @@
 using System;
+using Friflo.SmGui;
 using Friflo.SmGui.Uno;
 using Microsoft.Extensions.Logging;
 using Uno.Resizetizer;
@@ -18,6 +19,9 @@ public partial class App : Application
     protected Window? MainWindow { get; private set; }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args) {
+        
+        GuiSetup.RemoteSetupAsync();
+        
         MainWindow = new Window();
         UnoClientAction.SetMainWindow(MainWindow);
 #if DEBUG

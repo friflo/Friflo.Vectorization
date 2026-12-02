@@ -1,4 +1,3 @@
-using Demos.BasicGui;
 using Friflo.SmGui;
 
 
@@ -8,6 +7,6 @@ public sealed partial class MainPage : Page
 {
     public MainPage() {
         InitializeComponent();
-        GuiControl.CreateGuiApp(backend => new BasicGuiApp(backend), new DefaultGuiAssets());
+        GuiControl.CreateGuiApp(GuiSetup.CreateGuiApp, new DefaultGuiAssets());
     }
 }

@@ -122,22 +122,24 @@ public sealed partial class SmSignalingClient : ISessionHandler
         var payload = JsonSerializer.SerializeToUtf8Bytes(msg, ApiJson.Default.SignalMessage);
         _ =  clientWebSocket?.SendAsync(payload, WebSocketMessageType.Text, true, CancellationToken.None);
     }
-        
+    
+    
+    // .ConfigureAwait(false)  required to prevent blocking Connect()
     public async Task<string?> ConnectAsync(Uri uri, string app, AppIdType appIdType, CancellationToken cancellationToken = default)
     {
         clientWebSocket = new ClientWebSocket();
 
         // Connect to the specified signaling server URL
-        await clientWebSocket.ConnectAsync(uri, cancellationToken);
+        await clientWebSocket.ConnectAsync(uri, cancellationToken).ConfigureAwait(false);
         
         int sessionCount = sessionLoop?.SessionCount ?? 0;
         var idType      = appIdType == AppIdType.Auto ? "auto" : null;
         var msg         = new SignalMessage{ type = "register", app = app, sdpOrCandidate = idType, sessions = sessionCount };
         byte[] payload  = JsonSerializer.SerializeToUtf8Bytes(msg, ApiJson.Default.SignalMessage);
 
-        await clientWebSocket.SendAsync(payload, WebSocketMessageType.Text, true, cancellationToken);
+        await clientWebSocket.SendAsync(payload, WebSocketMessageType.Text, true, cancellationToken).ConfigureAwait(false);
         
-        var result = await ReadChunksAsync(clientWebSocket, cancellationToken);
+        var result = await ReadChunksAsync(clientWebSocket, cancellationToken).ConfigureAwait(false);;
         
         if (result.MessageType != WebSocketMessageType.Text) {
             throw new InvalidOperationException($"expect Text message. was {result.MessageType}");
@@ -202,6 +204,7 @@ public sealed partial class SmSignalingClient : ISessionHandler
         }
     }
     
+    // .ConfigureAwait(false)  required to prevent blocking Connect()
     private async Task<WebSocketReceiveResult> ReadChunksAsync(WebSocket webSocket, CancellationToken cancellationToken)
     {
         memoryStream.SetLength(0); // Reset stream for each new message
@@ -210,14 +213,12 @@ public sealed partial class SmSignalingClient : ISessionHandler
         // Read chunks until the complete message is received (handles fragmentation)
         do
         {
-            result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
+            result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken).ConfigureAwait(false);
 
             if (result.MessageType == WebSocketMessageType.Close)
             {
-                await webSocket.CloseAsync(
-                    WebSocketCloseStatus.NormalClosure, 
-                    "Closing by remote peer request", 
-                    CancellationToken.None);
+                var msg = "Closing by remote peer request";
+                await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, msg, CancellationToken.None).ConfigureAwait(false);
                 return result;
             }
 
