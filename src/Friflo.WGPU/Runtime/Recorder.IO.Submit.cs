@@ -271,7 +271,7 @@ internal readonly struct WgpuIO
 
         
         // the only single CPU-Stall: wait until stagingBuffer is mapped
-        while (Thread.VolatileRead(ref remainingMaps) > 0) {
+        while (Volatile.Read(ref remainingMaps) > 0) {
             // wgpuDeviceTick(NativePtr);
             wgpuInstanceProcessEvents(device.instance);
         }
