@@ -34,37 +34,42 @@ partial class Form1
         // 
         // guiControl
         // 
+        guiControl.API = OpenTK.Windowing.Common.ContextAPI.OpenGL;
+        guiControl.APIVersion = new System.Version(3, 3, 0, 0);
         guiControl.BackColor = System.Drawing.Color.DarkGray;
         guiControl.Dock = System.Windows.Forms.DockStyle.Fill;
-        guiControl.Location = new System.Drawing.Point(8, 48);
-        guiControl.Margin = new System.Windows.Forms.Padding(8, 9, 8, 9);
+        guiControl.Flags = OpenTK.Windowing.Common.ContextFlags.Default;
+        guiControl.IsEventDriven = true;
+        guiControl.Location = new System.Drawing.Point(0, 50);
+        guiControl.Margin = new System.Windows.Forms.Padding(0);
         guiControl.Name = "guiControl";
-        guiControl.Size = new System.Drawing.Size(1095, 998);
+        guiControl.Profile = OpenTK.Windowing.Common.ContextProfile.Core;
+        guiControl.SharedContext = null;
+        guiControl.Size = new System.Drawing.Size(1111, 1005);
         guiControl.TabIndex = 0;
         // 
         // tableLayoutPanel1
         // 
         tableLayoutPanel1.ColumnCount = 1;
-        tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-        tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-        tableLayoutPanel1.Controls.Add(guiControl, 0, 1);
+        tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
         tableLayoutPanel1.Controls.Add(label1, 0, 0);
+        tableLayoutPanel1.Controls.Add(guiControl, 0, 1);
         tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
         tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
         tableLayoutPanel1.Name = "tableLayoutPanel1";
         tableLayoutPanel1.RowCount = 2;
-        tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 3.6966825F));
-        tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 96.303314F));
+        tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 50F));
+        tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle());
         tableLayoutPanel1.Size = new System.Drawing.Size(1111, 1055);
         tableLayoutPanel1.TabIndex = 1;
         // 
         // label1
         // 
         label1.AutoSize = true;
-        label1.Dock = System.Windows.Forms.DockStyle.Top;
+        label1.Dock = System.Windows.Forms.DockStyle.Fill;
         label1.Location = new System.Drawing.Point(3, 0);
         label1.Name = "label1";
-        label1.Size = new System.Drawing.Size(1105, 37);
+        label1.Size = new System.Drawing.Size(1105, 50);
         label1.TabIndex = 1;
         label1.Text = "SkiaGuiElement";
         label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
