@@ -5,6 +5,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Utils;
@@ -26,27 +27,34 @@ internal static class OpenUrlUtils
         if (Uri.TryCreate(urlStr, UriKind.Absolute, out Uri? uriResult) &&
             (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps))
         {
-            string safeUrl = uriResult.AbsoluteUri;
-            try {
-                if (OperatingSystem.IsWindows())
-                {
-                    Process.Start(new ProcessStartInfo { FileName = safeUrl, UseShellExecute = true });
-                }
-                else if (OperatingSystem.IsMacOS())
-                {
-                    Process.Start(new ProcessStartInfo { FileName = "open", Arguments = safeUrl, UseShellExecute = false });
-                }
-                else if (OperatingSystem.IsLinux())
-                {
-                    return OpenUrlLinux(safeUrl);
-                }
-                return true;
-            }
-            catch (Exception e) {
-                Console.WriteLine($"OpenUrl failed: {e.Message}");
-            }
+            // Run off the UI thread via Task.Run to avoid WPF/MAUI/Uno/WinUI Dispatcher re-entrancy exceptions
+            // ("Dispatcher processing has been suspended") during ShellExecute.
+            _ = Task.Run(() => OpenUrlPlatform(uriResult.AbsoluteUri));
+            return true;
         }
         return false;
+    }
+    
+    private static void OpenUrlPlatform(string safeUrl)
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                Process.Start(new ProcessStartInfo { FileName = safeUrl, UseShellExecute = true });
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                Process.Start(new ProcessStartInfo { FileName = "open", Arguments = safeUrl, UseShellExecute = false });
+            }
+            else if (OperatingSystem.IsLinux())
+            {
+                OpenUrlLinux(safeUrl);
+            }
+        }
+        catch (Exception e) {
+            Console.Error.WriteLine($"OpenUrl failed: {e.Message}");
+        }
     }
     
     private static bool OpenUrlLinux(string safeUrl)
