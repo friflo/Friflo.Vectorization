@@ -1,6 +1,5 @@
 ﻿using Avalonia;
 using System;
-using Friflo.SmGui;
 
 namespace AvaloniaApp;
 
