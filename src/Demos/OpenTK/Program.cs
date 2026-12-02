@@ -26,9 +26,9 @@ public static class OpenTkRunner
 {
     public static int Run(string title, CreateGuiApp createGuiApp)
     {
-        var app = OpenTkWindow.Create($"{title} - OpenTK", 1280, 1200, createGuiApp);
-        app.Run();
-        app.Dispose();
+        var window = OpenTkWindow.Create($"{title} - OpenTK", 1280, 1200, createGuiApp);
+        window.Run();
+        window.Dispose();
         return 0;
     }
 }
