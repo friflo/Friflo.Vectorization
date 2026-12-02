@@ -4,9 +4,9 @@ using Friflo.SmGui;
 using Friflo.SmGui.Http;
 using Friflo.SmGui.WebRTC;
 
-namespace WinFormsApp;
+namespace WPFApp;
 
-public static class GuiSetup
+public static class SmGuiSetup
 {
     private static readonly AppConfig Config = new();
     

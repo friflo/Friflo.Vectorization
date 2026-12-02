@@ -8,6 +8,6 @@ public partial class MainPage
     {
         InitializeComponent();
         
-        GuiView.CreateGuiApp(GuiSetup.CreateGuiApp, new DefaultGuiAssets());
+        GuiView.CreateGuiApp(SmGuiSetup.CreateGuiApp, new DefaultGuiAssets());
     }
 }

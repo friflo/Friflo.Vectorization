@@ -2,9 +2,9 @@
 using Friflo.SmGui;
 using Friflo.SmGui.WebRTC;
 
-namespace WinUIApp;
+namespace SkiaMaui;
 
-public static class GuiSetup
+public static class SmGuiSetup
 {
     private static readonly AppConfig Config = new();
     

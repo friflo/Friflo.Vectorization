@@ -8,7 +8,7 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
-        GuiSetup.RemoteSetupAsync();
+        SmGuiSetup.RemoteSetupAsync();
         
         var builder = MauiApp.CreateBuilder();
         builder

@@ -7,6 +7,6 @@ public sealed partial class MainPage : Page
 {
     public MainPage() {
         InitializeComponent();
-        GuiControl.CreateGuiApp(GuiSetup.CreateGuiApp, new DefaultGuiAssets());
+        GuiControl.CreateGuiApp(SmGuiSetup.CreateGuiApp, new DefaultGuiAssets());
     }
 }

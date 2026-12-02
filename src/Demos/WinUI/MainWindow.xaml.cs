@@ -23,7 +23,7 @@ public sealed partial class MainWindow : Window
 
 		AppWindow.SetIcon("Assets/AppIcon.ico");
 		
-		GuiControl.CreateGuiApp(GuiSetup.CreateGuiApp, new DefaultGuiAssets());
+		GuiControl.CreateGuiApp(SmGuiSetup.CreateGuiApp, new DefaultGuiAssets());
 
 		// Navigate the root frame to the main page on startup.
 		// RootFrame.Navigate(typeof(MainPage));

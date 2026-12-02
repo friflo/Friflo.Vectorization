@@ -12,6 +12,6 @@ public partial class Form1 : Form
         // Controls.Add(guiControl);
 
         // guiControl can be added programmatically of via WinForms Designer
-        guiControl.CreateGuiApp(GuiSetup.CreateGuiApp, new DefaultGuiAssets());
+        guiControl.CreateGuiApp(SmGuiSetup.CreateGuiApp, new DefaultGuiAssets());
     }
 }

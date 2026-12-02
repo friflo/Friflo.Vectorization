@@ -20,7 +20,7 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args) {
         
-        GuiSetup.RemoteSetupAsync();
+        SmGuiSetup.RemoteSetupAsync();
         
         MainWindow = new Window();
         UnoClientAction.SetMainWindow(MainWindow);

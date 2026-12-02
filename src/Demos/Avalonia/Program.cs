@@ -11,7 +11,7 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        GuiSetup.RemoteSetupAsync();
+        SmGuiSetup.RemoteSetupAsync();
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         Console.WriteLine("Main finished");
