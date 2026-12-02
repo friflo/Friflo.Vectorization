@@ -11,7 +11,7 @@ public static class GuiSetup
     private static readonly AppConfig Config = new();
     
     /// <summary>
-    /// Creates an <see cref="SmGuiApp"/> for the given <paramref name="backend"/>.
+    /// Creates a <see cref="SmGuiApp"/> entry point for the given <paramref name="backend"/>.
     /// </summary>
     public static SmGuiApp CreateGuiApp(SmGuiBackend backend)
     {
