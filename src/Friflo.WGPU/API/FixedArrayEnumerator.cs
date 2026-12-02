@@ -41,20 +41,21 @@ public ref struct FixedArrayEnumerator<T>  where T : unmanaged
     }
 }
 
+internal delegate ref T IndexerDelegate<TStruct, T>(ref TStruct instance, int index) where T : unmanaged;
+
+
 public class FixedArrayDebugView<T> where T : unmanaged
 {
-    private delegate ref T IndexerDelegate<TStruct>(ref TStruct instance, int index);
-
     private static class Cache<TStruct> where TStruct : struct
     {
-        public static readonly IndexerDelegate<TStruct> Indexer;
+        public static readonly IndexerDelegate<TStruct, T> Indexer;
 
         static Cache()
         {
             var getItemMethod = typeof(TStruct).GetMethod("get_Item", BindingFlags.Public | BindingFlags.Instance);
             if (getItemMethod != null)
             {
-                Indexer = (IndexerDelegate<TStruct>)Delegate.CreateDelegate(typeof(IndexerDelegate<TStruct>), null, getItemMethod);
+                Indexer = (IndexerDelegate<TStruct, T>)Delegate.CreateDelegate(typeof(IndexerDelegate<TStruct, T>), null, getItemMethod);
             }
         }
     }
