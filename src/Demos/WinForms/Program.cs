@@ -14,12 +14,12 @@ static class Program
     ///  The main entry point for the application.
     /// </summary>
     [STAThread]
-    static async Task Main()
+    static void Main()
     {
         // WebSocket browser sessions: this app hosts the page.  nuget: Friflo.SmGui.Http
         var webApp = HttpUtils.CreateWebApplication(new IPEndPoint(IPAddress.IPv6Any, 8080));
         webApp.UseWebSocketGuiSessions(Config, new Uri("https://localhost:8080"));
-        await webApp.StartAsync();
+        webApp.StartAsync();
 
         // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
         SmSignalingClient.Connect(Config, new Uri("https://localhost:8081/?app=test-app"), AppIdType.Auto);
@@ -32,7 +32,7 @@ static class Program
     
     
     /// <summary>
-    /// Creates a <see cref="SmGuiApp"/> entry point for the given <paramref name="backend"/>.
+    /// Creates a <see cref="SmGuiApp"/> entry point for the given <paramref name="backend"/> in <see cref="Form1()"/>.
     /// </summary>
     public static SmGuiApp CreateGuiApp(SmGuiBackend backend)
     {

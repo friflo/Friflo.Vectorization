@@ -12,6 +12,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.SkiaSharp", ".
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\Apps\Apps.csproj", "{7D7E2610-D038-434A-A548-C6E9EEADEE23}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Http", "..\..\Friflo.SmGui.Http\Friflo.SmGui.Http.csproj", "{9197CCE9-A944-477D-A0F7-2342AB111552}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.WebRTC", "..\..\Friflo.SmGui.WebRTC\Friflo.SmGui.WebRTC.csproj", "{02456082-945F-4B2B-8A46-455EBF19D84E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,5 +46,13 @@ Global
 		{7D7E2610-D038-434A-A548-C6E9EEADEE23}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7D7E2610-D038-434A-A548-C6E9EEADEE23}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7D7E2610-D038-434A-A548-C6E9EEADEE23}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9197CCE9-A944-477D-A0F7-2342AB111552}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9197CCE9-A944-477D-A0F7-2342AB111552}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9197CCE9-A944-477D-A0F7-2342AB111552}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9197CCE9-A944-477D-A0F7-2342AB111552}.Release|Any CPU.Build.0 = Release|Any CPU
+		{02456082-945F-4B2B-8A46-455EBF19D84E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{02456082-945F-4B2B-8A46-455EBF19D84E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{02456082-945F-4B2B-8A46-455EBF19D84E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{02456082-945F-4B2B-8A46-455EBF19D84E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
