@@ -8,6 +8,6 @@ public partial class MainWindow : Window
 {
     public MainWindow() {
         InitializeComponent();
-        GuiControl.CreateGuiApp(Program.CreateGuiApp, new DefaultGuiAssets());
+        GuiControl.CreateGuiApp(GuiSetup.CreateGuiApp, new DefaultGuiAssets());
     }
 }
