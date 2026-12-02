@@ -6,7 +6,10 @@ static class Program
     ///  The main entry point for the application.
     /// </summary>
     [STAThread]
-    static void Main() {
+    static async Task Main()
+    {
+        await GuiSetup.RemoteSetupAsync();
+        
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();

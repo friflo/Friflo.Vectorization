@@ -39,16 +39,16 @@ public interface IAppConfig
 // Note: not a sealed class. Maybe useful to be extended by user
 public class AppConfig : IAppConfig
 {
-    public  string      WebAppUrl       { get; private set; }
-    public  string?     AppId           { get; private set; }
-    public  string      WebRtcAppUrl    { get; private set; }
+    public  string                  WebAppUrl       { get; private set; }
+    public  string?                 AppId           { get; private set; }
+    public  string                  WebRtcAppUrl    { get; private set; }
 
 #region private fields
-    private readonly    List<ISessionHandler>   list = [];
-    public  readonly    SmSessionLoop?          sessionLoop;
+    internal readonly   List<ISessionHandler>   list = [];
+    public   readonly   SmSessionLoop?          sessionLoop;
 #endregion
 
-    public  override    string                  ToString() => $"count: {list.Count}";
+    public  override    string                  ToString() => $"session handlers: {list.Count}";
     
     internal static readonly InvalidOperationException SessionLoopException =
         new($"No Config assigned. Assign a Config with: {nameof(AppConfig)}() or {nameof(AppConfig)}.{nameof(AddSessionLoop)}().");
