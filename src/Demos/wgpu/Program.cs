@@ -20,24 +20,20 @@ await webApp.StartAsync();
 // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
 SmSignalingClient.Connect(config, new Uri("https://localhost:8081/?app=test-app"), AppIdType.Auto);
 
-WgpuRunner.Run("BasicGui",   1280, 1200, config, backend => new Demos.BasicGui.BasicGuiApp(backend));
-WgpuRunner.Run("BasicDraw",  1280, 1200, config, backend => new Demos.BasicDraw.BasicDrawApp(backend));
+WgpuRunner.Run("BasicGui",   backend => new Demos.BasicGui.BasicGuiApp(backend).  WithSessions(config));
+WgpuRunner.Run("BasicDraw",  backend => new Demos.BasicDraw.BasicDrawApp(backend).WithSessions(config));
 
 await webApp.StopAsync();
 
 
 public static class WgpuRunner
 {
-    public static int Run(string title, int width, int height, AppConfig config, CreateGuiApp createGuiApp)
+    public static int Run(string title, CreateGuiApp createGuiApp)
     {
-        createGuiApp = config.AddSessionLoop(createGuiApp);
         if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Gamepad)) throw new Exception($"SDL3 initialization failed: {SDL.GetError()}");
         var window = new Sdl3Window();
         CreateRenderer createRenderer = wgpuHost => new WgpuRenderer(wgpuHost);
-        var opt = new InitOptions{ title = $"{title} - wgpu", width = width, height = height, createRenderer = createRenderer, createGuiApp = createGuiApp };
-        var result = window.EnterAppMain(opt);
-        
-        config.RemoveSessionLoop();
-        return result;
+        var opt = new InitOptions{ title = $"{title} - wgpu", width = 1280, height = 1200, createRenderer = createRenderer, createGuiApp = createGuiApp };
+        return window.EnterAppMain(opt);
     }
 }

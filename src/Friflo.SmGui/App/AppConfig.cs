@@ -50,9 +50,6 @@ public class AppConfig : IAppConfig
 
     public  override    string                  ToString() => $"session handlers: {list.Count}";
     
-    internal static readonly InvalidOperationException SessionLoopException =
-        new($"No Config assigned. Assign a Config with: {nameof(AppConfig)}() or {nameof(AppConfig)}.{nameof(AddSessionLoop)}().");
-
     public AppConfig(SmSessionLoop? sessionLoop = null) {
         this.sessionLoop = sessionLoop;
         sessionLoop?.config = this;
@@ -81,6 +78,7 @@ public class AppConfig : IAppConfig
         list.Add(sessionHandler);
     }
     
+    /* TODO remove
     public CreateGuiApp AddSessionLoop(CreateGuiApp createGuiApp)
     {
         return CreateSessionApp;
@@ -97,12 +95,12 @@ public class AppConfig : IAppConfig
             }
             return app;
         }
-    }
+    } */
     
-    public void RemoveSessionLoop()
+    internal void RemoveSessionLoop()
     {
         foreach (var handler in list) {
-            handler.RemoveSessionLoop(); 
+            handler.RemoveSessionLoop();
         }
     }
 }

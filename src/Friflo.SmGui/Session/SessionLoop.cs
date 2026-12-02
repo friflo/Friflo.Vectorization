@@ -76,7 +76,7 @@ public sealed partial class SmSessionLoop : IDisposable
     public   override   string                  ToString()              => $"sessions: {sessions.Count}";
 
 #region private fields
-    internal            IAppConfig                                  config              = new AppConfig(); // add default config without a session loop
+    internal            AppConfig                                   config              = new(); // add default config without a session loop
     internal            bool                                        useSecureSessionGuids;
     // --- queue
     internal readonly   SmEventQueue                                eventQueue;
@@ -134,6 +134,7 @@ public sealed partial class SmSessionLoop : IDisposable
         if (isDisposed) {
             return;
         }
+        config.RemoveSessionLoop();
         isDisposed = true;
         appTimer.Dispose();
         

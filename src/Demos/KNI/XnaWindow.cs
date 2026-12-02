@@ -70,15 +70,13 @@ public class XnaWindow : Game
         base.Draw(gameTime);
     }
 
-    protected override void UnloadContent()
-    {
+    protected override void Dispose(bool disposing) {
         app?.Dispose();
         app = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();
         guiBackend = null;
-        
-        base.UnloadContent();
+        base.Dispose(disposing);
     }
 }
