@@ -1,5 +1,4 @@
 ﻿using System.Windows;
-using Demos.BasicGui;
 using Friflo.SmGui;
 
 namespace WPFApp;
@@ -11,6 +10,6 @@ public partial class MainWindow : Window
 {
     public MainWindow() {
         InitializeComponent();
-        GuiElement.CreateGuiApp(Program.CreateGuiApp, new DefaultGuiAssets());
+        GuiElement.CreateGuiApp(GuiSetup.CreateGuiApp, new DefaultGuiAssets());
     }
 }
