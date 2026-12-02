@@ -1,4 +1,5 @@
 using System;
+using Friflo.SmGui.Uno;
 using Microsoft.Extensions.Logging;
 using Uno.Resizetizer;
 
@@ -18,6 +19,7 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args) {
         MainWindow = new Window();
+        UnoClientAction.SetMainWindow(MainWindow);
 #if DEBUG
         MainWindow.UseStudio();
 #endif

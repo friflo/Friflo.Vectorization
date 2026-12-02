@@ -29,3 +29,15 @@ public sealed partial class MainPage : Page
     }
 }
 ```
+
+
+
+## Notes
+
+To enable application-specific features through SmGui, call `UnoClientAction.SetMainWindow(MainWindow)` at startup - for example, inside an `Application.OnLaunched()` override.
+
+Supported features include:
+- Setting the application title
+- Closing the application
+- Switching between fullscreen and windowed mode
+

@@ -5,7 +5,6 @@ using System;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Uno.UI;
 
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable ConvertClosureToMethodGroup
@@ -15,41 +14,28 @@ using Uno.UI;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Uno;
 
-
+/// <summary>
+/// Requires the main <see cref="Window"/> to be set during application startup,
+/// for example by calling <see cref="SetMainWindow"/> inside <see cref="Application.OnLaunched"/>.
+/// </summary>
 public sealed class UnoClientAction : ClientAction
 {
-    private readonly FrameworkElement element;
-
-    public UnoClientAction(FrameworkElement element)
-    {
-        this.element = element;        
-    }
+    private static Window? _window;
     
-    public Window? GetWindow()
-    {
-        var windows = ApplicationHelper.Windows;
-        var xamlRoot = element.XamlRoot;
-        if (xamlRoot != null) {
-            foreach (var window in windows) {
-                if (window.Content?.XamlRoot == xamlRoot) {
-                    return window;
-                }
-            }
-        }
-        // Fallback if XamlRoot is not attached yet or window content differs.
-        foreach (var window in ApplicationHelper.Windows) {
-            return window;
-        }
-        return null;
+    public static void SetMainWindow(Window window) {
+        _window = window;
     }
+
+    public UnoClientAction() { }
+    
     
     public DispatcherQueue? GetDispatcherQueue() {
-        return element.DispatcherQueue ?? DispatcherQueue.GetForCurrentThread();
+        return _window?.DispatcherQueue ?? DispatcherQueue.GetForCurrentThread();
     }
 
     public override void SetDisplayMode(SmDisplayMode mode)
     {
-        var appWindow = GetWindow()?.AppWindow;
+        var appWindow = _window?.AppWindow;
         if (appWindow == null) {
             return;
         }
@@ -84,7 +70,7 @@ public sealed class UnoClientAction : ClientAction
 
     public override void SetWindowTitle(ReadOnlySpan<char> value)
     {
-        var appWindow = GetWindow()?.AppWindow;
+        var appWindow = _window?.AppWindow;
         if (appWindow == null) {
             return;
         }
@@ -93,7 +79,7 @@ public sealed class UnoClientAction : ClientAction
 
     public override void CloseWindow()
     {
-        var window = GetWindow();
+        var window = _window;
         if (window == null) {
             return;
         }

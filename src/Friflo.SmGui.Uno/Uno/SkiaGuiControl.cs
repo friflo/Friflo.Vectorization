@@ -49,7 +49,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
         batch      = guiBackend.CreateBatch();
         app        = createGuiApp(guiBackend);
         
-        guiBackend.SetClientActions(new UnoClientAction(this));
+        guiBackend.SetClientActions(new UnoClientAction());
         inputKeys  = new UnoInputKeys(this, guiBackend);
         inputMouse = new UnoInputMouse(this, guiBackend);
 
