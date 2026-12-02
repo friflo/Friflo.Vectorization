@@ -5,6 +5,7 @@
 using System;
 using System.Windows.Forms;
 
+// ReSharper disable UseNullPropagation
 // ReSharper disable MergeIntoPattern
 // ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
@@ -28,15 +29,7 @@ public sealed class WinFormsClientAction : ClientAction
         if (form == null) {
             return;
         }
-
-        switch (mode) {
-            case SmDisplayMode.Fullscreen:
-                SetFullscreen(form, true);
-                break;
-            case SmDisplayMode.Windowed:
-                SetFullscreen(form, false);
-                break;
-        }
+        form.BeginInvoke(() => ApplyDisplayMode(form, mode));
     }
 
     public override void SetWindowTitle(ReadOnlySpan<char> value)
@@ -45,14 +38,7 @@ public sealed class WinFormsClientAction : ClientAction
         if (form == null) {
             return;
         }
-
-        var title = value.ToString();
-        if (form.InvokeRequired) {
-            // Marshal title updates to the UI thread when invoked off-thread
-            form.BeginInvoke(() => form.Text = title);
-            return;
-        }
-        form.Text = title;
+        form.Text = value.ToString();
     }
 
     public override void CloseWindow()
@@ -61,24 +47,12 @@ public sealed class WinFormsClientAction : ClientAction
         if (form == null) {
             return;
         }
-
-        if (form.InvokeRequired) {
-            // Request form close on the UI thread
-            form.BeginInvoke(form.Close);
-            return;
-        }
-        form.Close();
+        form.BeginInvoke(form.Close);
     }
 
-    private static void SetFullscreen(Form form, bool fullscreen)
+    private static void ApplyDisplayMode(Form form, SmDisplayMode mode)
     {
-        if (form.InvokeRequired) {
-            // Ensure window style and bounds changes run on the UI thread
-            form.BeginInvoke(() => SetFullscreen(form, fullscreen));
-            return;
-        }
-
-        if (fullscreen) {
+        if (mode == SmDisplayMode.Fullscreen) {
             if (form.FormBorderStyle == FormBorderStyle.None && form.WindowState == FormWindowState.Maximized) {
                 return;
             }
