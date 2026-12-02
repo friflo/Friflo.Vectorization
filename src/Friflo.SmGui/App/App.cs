@@ -38,7 +38,7 @@ public abstract class SmGuiApp : IDisposable
     
     /// <summary>
     /// Enables remote session support (such as an HTTP server or signaling client)
-    /// for the GUI application using handlers configured in <paramref name="config"/>.
+    /// for the GUI application using session handlers configured in <paramref name="config"/>.
     /// </summary>
     /// <param name="config">Configuration providing the session handlers to attach.</param>
     public SmGuiApp WithSessions(AppConfig config)
