@@ -26,7 +26,7 @@ namespace Friflo.SmGui.Http;
 public static class HttpUtils
 {
     /// <summary>
-    /// Creates and configures a lightweight <see cref="WebApplication"/> for hosting WebGUI sessions.
+    /// Creates and configures a lightweight <see cref="WebApplication"/> for hosting remote browser sessions.
     /// </summary>
     /// <remarks>
     /// Recommended modern approach using <see cref="WebApplicationBuilder"/>. Disables verbose framework logging
