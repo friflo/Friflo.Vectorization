@@ -45,9 +45,14 @@ public static class HttpUtils
         });
         if (endPoint != null) {
             builder.WebHost.ConfigureKestrel(options => {
-                options.Listen(endPoint, listenOptions => {
-                    listenOptions.UseHttps(); // Uses automatic dotnet dev-certs
-                });
+                try {
+                    options.Listen(endPoint, listenOptions => {
+                        listenOptions.UseHttps(); // Uses automatic dotnet dev-certs
+                    });
+                } catch (Exception ex) {
+                    Console.WriteLine($"HTTP server WebSocket sessions disabled: Message: ({ex.Message})");
+                    // Console.WriteLine("To use HTTP server for remote clients run >  dotnet dev-certs https --trust");
+                }
             });
         }
         return builder.Build();
