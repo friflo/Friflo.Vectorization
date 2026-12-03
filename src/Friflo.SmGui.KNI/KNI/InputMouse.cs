@@ -11,8 +11,9 @@ namespace Friflo.SmGui.KNI;
 
 public class KniInputMouse
 {
-    public void UpdateInput(SmGuiBackend backend)
+    public void UpdateInput(SmGuiBackend? backend)
     {
+        if (backend == null) return;
         // --- mouse events
         var mouse = Mouse.GetState();
         backend.AddMousePositionState(mouse.X, mouse.Y);
@@ -25,8 +26,9 @@ public class KniInputMouse
     
     private MouseCursor mouseCursor;
     
-    public void SetMouseCursor(SmGuiBackend backend)
+    public void SetMouseCursor(SmGuiBackend? backend)
     {
+        if (backend == null) return;
         var cursor = backend.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;

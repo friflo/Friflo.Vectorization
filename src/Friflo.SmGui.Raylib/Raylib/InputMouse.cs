@@ -13,8 +13,9 @@ public class RaylibInputMouse
 {
     private MouseCursor mouseCursor;
 
-    public void UpdateInput(SmGuiBackend backend)
+    public void UpdateInput(SmGuiBackend? backend)
     {
+        if (backend == null) return;
         // --- mouse events
         float mouseX = Rl.GetMouseX();
         float mouseY = Rl.GetMouseY();
@@ -26,8 +27,9 @@ public class RaylibInputMouse
         backend.AddMouseButtonState(SmMouseButton.X2,     Rl.IsMouseButtonDown(MouseButton.Extra));
     }
 
-    public void SetMouseCursor(SmGuiBackend backend)
+    public void SetMouseCursor(SmGuiBackend? backend)
     {
+        if (backend == null) return;
         var cursor = backend.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;

@@ -50,7 +50,7 @@ public sealed class GodotGuiBackend : SmGuiBackend
         return new GodotIndexBuffer(indexCount);
     }
     
-    public override SmTexture LoadTexture(Stream stream, string label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
+    public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var asset       = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
         var image       = Image.CreateFromData(asset.width, asset.height, false, Image.Format.Rgba8, asset.data);

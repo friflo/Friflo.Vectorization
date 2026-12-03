@@ -11,8 +11,9 @@ namespace Friflo.SmGui.MonoGame;
 
 public class MonoGameInputMouse
 {
-    public void UpdateInput(SmGuiBackend backend)
+    public void UpdateInput(SmGuiBackend? backend)
     {
+        if (backend == null) return;
         // --- mouse events
         var mouse = Mouse.GetState();
         backend.AddMousePositionState(mouse.X, mouse.Y);
@@ -25,8 +26,9 @@ public class MonoGameInputMouse
     
     private MouseCursor mouseCursor;
     
-    public void SetMouseCursor(SmGuiBackend backend)
+    public void SetMouseCursor(SmGuiBackend? backend)
     {
+        if (backend == null) return;
         var cursor = backend.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;

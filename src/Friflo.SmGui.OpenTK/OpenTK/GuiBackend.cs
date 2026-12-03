@@ -106,10 +106,10 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
         return new OpenTkBuffer<uint>(ebo, BufferTarget.ElementArrayBuffer, array);
     }
 
-    public override SmTexture LoadTexture(Stream stream, string label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
+    public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
-        return CreateTexture(label, image.width, image.height, image.data);
+        return CreateTexture(label!, image.width, image.height, image.data);
     }
 
     public override SmImageAsset GetTextureImage(SmTexture texture)

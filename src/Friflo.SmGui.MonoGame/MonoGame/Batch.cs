@@ -27,7 +27,7 @@ public sealed class MonoGameBatch : SmBatch
     private static RenderConfig[] CreateRenderConfigs(TextureFormat targetFormat)
     { } */
     
-    private BasicEffect basicEffect;
+    private BasicEffect? basicEffect;
     
     private readonly RasterizerState rasterizerState = new() {
         CullMode                = CullMode.None,

@@ -15,8 +15,9 @@ public class RaylibInputKeys
     private readonly    KeyboardKey[] allKeys       = Enum.GetValues<KeyboardKey>();
     private readonly    bool[]        keyDownStates = new bool[512];
 
-    public void UpdateInput(SmGuiBackend backend)
+    public void UpdateInput(SmGuiBackend? backend)
     {
+        if (backend == null) return;
         // --- keyboard events
         var keyStates = keyDownStates;
         foreach (var key in allKeys)

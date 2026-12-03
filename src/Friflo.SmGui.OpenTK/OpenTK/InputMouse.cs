@@ -12,8 +12,9 @@ namespace Friflo.SmGui.OpenTK;
 
 public class OpenTkInputMouse
 {
-    public void UpdateInput(SmGuiBackend backend, NativeWindow window)
+    public void UpdateInput(SmGuiBackend? backend, NativeWindow window)
     {
+        if (backend == null) return;
         // --- mouse events
         var mouse = window.MouseState;
         backend.AddMousePositionState(mouse.X, mouse.Y);
@@ -26,8 +27,9 @@ public class OpenTkInputMouse
     
     private MouseCursor mouseCursor;
     
-    public void SetMouseCursor(SmGuiBackend backend, NativeWindow window)
+    public void SetMouseCursor(SmGuiBackend? backend, NativeWindow window)
     {
+        if (backend == null) return;
         var cursor = backend.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;
