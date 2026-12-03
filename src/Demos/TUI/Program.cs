@@ -69,7 +69,7 @@ webApp.MapGet("/api/speed", async () => {
     await Task.Run(() => Task.Delay(1000)); // avoid blocking loop thread: run heavy / IO operations on worker thread (example)
     return speed;
 });
-await webApp.StartAsync();
+HttpUtils.Start(webApp);
 
 // Acquire stdin/stdout for Console session
 loop.UseConsoleTuiSession();

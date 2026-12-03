@@ -9,7 +9,7 @@ static class Program
     [STAThread] // Requires entry in csproj:  <StartupObject>WPFApp.Program</StartupObject>
     static void Main()
     {
-        SmGuiSetup.RemoteSetupAsync();
+        SmGuiSetup.StartRemoteServices();
         
         var app = new App();
         app.Run(new MainWindow());

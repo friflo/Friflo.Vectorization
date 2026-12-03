@@ -15,7 +15,7 @@ public static class SmGuiSetup
     
     /// Optionally, configures remote GUI support by starting an HTTP server with WebSocket hosting
     /// and connecting a WebRTC signaling client to a signaling server.
-    public static void RemoteSetupAsync()
+    public static void StartRemoteServices()
     {
         // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
         SmSignalingClient.Connect(Config, new Uri("https://localhost:8081/?app=test-app"), AppIdType.Auto);

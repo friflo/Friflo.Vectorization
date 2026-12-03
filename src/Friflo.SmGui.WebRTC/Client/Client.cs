@@ -79,6 +79,9 @@ public sealed partial class SmSignalingClient : ISessionHandler
          return new Uri($"{(uri.Scheme == "https" ? "wss" : "ws")}://{uri.Host}:{uri.Port}/signaling");
     }
     
+    /// <summary>
+    /// Connects a WebRTC signaling client, blocks until connected and registers it in the configuration.
+    /// </summary>
     public static SmSignalingClient Connect(AppConfig config, Uri uri, AppIdType appIdType, CancellationToken cancellationToken = default)
     {
         if (OperatingSystem.IsBrowser()) throw new PlatformNotSupportedException($"Browser requires: {nameof(ConnectAsync)}");

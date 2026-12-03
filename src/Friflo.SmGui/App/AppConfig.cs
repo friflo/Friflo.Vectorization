@@ -29,7 +29,7 @@ public interface IAppConfig
 ///     // WebSocket browser sessions: this app hosts the page.  nuget: Friflo.SmGui.Http
 ///     var webApp = HttpUtils.CreateWebApplication(new IPEndPoint(IPAddress.IPv6Any, 8080));
 ///     webApp.UseWebSocketGuiSessions(config, new Uri("https://localhost:8080"));
-///     await webApp.StartAsync();
+///     HttpUtils.Start(webApp);
 ///     
 ///     // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
 ///     SmSignalingClient.Connect(config, new Uri("https://localhost:8081/?app=test-app"), AppIdType.Auto);
