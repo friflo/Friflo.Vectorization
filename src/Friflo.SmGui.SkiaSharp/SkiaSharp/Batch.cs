@@ -92,14 +92,16 @@ public sealed class SkiaSharpBatch : SmBatch
             uint vertexLen      = (uint)vertexView.length;
             int  vertexOffset   = vertexView.offset;
 
-            var bitmap    = (SKBitmap)cmd.texture.native!;
-            var positions = positionsBuffer .AsSpan(0, (int)vertexLen);
-            var texs      = texsBuffer      .AsSpan(0, (int)vertexLen);
-            var colors    = colorsBuffer    .AsSpan(0, (int)vertexLen);
+            var bitmap      = (SKBitmap)cmd.texture.native!;
+            var bmWidth     = bitmap.Width;
+            var bmHeight    = bitmap.Height;
+            var positions   = positionsBuffer .AsSpan(0, (int)vertexLen);
+            var texs        = texsBuffer      .AsSpan(0, (int)vertexLen);
+            var colors      = colorsBuffer    .AsSpan(0, (int)vertexLen);
             for (int i = 0; i < vertexLen; i++) {
                 ref readonly var v = ref vertices[vertexOffset + i];
                 positions[i] = new SKPoint(v.position.X, v.position.Y);
-                texs[i]      = new SKPoint(v.uv.X * bitmap.Width, v.uv.Y * bitmap.Height);   // Skia: bitmap shader uses pixel coords
+                texs[i]      = new SKPoint(v.uv.X * bmWidth, v.uv.Y * bmHeight);   // Skia: bitmap shader uses pixel coords
                 colors[i]    = ToSKColor(v.color);
             }
 
