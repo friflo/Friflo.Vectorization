@@ -44,7 +44,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
-    <PackageReference Include="Avalonia.Skia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="1.1.1"    PrivateAssets="All" />
   </ItemGroup>
 
@@ -62,7 +62,7 @@
   
   <ItemGroup>
     <ProjectReference Include="..\Friflo.SmGui.SkiaSharp\Friflo.SmGui.SkiaSharp.csproj" />
-    <PackageReference Include="Avalonia" Version="12.2.0"/>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
   </ItemGroup>
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
