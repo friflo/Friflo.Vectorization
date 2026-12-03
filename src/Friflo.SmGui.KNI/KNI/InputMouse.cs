@@ -9,9 +9,9 @@ using Xna = Microsoft.Xna.Framework.Input;
 namespace Friflo.SmGui.KNI;
 
 
-public static class KniInput
+public class KniInputMouse
 {
-    public static void UpdateInput(SmGuiBackend backend)
+    public void UpdateInput(SmGuiBackend backend)
     {
         // --- mouse events
         var mouse = Mouse.GetState();
@@ -21,19 +21,17 @@ public static class KniInput
         backend.AddMouseButtonState(SmMouseButton.Middle,   mouse.MiddleButton  == ButtonState.Pressed);
         backend.AddMouseButtonState(SmMouseButton.X1,       mouse.XButton1      == ButtonState.Pressed);
         backend.AddMouseButtonState(SmMouseButton.X2,       mouse.XButton2      == ButtonState.Pressed);
-        
-        KniInputKeys.UpdateInput(backend);
     }
     
-    private static MouseCursor _mouseCursor;
+    private MouseCursor mouseCursor;
     
-    public static void SetMouseCursor(SmGuiBackend backend)
+    public void SetMouseCursor(SmGuiBackend backend)
     {
         var cursor = backend.input.CurrentCursor;
-        if (cursor == _mouseCursor) {
+        if (cursor == mouseCursor) {
             return;
         }
-        _mouseCursor = cursor;
+        mouseCursor = cursor;
             
         var monoCursor = cursor switch  {
             MouseCursor.Arrow       => Xna.MouseCursor.Arrow,
