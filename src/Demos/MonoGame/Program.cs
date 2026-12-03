@@ -20,7 +20,7 @@ SmSignalingClient.Connect(config, new Uri("https://localhost:8081/?app=test-app"
 MonoGameRunner.Run("BasicGui",  backend => new Demos.BasicGui.BasicGuiApp(backend).  WithSessions(config));
 MonoGameRunner.Run("BasicDraw", backend => new Demos.BasicDraw.BasicDrawApp(backend).WithSessions(config));
 
-await webApp.StopAsync();
+HttpUtils.Stop(webApp);
 
 
 public static class MonoGameRunner

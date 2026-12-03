@@ -55,13 +55,30 @@ public static class HttpUtils
     /// <summary>
     /// Starts the <see cref="WebApplication"/> and blocks until startup completes.
     /// </summary>
+    /// <remarks>
+    /// Run startup on a thread-pool thread to avoid SynchronizationContext deadlocks.<br/>
+    /// This is required on frameworks like WPF, MAUI, WinUI, Uno, Avalonia, ... because their
+    /// UI SynchronizationContext/Dispatcher can deadlock or throw re-entrancy errors when blocking synchronously.
+    /// </remarks>
     public static void Start(WebApplication webApp)
     {
-        // Run startup on a thread-pool thread to avoid SynchronizationContext deadlocks.
-        // This is required on frameworks like WPF, MAUI, WinUI, Uno, Avalonia, ... because their
-        // UI SynchronizationContext/Dispatcher can deadlock or throw re-entrancy errors when blocking synchronously.
         Task.Run(() => {
             return webApp.StartAsync();
+        }).GetAwaiter().GetResult();
+    }
+    
+    /// <summary>
+    /// Stops <see cref="WebApplication"/> and blocks until shutdown completes.
+    /// </summary>
+    /// <remarks>
+    /// Run startup on a thread-pool thread to avoid SynchronizationContext deadlocks.<br/>
+    /// This is required on frameworks like WPF, MAUI, WinUI, Uno, Avalonia, ... because their
+    /// UI SynchronizationContext/Dispatcher can deadlock or throw re-entrancy errors when blocking synchronously.
+    /// </remarks>
+    public static void Stop(WebApplication webApp)
+    {
+        Task.Run(() => {
+            return webApp.StopAsync();
         }).GetAwaiter().GetResult();
     }
     

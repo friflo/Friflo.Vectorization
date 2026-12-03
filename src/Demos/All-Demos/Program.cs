@@ -32,7 +32,7 @@ RaylibRunner.Run("BasicDraw",   backend => new Demos.BasicDraw.BasicDrawApp(back
 OpenTkRunner.Run("BasicGui",    backend => new Demos.BasicGui.BasicGuiApp(backend).     WithSessions(config));
 OpenTkRunner.Run("BasicDraw",   backend => new Demos.BasicDraw.BasicDrawApp(backend).   WithSessions(config));
 
-await webApp.StopAsync();
+HttpUtils.Stop(webApp);
 
 AppRunner.Run("Particles",      1280, 1200, wgpu => new Shaders.Particles.Renderer(wgpu));
 AppRunner.Run("RenderTest",     1280, 1200, wgpu => new Shaders.RenderTest.Renderer(wgpu));

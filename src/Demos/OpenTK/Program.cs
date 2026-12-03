@@ -19,7 +19,7 @@ SmSignalingClient.Connect(config, new Uri("https://localhost:8081/?app=test-app"
 OpenTkRunner.Run("BasicGui",    backend => new Demos.BasicGui.BasicGuiApp(backend).  WithSessions(config));
 OpenTkRunner.Run("BasicDraw",   backend => new Demos.BasicDraw.BasicDrawApp(backend).WithSessions(config));
 
-await webApp.StopAsync();
+HttpUtils.Stop(webApp);
 
 
 public static class OpenTkRunner

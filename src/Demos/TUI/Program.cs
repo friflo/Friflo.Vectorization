@@ -79,4 +79,4 @@ loop.UseTerminalTuiSessions(new IPEndPoint(IPAddress.IPv6Any, 9000));
 
 loop.Run(); // Blocks Main-Thread directly
 
-await webApp.StopAsync();
+HttpUtils.Stop(webApp);
