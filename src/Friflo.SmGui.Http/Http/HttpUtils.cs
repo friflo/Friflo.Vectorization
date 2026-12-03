@@ -71,7 +71,7 @@ public static class HttpUtils
     /// Stops <see cref="WebApplication"/> and blocks until shutdown completes.
     /// </summary>
     /// <remarks>
-    /// Run startup on a thread-pool thread to avoid SynchronizationContext deadlocks.<br/>
+    /// Shutdown runs on a thread-pool thread to avoid SynchronizationContext deadlocks.<br/>
     /// This is required on frameworks like WPF, MAUI, WinUI, Uno, Avalonia, ... because their
     /// UI SynchronizationContext/Dispatcher can deadlock or throw re-entrancy errors when blocking synchronously.
     /// </remarks>
