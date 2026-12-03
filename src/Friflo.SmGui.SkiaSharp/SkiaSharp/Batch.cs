@@ -93,8 +93,8 @@ public sealed class SkiaSharpBatch : SmBatch
             int  vertexOffset   = vertexView.offset;
 
             var bitmap      = (SKBitmap)cmd.texture.native!;
-            var bmWidth     = bitmap.Width;
-            var bmHeight    = bitmap.Height;
+            var bmWidth     = (float)bitmap.Width;
+            var bmHeight    = (float)bitmap.Height;
             var positions   = positionsBuffer .AsSpan(0, (int)vertexLen);
             var texs        = texsBuffer      .AsSpan(0, (int)vertexLen);
             var colors      = colorsBuffer    .AsSpan(0, (int)vertexLen);
