@@ -25,11 +25,10 @@ await webApp.StopAsync();
 
 public static class MonoGameRunner
 {
-    public static int Run(string title, CreateGuiApp createGuiApp)
+    public static void Run(string title, CreateGuiApp createGuiApp)
     {
         var window = new XnaWindow($"{title} - MonoGame", 1280, 1200, createGuiApp);
         window.Run();
         window.Dispose();
-        return 0;
     }
 }

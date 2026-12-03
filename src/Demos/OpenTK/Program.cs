@@ -24,12 +24,11 @@ await webApp.StopAsync();
 
 public static class OpenTkRunner
 {
-    public static int Run(string title, CreateGuiApp createGuiApp)
+    public static void Run(string title, CreateGuiApp createGuiApp)
     {
         var window = OpenTkWindow.Create($"{title} - OpenTK", 1280, 1200, createGuiApp);
         window.Run();
         window.Dispose();
-        return 0;
     }
 }
 
