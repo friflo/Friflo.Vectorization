@@ -10,17 +10,13 @@ public static class SmGuiSetup
 {
     private static readonly AppConfig Config = new();
     
-    /// <summary>
-    /// Creates a <see cref="SmGuiApp"/> entry point for the given <paramref name="backend"/>.
-    /// </summary>
+    /// Creates an SmGui App entry point for the given backend and remote sessions.
     public static SmGuiApp CreateGuiApp(SmGuiBackend backend) {
         return new BasicGuiApp(backend).WithSessions(Config);
     }
     
-    /// <summary>
     /// Optionally, configures remote GUI support by starting an HTTP server with WebSocket hosting
     /// and connecting a WebRTC signaling client to a signaling server.
-    /// </summary>
     public static void RemoteSetupAsync()
     {
         // WebSocket browser sessions: this app hosts the page.  nuget: Friflo.SmGui.Http
