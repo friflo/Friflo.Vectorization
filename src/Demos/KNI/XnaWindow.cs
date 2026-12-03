@@ -16,8 +16,8 @@ public class XnaWindow : Game
     private             SmGuiApp?               app;
     private             KniGuiBackend?          guiBackend;
     private             KniBatch?               batch;
-    private             KniInputMouse?          inputMouse;
-    private             KniInputKeys?           inputKeys;
+    private readonly    KniInputMouse           inputMouse  = new();
+    private readonly    KniInputKeys            inputKeys   = new();
     private readonly    CreateGuiApp            createGuiApp;
     private readonly    GraphicsDeviceManager   graphics;
 
@@ -45,8 +45,6 @@ public class XnaWindow : Game
         guiBackend  = new KniGuiBackend(GraphicsDevice, new DefaultGuiAssets());
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
-        inputMouse  = new KniInputMouse();
-        inputKeys   = new KniInputKeys();
         guiBackend.SetClientActions(new KniClientAction(this, graphics));
         base.Initialize();
     }
@@ -65,12 +63,12 @@ public class XnaWindow : Game
         
         var width   = device.PresentationParameters.BackBufferWidth;
         var height  = device.PresentationParameters.BackBufferHeight;
-        inputMouse?.UpdateInput(guiBackend);
-        inputKeys?.UpdateInput(guiBackend);
+        inputMouse.UpdateInput(guiBackend);
+        inputKeys.UpdateInput(guiBackend);
         guiBackend?.NewFrame();
         app?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(device, 0, 0, width, height);
-        inputMouse?.SetMouseCursor(guiBackend);
+        inputMouse.SetMouseCursor(guiBackend);
 
         base.Draw(gameTime);
     }

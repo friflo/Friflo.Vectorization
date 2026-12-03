@@ -12,9 +12,11 @@ namespace MonoGame;
 /// </summary>
 public class XnaWindow : Game
 {
+    private             SmGuiApp?               app;
     private             MonoGameGuiBackend?     guiBackend;
     private             MonoGameBatch?          batch;
-    private             SmGuiApp?               app;
+    private readonly    MonoGameInputMouse      inputMouse  = new();
+    private readonly    MonoGameInputKeys       inputKeys   = new();
     private readonly    CreateGuiApp            createGuiApp;
     private readonly    GraphicsDeviceManager   graphics;
 
@@ -59,11 +61,12 @@ public class XnaWindow : Game
         
         var width   = device.PresentationParameters.BackBufferWidth;
         var height  = device.PresentationParameters.BackBufferHeight;
-        MonoGameInput.UpdateInput(guiBackend);
+        inputMouse.UpdateInput(guiBackend);
+        inputKeys.UpdateInput(guiBackend);
         guiBackend?.NewFrame();
         app?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(device, 0, 0, width, height);
-        MonoGameInput.SetMouseCursor(guiBackend);
+        inputMouse.SetMouseCursor(guiBackend);
 
         base.Draw(gameTime);
     }

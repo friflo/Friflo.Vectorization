@@ -9,17 +9,17 @@ using Microsoft.Xna.Framework.Input;
 namespace Friflo.SmGui.MonoGame;
 
 
-internal static class MonoGameInputKeys
+public class MonoGameInputKeys
 {
-    private static readonly Keys[] AllKeys          = Enum.GetValues<Keys>();
-    private static readonly bool[] KeyDownStates    = new bool[256];
+    private readonly Keys[] allKeys          = Enum.GetValues<Keys>();
+    private readonly bool[] keyDownStates    = new bool[256];
     
-    internal static void UpdateInput(SmGuiBackend backend)
+    public void UpdateInput(SmGuiBackend backend)
     {
         // --- keyboard events
         var keyboard = Keyboard.GetState();
-        var keyStates = KeyDownStates;
-        foreach (var key in AllKeys)
+        var keyStates = keyDownStates;
+        foreach (var key in allKeys)
         {
             if (!TryMapKey(key, out KeyCode keyCode)) {
                 continue;
