@@ -10,9 +10,9 @@ using MouseCursorShape = OpenTK.Windowing.Common.Input.MouseCursor;
 namespace Friflo.SmGui.OpenTK;
 
 
-public static class OpenTkInput
+public class OpenTkInputMouse
 {
-    public static void UpdateInput(SmGuiBackend backend, NativeWindow window)
+    public void UpdateInput(SmGuiBackend backend, NativeWindow window)
     {
         // --- mouse events
         var mouse = window.MouseState;
@@ -22,19 +22,17 @@ public static class OpenTkInput
         backend.AddMouseButtonState(SmMouseButton.Middle,   mouse.IsButtonDown(MouseButton.Middle));
         backend.AddMouseButtonState(SmMouseButton.X1,       mouse.IsButtonDown(MouseButton.Button4));
         backend.AddMouseButtonState(SmMouseButton.X2,       mouse.IsButtonDown(MouseButton.Button5));
-        
-        OpenTkInputKeys.UpdateInput(backend, window);
     }
     
-    private static MouseCursor _mouseCursor;
+    private MouseCursor mouseCursor;
     
-    public static void SetMouseCursor(SmGuiBackend backend, NativeWindow window)
+    public void SetMouseCursor(SmGuiBackend backend, NativeWindow window)
     {
         var cursor = backend.input.CurrentCursor;
-        if (cursor == _mouseCursor) {
+        if (cursor == mouseCursor) {
             return;
         }
-        _mouseCursor = cursor;
+        mouseCursor = cursor;
             
         MouseCursorShape shape = cursor switch  {
             MouseCursor.Arrow       => MouseCursorShape.Default,

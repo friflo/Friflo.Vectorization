@@ -10,17 +10,17 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 namespace Friflo.SmGui.OpenTK;
 
 
-internal static class OpenTkInputKeys
+public class OpenTkInputKeys
 {
-    private static readonly Keys[] AllKeys          = Enum.GetValues<Keys>();
-    private static readonly bool[] KeyDownStates    = new bool[512];
+    private readonly Keys[] allKeys          = Enum.GetValues<Keys>();
+    private readonly bool[] keyDownStates    = new bool[512];
     
-    internal static void UpdateInput(SmGuiBackend backend, NativeWindow window)
+    public void UpdateInput(SmGuiBackend backend, NativeWindow window)
     {
         // --- keyboard events
         var keyboard = window.KeyboardState;
-        var keyStates = KeyDownStates;
-        foreach (var key in AllKeys)
+        var keyStates = keyDownStates;
+        foreach (var key in allKeys)
         {
             if (!TryMapKey(key, out KeyCode keyCode)) {
                 continue;

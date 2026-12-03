@@ -16,9 +16,11 @@ namespace OpenTK;
 /// </summary>
 class OpenTkWindow : GameWindow
 {
+    private             SmGuiApp?           app;
     private             OpenTkGuiBackend?   guiBackend;
     private             OpenTkBatch?        batch;
-    private             SmGuiApp?           app;
+    private readonly    OpenTkInputMouse    inputMouse  = new();
+    private readonly    OpenTkInputKeys     inputKeys   = new();
     private readonly    CreateGuiApp        createGuiApp;
     
     public static OpenTkWindow Create(string title, int width, int height, CreateGuiApp createGuiApp)
@@ -101,11 +103,12 @@ class OpenTkWindow : GameWindow
         var width  = ClientSize.X;
         var height = ClientSize.Y;
         
-        OpenTkInput.UpdateInput(guiBackend, this);
+        inputMouse.UpdateInput(guiBackend, this);
+        inputKeys.UpdateInput(guiBackend, this);
         guiBackend?.NewFrame();
         app?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(width, height);
-        OpenTkInput.SetMouseCursor(guiBackend, this);
+        inputMouse.SetMouseCursor(guiBackend, this);
 
         SwapBuffers();
     }
