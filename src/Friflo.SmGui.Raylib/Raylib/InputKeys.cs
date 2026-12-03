@@ -10,16 +10,16 @@ using Rl = Raylib_cs.Raylib;
 namespace Friflo.SmGui.Raylib;
 
 
-internal static class RaylibInputKeys
+public class RaylibInputKeys
 {
-    private static readonly KeyboardKey[] AllKeys       = Enum.GetValues<KeyboardKey>();
-    private static readonly bool[]        KeyDownStates = new bool[512];
+    private readonly    KeyboardKey[] allKeys       = Enum.GetValues<KeyboardKey>();
+    private readonly    bool[]        keyDownStates = new bool[512];
 
-    internal static void UpdateInput(SmGuiBackend backend)
+    public void UpdateInput(SmGuiBackend backend)
     {
         // --- keyboard events
-        var keyStates = KeyDownStates;
-        foreach (var key in AllKeys)
+        var keyStates = keyDownStates;
+        foreach (var key in allKeys)
         {
             int keyIndex = (int)key;
             if ((uint)keyIndex >= (uint)keyStates.Length) {

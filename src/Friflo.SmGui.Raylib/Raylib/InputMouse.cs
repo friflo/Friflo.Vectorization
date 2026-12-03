@@ -9,11 +9,11 @@ using Rl = Raylib_cs.Raylib;
 namespace Friflo.SmGui.Raylib;
 
 
-public static class RaylibInput
+public class RaylibInputMouse
 {
-    private static          MouseCursor   _mouseCursor;
+    private MouseCursor mouseCursor;
 
-    public static void UpdateInput(SmGuiBackend backend)
+    public void UpdateInput(SmGuiBackend backend)
     {
         // --- mouse events
         float mouseX = Rl.GetMouseX();
@@ -24,17 +24,15 @@ public static class RaylibInput
         backend.AddMouseButtonState(SmMouseButton.Middle, Rl.IsMouseButtonDown(MouseButton.Middle));
         backend.AddMouseButtonState(SmMouseButton.X1,     Rl.IsMouseButtonDown(MouseButton.Side));
         backend.AddMouseButtonState(SmMouseButton.X2,     Rl.IsMouseButtonDown(MouseButton.Extra));
-
-        RaylibInputKeys.UpdateInput(backend);
     }
 
-    public static void SetMouseCursor(SmGuiBackend backend)
+    public void SetMouseCursor(SmGuiBackend backend)
     {
         var cursor = backend.input.CurrentCursor;
-        if (cursor == _mouseCursor) {
+        if (cursor == mouseCursor) {
             return;
         }
-        _mouseCursor = cursor;
+        mouseCursor = cursor;
 
         var rlCursor = cursor switch {
             MouseCursor.Arrow    => Raylib_cs.MouseCursor.Arrow,
