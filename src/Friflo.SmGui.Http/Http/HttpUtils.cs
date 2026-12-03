@@ -32,7 +32,7 @@ public static class HttpUtils
     /// Recommended modern approach using <see cref="WebApplicationBuilder"/>. Disables verbose framework logging
     /// and disables Nagle's algorithm (<c>NoDelay = true</c>) for minimal WebSocket latency.
     /// </remarks>
-    public static WebApplication CreateWebApplication(EndPoint endPoint, string[]? args = null)
+    public static WebApplication CreateWebApplication(EndPoint? endPoint, string[]? args = null)
     {
         var builder = WebApplication.CreateBuilder(args ?? []);
         
@@ -43,12 +43,13 @@ public static class HttpUtils
             // Deactivate Nagle-algorithm for low websocket latency
             socketOptions.NoDelay = true;
         });
-        
-        builder.WebHost.ConfigureKestrel(options => {
-            options.Listen(endPoint, listenOptions => {
-                listenOptions.UseHttps(); // Uses automatic dotnet dev-certs
+        if (endPoint != null) {
+            builder.WebHost.ConfigureKestrel(options => {
+                options.Listen(endPoint, listenOptions => {
+                    listenOptions.UseHttps(); // Uses automatic dotnet dev-certs
+                });
             });
-        });
+        }
         return builder.Build();
     }
     
