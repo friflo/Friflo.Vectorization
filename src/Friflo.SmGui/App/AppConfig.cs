@@ -32,7 +32,7 @@ public interface IAppConfig
 ///     HttpUtils.Start(webApp);
 ///     
 ///     // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
-///     SmSignalingClient.Connect(config, new Uri("https://localhost:8081/?app=test-app"), AppIdType.Auto);
+///     SmSignalingClient.Connect(config, new Uri("https://smgui.runasp.net/?app=test-app"), AppIdType.Auto);
 /// </code>
 /// </example>
 /// </remarks>

@@ -15,7 +15,7 @@ webApp.UseWebSocketGuiSessions(config, new Uri("https://localhost:8080"));
 HttpUtils.Start(webApp);
 
 // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
-SmSignalingClient.Connect(config, new Uri("https://localhost:8081/?app=test-app"), AppIdType.Auto);
+SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto);
 
 RaylibRunner.Run("BasicGui",    backend => new Demos.BasicGui.BasicGuiApp(backend).  WithSessions(config));
 RaylibRunner.Run("BasicDraw",   backend => new Demos.BasicDraw.BasicDrawApp(backend).WithSessions(config));

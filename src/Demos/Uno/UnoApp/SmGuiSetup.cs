@@ -18,6 +18,6 @@ public static class SmGuiSetup
     public static void StartRemoteServices()
     {
         // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
-        SmSignalingClient.Connect(Config, new Uri("https://localhost:8081/?app=test-app"), AppIdType.Auto);
+        SmSignalingClient.Connect(Config, new Uri(SignalingServer.Url), AppIdType.Auto);
     }
 }

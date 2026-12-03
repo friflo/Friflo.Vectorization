@@ -28,7 +28,7 @@ internal static class Program
         });
         
         var config = new AppConfig(loop);
-        await SmSignalingClient.ConnectAsync(config, new Uri("https://localhost:8081/?app=test-app"), AppIdType.Auto);
+        await SmSignalingClient.ConnectAsync(config, new Uri(SignalingServer.Url), AppIdType.Auto);
         
         JSHost.GlobalThis.SetProperty("onAppStarted", loop.Config.AppId);
     }
