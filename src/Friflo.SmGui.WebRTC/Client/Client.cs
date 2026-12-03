@@ -80,7 +80,7 @@ public sealed partial class SmSignalingClient : ISessionHandler
     }
     
     /// <summary>
-    /// Connects a WebRTC signaling client, blocks until connected and registers it in the configuration.
+    /// Connects a WebRTC signaling client, blocks until connected, and registers the session handler in <paramref name="config"/>.
     /// </summary>
     public static SmSignalingClient Connect(AppConfig config, Uri uri, AppIdType appIdType, CancellationToken cancellationToken = default)
     {

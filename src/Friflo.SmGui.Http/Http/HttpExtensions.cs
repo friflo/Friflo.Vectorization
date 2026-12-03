@@ -21,6 +21,9 @@ public static class SmGuiHttpExtensions
 {
     private static readonly string  WebRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wwwroot");
 
+    /// <summary>
+    /// Adds WebSocket GUI session middleware and registers the session handler in the <paramref name="config"/>.
+    /// </summary>
     public static IApplicationBuilder UseWebSocketGuiSessions(this IApplicationBuilder app, AppConfig config, Uri webAppUri, string? webRoot = null)
     {
         webRoot ??= WebRoot;
