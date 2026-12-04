@@ -1,23 +1,30 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-/*
-using Microsoft.Xna.Framework.Graphics;
-
+using Godot;
 
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Godot;
 
-internal class GodotTexture
+
+public sealed class GodotTexture : NativeTexture
 {
-    internal readonly   Texture2D   native;
-    internal readonly   byte[]      pixels;
-    internal readonly   string      name;
-    
-    internal GodotTexture(Texture2D native, byte[] pixels, string name)
+    public   readonly   ImageTexture    imageTexture;
+    private             bool            isDisposed;
+    public   override   bool            IsDisposed => isDisposed;
+
+    internal GodotTexture(ImageTexture imageTexture, byte[] pixels, string name)
+        : base(name, pixels, imageTexture.GetWidth(), imageTexture.GetWidth())
     {
-        this.native = native;
-        this.pixels = pixels;
-        this.name   = name;
+        this.imageTexture = imageTexture;
     }
-} */
+
+    public override void Dispose()
+    {
+        if (isDisposed) {
+            return;
+        }
+        isDisposed = true;
+        imageTexture.Dispose();
+    }
+}

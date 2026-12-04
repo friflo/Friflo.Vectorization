@@ -34,8 +34,8 @@ public sealed class GodotGuiBackend : SmGuiBackend
         var texture2D   = ImageTexture.CreateFromImage(image);
         image.SetName(name);
         texture2D.SetName(name);
-
-        return texture2D.AsSmTexture();
+        var native = new GodotTexture(texture2D, pixels, name);
+        return native.AsSmTexture();
     }
 
     // Godot canvas items read vertices and indices from CPU memory when adding the triangle array.
@@ -57,8 +57,8 @@ public sealed class GodotGuiBackend : SmGuiBackend
         var texture2D   = ImageTexture.CreateFromImage(image);
         image.SetName(label);
         texture2D.SetName(label);
-
-        return texture2D.AsSmTexture();
+        var native = new GodotTexture(texture2D, asset.data, label!);
+        return native.AsSmTexture();
     }
     
     public override SmImageAsset GetTextureImage(SmTexture texture)

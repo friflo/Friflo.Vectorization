@@ -10,13 +10,13 @@ namespace Friflo.SmGui.Godot;
 
 public static class GodotGuiExtensions
 {
-    public static SmTexture AsSmTexture(this Texture2D texture2D)
+    public static SmTexture AsSmTexture(this GodotTexture texture2D)
     {
         return new SmTexture(texture2D, 0);
     }
     
-    public static Texture2D AsGpuTexture(in this SmTexture tmTexture)
+    public static GodotTexture AsGpuTexture(in this SmTexture tmTexture)
     {
-        return (Texture2D)tmTexture.native;
+        return (GodotTexture)tmTexture.native;
     }
 }
