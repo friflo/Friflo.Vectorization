@@ -101,6 +101,10 @@ public class SkiaGuiControl : SKGLControl
         if (disposing) {
             app?.Dispose();
             app = null;
+            batch?.Dispose();
+            batch = null;
+            guiBackend?.Dispose();
+            guiBackend = null;
             idleLoop?.Dispose();
             idleLoop = null;
             inputKeys?.Dispose();
