@@ -19,7 +19,7 @@ public static class OpenTkGuiExtensions
 
     public static OpenTkTexture AsOpenTkTexture(in this SmTexture smTexture)
     {
-        return (OpenTkTexture)smTexture.native!;
+        return (OpenTkTexture)smTexture.native;
     }
     
     private const float Scale = 1 / 255f;

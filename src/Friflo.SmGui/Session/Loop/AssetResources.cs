@@ -30,7 +30,7 @@ public readonly struct AssetResources
     private int AddTexture(SmTexture texture)
     {
         var textureId = images.Count;
-        texture2Id.Add(texture.native!, textureId);
+        texture2Id.Add(texture.native, textureId);
         var asset       = cpuBackend.GetTextureImage(texture);
         var name        = asset.name;
         var sessionGuid = default(SessionGuid);
@@ -69,7 +69,7 @@ public readonly struct AssetResources
             if (image != null && image.sessionGuid.guid == sessionGuid.guid) {
                 images[n] = null;
                 stringToImage.TryRemove(image.asset.name, out _);
-                texture2Id.Remove(image.texture.native!);
+                texture2Id.Remove(image.texture.native);
             }
         }
     }

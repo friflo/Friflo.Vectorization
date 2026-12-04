@@ -114,7 +114,7 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
 
     public override SmImageAsset GetTextureImage(SmTexture texture)
     {
-        var tex = (OpenTkTexture)texture.native!;
+        var tex = (OpenTkTexture)texture.native;
         return new SmImageAsset { width = tex.width, height = tex.height, data = tex.pixels, name = tex.name };
     }
 }

@@ -80,7 +80,7 @@ public sealed class OpenTkBatch : SmBatch
             var proj = ToOpenTkMatrix(cmd.projection);
             GL.UniformMatrix4(projLocation, false, ref proj);
 
-            var tex = (OpenTkTexture)cmd.texture.native!;
+            var tex = (OpenTkTexture)cmd.texture.native;
             GL.BindTexture(TextureTarget.Texture2D, tex.TextureId);
             ApplySamplerFilter(tex.TextureId, cmd.samplerFilter);
 

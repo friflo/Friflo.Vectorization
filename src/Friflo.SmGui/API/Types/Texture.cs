@@ -70,8 +70,8 @@ public readonly struct SmTexture : IEquatable<SmTexture>, IDisposable
     
     public SmTexture(NativeTexture native, nint handle)
     {
-        this.native     = native;
-        this.handle     = handle;
+        this.native = native;
+        this.handle = handle;
     }
 
     public void Dispose()

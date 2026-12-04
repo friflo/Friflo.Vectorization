@@ -28,7 +28,7 @@ internal sealed class RasterBatch : SmBatch
     internal RasterBatch(SessionId sessionId, SmGuiBackend backend, SmTexture texture, SessionTimer? timer)
         : base(sessionId, backend, timer)
     {
-        var cpuTexture = (CpuTexture)texture.native!;
+        var cpuTexture = (CpuTexture)texture.native;
         sixel = cpuTexture.sixel;
     }
 

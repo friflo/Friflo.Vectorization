@@ -69,7 +69,7 @@ public sealed class MonoGameBatch : SmBatch
                 scissor = cmd.scissor;
                 graphicsDevice.ScissorRectangle = new Rectangle((int)scissor.pos.X, (int)scissor.pos.Y, (int)scissor.size.X, (int)scissor.size.Y);
             }
-            var texture2D   = ((MonoGameTexture)cmd.texture.native!).Texture2D;
+            var texture2D   = ((MonoGameTexture)cmd.texture.native).Texture2D;
             var vertexView  = cmd.vertexView;
             var indexView   = cmd.indexView;
             // var sampler  = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;   // todo  implement cmd.samplerFilter

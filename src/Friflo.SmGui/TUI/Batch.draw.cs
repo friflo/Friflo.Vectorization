@@ -200,7 +200,7 @@ public partial class TuiBatch
     public void DrawSprite(in SmTexture texture, Vector2 position, Vector2 size)
     {
         if (texture.IsNull) throw new ArgumentNullException(nameof(texture));
-        var cpuTexture = (CpuTexture?)texture.native!;
+        var cpuTexture = (CpuTexture)texture.native;
         var sixel = cpuTexture.sixel;
         
         var sixelId = ++drawSixelCount;
