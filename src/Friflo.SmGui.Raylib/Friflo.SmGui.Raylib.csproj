@@ -9,10 +9,8 @@
     <AssemblyName>Friflo.SmGui.Raylib</AssemblyName>
     <LangVersion>14.0</LangVersion>
     
-    <!--
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
-    -->
 
     <!-- packaging -->
     <PackageVersion>0.0.0</PackageVersion>
