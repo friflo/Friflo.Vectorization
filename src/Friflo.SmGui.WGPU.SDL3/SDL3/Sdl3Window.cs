@@ -9,6 +9,8 @@ using System.Runtime.InteropServices;
 using Friflo.SmGui;
 using SDL3;
 
+// ReSharper disable ClassWithVirtualMembersNeverInherited.Global
+// ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable MemberCanBeProtected.Global
 // ReSharper disable ConvertToAutoPropertyWithPrivateSetter
 // ReSharper disable UnusedMember.Global
@@ -44,10 +46,14 @@ public class Sdl3Window
     private     Sdl3GuiInput?           sdlGuiInput;
     private     Sdl3Cursor?             sdlCursor;
 #endregion
-    
-    public int EnterAppMain(InitOptions opt)
+
+    public Sdl3Window(string title, int width, int height, CreateGuiApp? createGuiApp, CreateRenderer createRenderer)
     {
-        initOptions = opt;
+        initOptions = new InitOptions{ title = title, width = width, height = height, createRenderer = createRenderer, createGuiApp = createGuiApp };
+    }
+    
+    public int Run()
+    {
         SDL.SetMainReady();
         var result = SDL.EnterAppMainCallbacks(0, null, AppInit, AppIterate, AppEvent, AppQuit);
         callbackException?.Throw();
