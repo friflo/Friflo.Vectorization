@@ -10,6 +10,28 @@ using System;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui;
 
+
+public abstract class NativeTexture : IDisposable
+{
+    public readonly string  name;
+    public readonly int     width;
+    public readonly int     height;
+    public readonly byte[]  pixels;
+    
+    public override string  ToString() => $"'{name}' {width} x {height}";
+    
+    protected NativeTexture(string name, byte[] pixels, int width, int height) {
+        this.name   = name;
+        this.pixels = pixels;
+        this.width  = width;
+        this.height = height;
+    }
+    
+    public abstract bool    IsDisposed { get; }
+    public abstract void    Dispose();
+}
+
+
 /// <summary>
 /// A struct containing a reference or an opaque handle to a backend-specific texture.<br/>
 /// In case of the WGPU backend, both are used to reuse a texture view once created.

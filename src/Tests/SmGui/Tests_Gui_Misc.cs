@@ -74,4 +74,25 @@ public static class Tests_Gui_Misc
         
         Assert.AreEqual( 32,  Unsafe.SizeOf<GlyphInfo>());
     }
+    
+    private class MyTexture : NativeTexture
+    {
+        internal MyTexture(string name, byte[] pixels, int width, int height)
+            : base(name, pixels, width, height)
+        { }
+
+        public override bool IsDisposed => false;
+        public override void Dispose() { }
+    }
+    
+    [Test]
+    public static void Tests_Gui_NativeTexture()
+    {
+        var texture = new MyTexture("test", [], 10, 20);
+        Assert.AreEqual("test",             texture.name);
+        Assert.AreEqual(0,                  texture.pixels.Length);
+        Assert.AreEqual(10,                 texture.width);
+        Assert.AreEqual(20,                 texture.height);
+        Assert.AreEqual("'test' 10 x 20",   texture.ToString());
+    }
 }
