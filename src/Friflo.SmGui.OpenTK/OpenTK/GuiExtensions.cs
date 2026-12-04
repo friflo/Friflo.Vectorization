@@ -12,14 +12,14 @@ namespace Friflo.SmGui.OpenTK;
 
 public static class OpenTkGuiExtensions
 {
-    public static SmTexture AsSmTexture(this OpenTkTextureData texture)
+    public static SmTexture AsSmTexture(this OpenTkTexture texture)
     {
         return new SmTexture(texture, texture.textureId);
     }
 
-    public static OpenTkTextureData AsOpenTkTexture(in this SmTexture smTexture)
+    public static OpenTkTexture AsOpenTkTexture(in this SmTexture smTexture)
     {
-        return (OpenTkTextureData)smTexture.native!;
+        return (OpenTkTexture)smTexture.native!;
     }
     
     private const float Scale = 1 / 255f;
