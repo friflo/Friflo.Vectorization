@@ -93,8 +93,7 @@ public sealed class SkiaGuiView : ContentView
 
     private void OnUnloaded(object? sender, EventArgs e) {
         StopRenderLoop();
-        batch?.Destroy();
-        batch = null;
+        Dispose();
     }
 
     private void OnCanvasViewPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
@@ -115,12 +114,17 @@ public sealed class SkiaGuiView : ContentView
             batch.DrawCommandList(canvas, 0, 0, width, height);
             MauiCursor.SetMouseCursor(guiBackend, this);
         }
-
-        /* using var paint = new SKPaint {
-            Color = SKColors.Blue,
-            Style = SKPaintStyle.Fill,
-            IsAntialias = true
-        };
-        canvas.DrawCircle(200, 200, 100, paint); */
+    }
+    
+    public void Dispose()
+    {
+        app?.Dispose();
+        app = null;
+        batch?.Dispose();
+        batch = null;
+        guiBackend?.Dispose();
+        guiBackend = null;
+        renderTimer?.Stop();
+        renderTimer = null;
     }
 }
