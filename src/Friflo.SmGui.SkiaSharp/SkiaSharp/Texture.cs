@@ -13,9 +13,15 @@ public sealed class SkiaSharpTexture : IDisposable
     public   readonly   SKBitmap    bitmap;
     internal readonly   byte[]      pixels;
     internal readonly   string      name;
+    private             bool        isDisposed;
     
-    public   override   string      ToString() => $"'{name}' {bitmap.Width} x {bitmap.Height}";
-    
+    public   override   string      ToString() {
+        if (isDisposed) {
+            return $"'{name}' - disposed";
+        }
+        return $"'{name}' {bitmap.Width} x {bitmap.Height}";
+    }
+
     internal SkiaSharpTexture(SKBitmap bitmap, byte[] pixels, string name)
     {
         this.bitmap = bitmap;
@@ -24,6 +30,10 @@ public sealed class SkiaSharpTexture : IDisposable
     }
 
     public void Dispose() {
+        if (isDisposed) {
+            return;
+        }
+        isDisposed = true;
         bitmap.Dispose();
     }
 }

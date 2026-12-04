@@ -99,6 +99,8 @@ public class SkiaGuiControl : SKGLControl
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
+            app?.Dispose();
+            app = null;
             idleLoop?.Dispose();
             idleLoop = null;
             inputKeys?.Dispose();

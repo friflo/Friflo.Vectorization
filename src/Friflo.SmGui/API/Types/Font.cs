@@ -93,16 +93,11 @@ public sealed class SmFont : IDisposable
         if (!disposable) {
             return;
         }
-        if (texture.native is IDisposable disposableTexture) {
-            disposableTexture.Dispose();
-        }
+        texture.native?.Dispose();
     }
     
-    internal void DisposeInternal()
-    {
-        if (texture.native is IDisposable disposableTexture) {
-            disposableTexture.Dispose();
-        }
+    internal void DisposeInternal() {
+        texture.native?.Dispose();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
