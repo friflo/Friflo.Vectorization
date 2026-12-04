@@ -10,14 +10,14 @@ namespace Friflo.SmGui.MonoGame;
 
 public static class MonoGameGuiExtensions
 {
-    public static SmTexture AsSmTexture(this Texture2D texture2D)
+    public static SmTexture AsSmTexture(this MonoGameTexture texture)
     {
-        return new SmTexture(texture2D, 0);
+        return new SmTexture(texture, 0);
     }
     
-    public static Texture2D AsGpuTexture(in this SmTexture tmTexture)
+    public static MonoGameTexture AsGpuTexture(in this SmTexture tmTexture)
     {
-        return (Texture2D)tmTexture.native;
+        return (MonoGameTexture)tmTexture.native;
     }
     
     public static Color AsXnaColor(this Color32 c) => new(c.R, c.G, c.B, c.A);
