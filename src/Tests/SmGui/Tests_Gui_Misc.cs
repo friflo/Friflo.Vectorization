@@ -88,11 +88,12 @@ public static class Tests_Gui_Misc
     [Test]
     public static void Tests_Gui_NativeTexture()
     {
-        var texture = new MyTexture("test", [], 10, 20);
+        NativeTexture texture = new MyTexture("test", [], 10, 20);
         Assert.AreEqual("test",             texture.name);
         Assert.AreEqual(0,                  texture.pixels.Length);
         Assert.AreEqual(10,                 texture.width);
         Assert.AreEqual(20,                 texture.height);
+        Assert.AreEqual(false,              texture.IsDisposed);
         Assert.AreEqual("'test' 10 x 20",   texture.ToString());
         
         var smTexture = new SmTexture(texture, 0);

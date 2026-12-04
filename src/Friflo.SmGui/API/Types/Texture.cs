@@ -5,12 +5,14 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System;
+using System.ComponentModel;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui;
 
 
+[EditorBrowsable(EditorBrowsableState.Never)] // Should not be used by apps. SmTexture should be used instead
 public abstract class NativeTexture : IDisposable
 {
     public readonly string  name;
