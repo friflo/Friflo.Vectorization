@@ -1,6 +1,7 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using System.Numerics;
 using System.Windows.Forms;
 
@@ -10,7 +11,7 @@ namespace Friflo.SmGui.WinForms;
 
 
 [Public]
-public class WinFormsInputMouse
+public class WinFormsInputMouse : IDisposable
 {
     private readonly    Control         control;
     private readonly    SmGuiBackend    backend;
@@ -22,6 +23,12 @@ public class WinFormsInputMouse
         control.MouseDown   += MouseDown;
         control.MouseUp     += MouseUp;
         control.MouseMove   += MouseMove;
+    }
+    
+    public void Dispose() {
+        control.MouseDown   -= MouseDown;
+        control.MouseUp     -= MouseUp;
+        control.MouseMove   -= MouseMove;
     }
     
     private void MouseDown(object? sender, MouseEventArgs e) {

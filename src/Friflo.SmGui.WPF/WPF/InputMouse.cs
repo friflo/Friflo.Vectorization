@@ -1,6 +1,7 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using System.Numerics;
 using System.Windows;
 using System.Windows.Input;
@@ -12,7 +13,7 @@ namespace Friflo.SmGui.WPF;
 
 
 [Public]
-public class WpfInputMouse
+public class WpfInputMouse : IDisposable
 {
     private readonly    SmGuiBackend    backend;
     private readonly    SKGLElement     element;
@@ -26,7 +27,7 @@ public class WpfInputMouse
         element.MouseMove   += MouseMove;
     }
     
-    internal void Dispose()
+    public void Dispose()
     {
         element.MouseDown   -= MouseDown;
         element.MouseUp     -= MouseUp;

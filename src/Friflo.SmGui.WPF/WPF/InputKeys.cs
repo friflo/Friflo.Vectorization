@@ -1,6 +1,7 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using System.Windows;
 using System.Windows.Input;
 
@@ -10,7 +11,7 @@ namespace Friflo.SmGui.WPF;
 
 
 [Public]
-public class WpfInputKeys
+public class WpfInputKeys : IDisposable
 {
     private readonly SmGuiBackend backend;
     private readonly UIElement element;
@@ -23,7 +24,7 @@ public class WpfInputKeys
         element.KeyUp   += HandleKeyUp;
     }
 
-    internal void Dispose()
+    public void Dispose()
     {
         element.KeyDown -= HandleKeyDown;
         element.KeyUp   -= HandleKeyUp;

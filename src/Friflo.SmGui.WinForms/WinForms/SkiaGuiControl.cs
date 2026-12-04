@@ -109,6 +109,8 @@ public class SkiaGuiControl : SKGLControl
             idleLoop = null;
             inputKeys?.Dispose();
             inputKeys = null;
+            inputMouse?.Dispose();
+            inputMouse = null;
         }
         base.Dispose(disposing);
     }
