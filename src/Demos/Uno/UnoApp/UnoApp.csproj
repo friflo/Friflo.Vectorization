@@ -1,4 +1,4 @@
-<Project Sdk="Uno.Sdk">
+﻿<Project Sdk="Uno.Sdk">
     <PropertyGroup>
         <TargetFrameworks>net10.0-android36.0;net10.0-ios26.0;net10.0-desktop</TargetFrameworks>
         <!-- <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-browserwasm;net10.0-desktop</TargetFrameworks> -->
@@ -26,7 +26,21 @@
             Material;
             Skia;
         </UnoFeatures>
+        <!--
+        <RunAOTCompilation>false</RunAOTCompilation>
+        <PublishTrimmed>false</PublishTrimmed>
+        -->
     </PropertyGroup>
+
+    <!-- Exlude from trimming - required for Android -->
+    <ItemGroup Condition="'$(Configuration)' == 'Release'">
+        <TrimmerRootAssembly Include="SIPSorcery"                   RootMode="All" />
+        <TrimmerRootAssembly Include="websocket-sharp"              RootMode="All" />        
+        <TrimmerRootAssembly Include="SIPSorceryMedia.Abstractions" RootMode="All" />
+        <TrimmerRootAssembly Include="BouncyCastle.Cryptography"    RootMode="All" />
+        <TrimmerRootAssembly Include="Concentus"                    RootMode="All" />
+    </ItemGroup>
+
     <ItemGroup>
       <ProjectReference Include="..\..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj" />
       <ProjectReference Include="..\..\..\Friflo.SmGui.Uno\Friflo.SmGui.Uno.csproj" />
