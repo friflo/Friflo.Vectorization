@@ -1,6 +1,7 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using System.Numerics;
 using Avalonia.Input;
 
@@ -11,7 +12,7 @@ namespace Friflo.SmGui.Avalonia;
 
 
 [Public]
-public sealed class AvaloniaInputMouse
+public sealed class AvaloniaInputMouse: IDisposable
 {
     private readonly    SmGuiBackend    backend;
     private readonly    SkiaGuiControl  control;
@@ -27,7 +28,7 @@ public sealed class AvaloniaInputMouse
         control.PointerWheelChanged += HandlePointerWheelChanged;
     }
 
-    internal void Dispose()
+    public void Dispose()
     {
         control.PointerMoved        -= HandlePointerMoved;
         control.PointerPressed      -= HandlePointerPressed;

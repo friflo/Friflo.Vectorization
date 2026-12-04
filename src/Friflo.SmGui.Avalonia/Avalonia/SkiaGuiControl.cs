@@ -4,6 +4,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Friflo.SmGui.SkiaSharp;
 using SkiaSharp;
@@ -33,14 +34,17 @@ public sealed class SkiaGuiControl : Control, IDisposable
     private             Rect                    canvasBounds;
     private             double                  canvasScale;
     private             SKColor                 clearColor;
+    private             SKPaint?                clearPaint;
     
     internal            Rect                    CanvasBounds    => canvasBounds;
     internal            double                  CanvasScale     => canvasScale;
     
     public SkiaGuiControl() {
-        Focusable = true;
-        idleLoop = new AvaloniaIdleLoop(this, InvalidateControl);
-        drawOperation = new SkiaDrawOperation(this);
+        Focusable       = true;
+        idleLoop        = new AvaloniaIdleLoop(this, InvalidateControl);
+        drawOperation   = new SkiaDrawOperation(this);
+        clearPaint      = new SKPaint() { BlendMode = SKBlendMode.Src, IsAntialias = false };
+
         AttachedToVisualTree    += (_, _) => idleLoop?.Attach();
         DetachedFromVisualTree  += (_, _) => idleLoop?.Detach();
     }
@@ -87,14 +91,12 @@ public sealed class SkiaGuiControl : Control, IDisposable
         }
         context.Custom(drawOperation);
     }
-    
-    private readonly SKPaint clearPaint = new() { BlendMode = SKBlendMode.Src, IsAntialias = false };
 
     /// called by <see cref="SkiaDrawOperation.Render(ImmediateDrawingContext)"/>
     internal void RenderCanvas(SKCanvas skCanvas)
     {
         var clearRect = new SKRect(0, 0, (int)canvasBounds.Width, (int)canvasBounds.Height);
-        clearPaint.Color = clearColor;
+        clearPaint?.Color = clearColor;
         skCanvas.DrawRect(clearRect, clearPaint);
         
         skCanvas.Scale((float)(1.0 / canvasScale));
@@ -119,15 +121,28 @@ public sealed class SkiaGuiControl : Control, IDisposable
         return Color32.Transparent;
     }
 
+    protected override void OnUnloaded(RoutedEventArgs e)
+    {
+        Dispose();
+        base.OnUnloaded(e);
+    }
+    
     public void Dispose()
     {
-        clearPaint.Dispose();
+        app?.Dispose();
+        app = null;
+        skiaBatch?.Dispose();
+        skiaBatch = null;
+        guiBackend?.Dispose();
+        guiBackend = null;
         idleLoop?.Dispose();
         idleLoop = null;
         inputKeys?.Dispose();
         inputKeys = null;
         inputMouse?.Dispose();
         inputMouse= null;
+        clearPaint?.Dispose();
+        clearPaint = null;
     }
 }
 

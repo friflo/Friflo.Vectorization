@@ -1,6 +1,7 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using Avalonia.Input;
 
 // ReSharper disable SuggestVarOrType_SimpleTypes
@@ -9,7 +10,7 @@ namespace Friflo.SmGui.Avalonia;
 
 
 [Public]
-public class AvaloniaInputKeys
+public class AvaloniaInputKeys : IDisposable
 {
     private readonly SmGuiBackend   backend;
     private readonly InputElement   element;
@@ -22,7 +23,7 @@ public class AvaloniaInputKeys
         element.KeyUp   += HandleKeyUp;
     }
 
-    internal void Dispose()
+    public void Dispose()
     {
         element.KeyDown -= HandleKeyDown;
         element.KeyUp   -= HandleKeyUp;
