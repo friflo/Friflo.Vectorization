@@ -1,23 +1,30 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-/*
 using Microsoft.Xna.Framework.Graphics;
 
 
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.KNI;
 
-internal class KniTexture
+public sealed class KniTexture : NativeTexture
 {
-    internal readonly   Texture2D   native;
-    internal readonly   byte[]      pixels;
-    internal readonly   string      name;
-    
-    internal KniTexture(Texture2D native, byte[] pixels, string name)
+    public   readonly   Texture2D   texture2D;
+    private             bool        isDisposed;
+    public   override   bool        IsDisposed => isDisposed;
+
+    internal KniTexture(Texture2D texture2D, byte[] pixels, string name)
+        : base(name, pixels, texture2D.Width, texture2D.Height)
     {
-        this.native = native;
-        this.pixels = pixels;
-        this.name   = name;
+        this.texture2D = texture2D;
     }
-} */
+
+    public override void Dispose()
+    {
+        if (isDisposed) {
+            return;
+        }
+        isDisposed = true;
+        texture2D.Dispose();
+    }
+}

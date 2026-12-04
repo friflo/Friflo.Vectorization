@@ -34,7 +34,8 @@ public sealed class KniGuiBackend : SmGuiBackend
         var pixels = rgbaPixels.ToArray(); 
         texture2D.SetData(pixels);
         texture2D.Name = name;
-        return texture2D.AsSmTexture();
+        var native = new KniTexture(texture2D, pixels, name);
+        return native.AsSmTexture();
     }
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
@@ -55,12 +56,13 @@ public sealed class KniGuiBackend : SmGuiBackend
         var texture2D = new Texture2D(device, image.width, image.height, false, SurfaceFormat.Color);
         texture2D.SetData(image.data);
         texture2D.Name = label;
-        return texture2D.AsSmTexture();
+        var native = new KniTexture(texture2D, image.data, label!);
+        return native.AsSmTexture();
     }
     
     public override SmImageAsset GetTextureImage(SmTexture texture)
     {
-        var texture2D = (Texture2D)texture.native!;
+        var texture2D = ((KniTexture)texture.native!).texture2D;
         var pixels = new  byte[texture2D.Width * texture2D.Height * 4]; // todo  avoid allocation
         texture2D.GetData(pixels);
         return new SmImageAsset { width = texture2D.Width, height = texture2D.Height, data = pixels, name = texture2D.Name };

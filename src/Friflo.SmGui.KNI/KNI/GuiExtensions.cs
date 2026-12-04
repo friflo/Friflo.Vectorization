@@ -10,14 +10,14 @@ namespace Friflo.SmGui.KNI;
 
 public static class KniGuiExtensions
 {
-    public static SmTexture AsSmTexture(this Texture2D texture2D)
+    public static SmTexture AsSmTexture(this KniTexture texture2D)
     {
         return new SmTexture(texture2D, 0);
     }
     
-    public static Texture2D AsGpuTexture(in this SmTexture tmTexture)
+    public static KniTexture AsGpuTexture(in this SmTexture tmTexture)
     {
-        return (Texture2D)tmTexture.native;
+        return (KniTexture)tmTexture.native;
     }
     
     public static Color AsXnaColor(this Color32 c) => new(c.R, c.G, c.B, c.A);
