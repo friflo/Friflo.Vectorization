@@ -63,7 +63,7 @@ public sealed class GodotGuiBackend : SmGuiBackend
     
     public override SmImageAsset GetTextureImage(SmTexture texture)
     {
-        var texture2D = ((GodotTexture)texture.native!).imageTexture;
+        var texture2D = ((GodotTexture)texture.native!).ImageTexture;
         var image = texture2D.GetImage(); // returns a copy       // todo  avoid allocation
         if (image.GetFormat() != Image.Format.Rgba8) {
             image.Convert(Image.Format.Rgba8);

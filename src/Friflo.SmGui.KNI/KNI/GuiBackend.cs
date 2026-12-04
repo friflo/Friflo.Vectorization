@@ -62,7 +62,7 @@ public sealed class KniGuiBackend : SmGuiBackend
     
     public override SmImageAsset GetTextureImage(SmTexture texture)
     {
-        var texture2D = ((KniTexture)texture.native!).texture2D;
+        var texture2D = ((KniTexture)texture.native!).Texture2D;
         var pixels = new  byte[texture2D.Width * texture2D.Height * 4]; // todo  avoid allocation
         texture2D.GetData(pixels);
         return new SmImageAsset { width = texture2D.Width, height = texture2D.Height, data = pixels, name = texture2D.Name };

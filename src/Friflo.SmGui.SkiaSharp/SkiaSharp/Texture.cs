@@ -9,9 +9,10 @@ namespace Friflo.SmGui.SkiaSharp;
 
 public sealed class SkiaSharpTexture : NativeTexture
 {
-    public   readonly   SKBitmap    bitmap;
+    private             SKBitmap?   bitmap;
     private             bool        isDisposed;
-    public   override   bool        IsDisposed => isDisposed;
+    public              SKBitmap?   Bitmap      => bitmap;
+    public   override   bool        IsDisposed  => isDisposed;
 
     internal SkiaSharpTexture(SKBitmap bitmap, byte[] pixels, string name)
         : base(name, pixels, bitmap.Width, bitmap.Height)
@@ -26,5 +27,6 @@ public sealed class SkiaSharpTexture : NativeTexture
         }
         isDisposed = true;
         bitmap.Dispose();
+        bitmap = null;
     }
 }

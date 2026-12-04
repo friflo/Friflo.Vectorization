@@ -72,7 +72,7 @@ public sealed class GodotBatch : SmBatch
         foreach (var cmd in DrawList)
         {
             var item        = GetCommandItem(canvasItem, itemCount++);
-            var texture     = ((GodotTexture)cmd.texture.native!).imageTexture.GetRid();
+            var texture     = ((GodotTexture)cmd.texture.native!).ImageTexture.GetRid();
 
             // var sampler  = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;   // todo  implement cmd.samplerFilter
             // var config   = renderConfigs[(int)cmd.blendState];                                           // todo  implement cmd.blendState

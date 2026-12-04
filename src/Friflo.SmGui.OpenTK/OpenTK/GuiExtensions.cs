@@ -14,7 +14,7 @@ public static class OpenTkGuiExtensions
 {
     public static SmTexture AsSmTexture(this OpenTkTexture texture)
     {
-        return new SmTexture(texture, texture.textureId);
+        return new SmTexture(texture, texture.TextureId);
     }
 
     public static OpenTkTexture AsOpenTkTexture(in this SmTexture smTexture)

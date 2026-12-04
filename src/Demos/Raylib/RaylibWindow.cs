@@ -33,7 +33,7 @@ public class RaylibWindow : IDisposable
     {
         using var stream  = typeof(RaylibGuiBackend).Assembly.GetManifestResourceStream("Friflo.SmGui.Raylib.Assets.raylib-cs.png")!;
         var texture = guiBackend!.LoadTexture(stream, "raylib-cs").AsGpuTexture();
-        var image = Rl.LoadImageFromTexture(texture.native);
+        var image = Rl.LoadImageFromTexture(texture.Texture2D);
         Rl.SetWindowIcon(image);
     }
 

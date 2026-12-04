@@ -10,16 +10,17 @@ namespace Friflo.SmGui.Raylib;
 
 public class RaylibTexture : NativeTexture
 {
-    public   readonly   Texture2D   native;
+    private             Texture2D   texture2D;
     private             bool        disposed;
-    public   override   bool        IsDisposed => disposed;
+    public              Texture2D   Texture2D   => texture2D;
+    public   override   bool        IsDisposed  => disposed;
 
-    internal            uint        Id  => native.Id;
+    internal            uint        Id  => texture2D.Id;
 
-    internal RaylibTexture(Texture2D native, byte[] pixels, string name)
-        : base(name, pixels, native.Width, native.Height)
+    internal RaylibTexture(Texture2D texture2D, byte[] pixels, string name)
+        : base(name, pixels, texture2D.Width, texture2D.Height)
     {
-        this.native = native;
+        this.texture2D = texture2D;
     }
 
     public override void Dispose()
@@ -28,8 +29,9 @@ public class RaylibTexture : NativeTexture
             return;
         }
         disposed = true;
-        if (native.Id != 0) {
-            Rlgl.UnloadTexture(native.Id);
+        if (texture2D.Id != 0) {
+            Rlgl.UnloadTexture(texture2D.Id);
+            texture2D = default;
         }
         GC.SuppressFinalize(this);
     }

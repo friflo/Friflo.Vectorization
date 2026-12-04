@@ -81,8 +81,8 @@ public sealed class OpenTkBatch : SmBatch
             GL.UniformMatrix4(projLocation, false, ref proj);
 
             var tex = (OpenTkTexture)cmd.texture.native!;
-            GL.BindTexture(TextureTarget.Texture2D, tex.textureId);
-            ApplySamplerFilter(tex.textureId, cmd.samplerFilter);
+            GL.BindTexture(TextureTarget.Texture2D, tex.TextureId);
+            ApplySamplerFilter(tex.TextureId, cmd.samplerFilter);
 
             int indexCount  = cmd.indexView.length;
             int indexOffset = cmd.indexView.offset * sizeof(uint);

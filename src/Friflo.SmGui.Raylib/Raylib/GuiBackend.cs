@@ -56,8 +56,8 @@ public sealed class RaylibGuiBackend : SmGuiBackend
     {
         var rayTexture = texture.AsGpuTexture();
         return new SmImageAsset {
-            width   = rayTexture.native.Width,
-            height  = rayTexture.native.Height,
+            width   = rayTexture.Texture2D.Width,
+            height  = rayTexture.Texture2D.Height,
             data    = rayTexture.pixels,
             name    = rayTexture.name
         };

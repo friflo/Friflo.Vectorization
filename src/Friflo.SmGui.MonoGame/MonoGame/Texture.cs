@@ -10,8 +10,9 @@ namespace Friflo.SmGui.MonoGame;
 
 public sealed class MonoGameTexture : NativeTexture
 {
-    public   readonly   Texture2D   texture2D;
+    private             Texture2D?  texture2D;
     private             bool        isDisposed;
+    public              Texture2D   Texture2D  => texture2D!;
     public   override   bool        IsDisposed => isDisposed;
 
     internal MonoGameTexture(Texture2D texture2D, byte[] pixels, string name)
@@ -26,6 +27,7 @@ public sealed class MonoGameTexture : NativeTexture
             return;
         }
         isDisposed = true;
-        texture2D.Dispose();
+        texture2D?.Dispose();
+        texture2D = null;
     }
 }

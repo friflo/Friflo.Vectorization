@@ -9,9 +9,10 @@ namespace Friflo.SmGui.Godot;
 
 public sealed class GodotTexture : NativeTexture
 {
-    public   readonly   ImageTexture    imageTexture;
+    private             ImageTexture?   imageTexture;
     private             bool            isDisposed;
-    public   override   bool            IsDisposed => isDisposed;
+    public              ImageTexture    ImageTexture    => imageTexture!;
+    public   override   bool            IsDisposed      => isDisposed;
 
     internal GodotTexture(ImageTexture imageTexture, byte[] pixels, string name)
         : base(name, pixels, imageTexture.GetWidth(), imageTexture.GetWidth())
@@ -25,6 +26,7 @@ public sealed class GodotTexture : NativeTexture
             return;
         }
         isDisposed = true;
-        imageTexture.Dispose();
+        imageTexture?.Dispose();
+        imageTexture = null;
     }
 }

@@ -11,9 +11,10 @@ namespace Friflo.SmGui.OpenTK;
 
 public sealed class OpenTkTexture : NativeTexture
 {
-    internal readonly   int     textureId;
+    private             int     textureId;
     private             bool    isDisposed;
-    public   override   bool    IsDisposed => isDisposed;
+    public              int     TextureId   => textureId;
+    public   override   bool    IsDisposed  => isDisposed;
     
     public OpenTkTexture(int textureId, int width, int height, string label, byte[] pixels)
         : base(label, pixels, width, height)
@@ -27,6 +28,7 @@ public sealed class OpenTkTexture : NativeTexture
         }
         isDisposed = true;
         GL.DeleteTexture(textureId);
+        textureId = 0;
     }
 }
 

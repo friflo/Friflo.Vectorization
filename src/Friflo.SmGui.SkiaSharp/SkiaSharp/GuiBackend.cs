@@ -54,7 +54,7 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
     
     public override SmImageAsset GetTextureImage(SmTexture texture)
     {
-        var bitmap = ((SkiaSharpTexture)texture.native!).bitmap;
+        var bitmap = ((SkiaSharpTexture)texture.native!).Bitmap!;
         var length = bitmap.RowBytes * bitmap.Height;
         var pixels = new byte[length];                          // todo  avoid allocation
         Marshal.Copy(bitmap.GetPixels(), pixels, 0, length);

@@ -10,15 +10,15 @@ namespace Friflo.SmGui.WGPU;
 
 public sealed class WgpuTexture : NativeTexture
 {
-    public   readonly   GpuTextureView  textureView;
+    private             GpuTextureView  textureView;
     private             bool            isDisposed;
-    public   override   bool            IsDisposed => isDisposed;
+    public              GpuTextureView  TextureView => textureView;
+    public   override   bool            IsDisposed  => isDisposed;
 
     internal WgpuTexture(GpuTextureView textureView, string name)
         : base(name, textureView.texture.guiPixels, textureView.texture.Descriptor.size.width, textureView.texture.Descriptor.size.height)
     {
         this.textureView = textureView;
-
     }
 
     public override void Dispose()
@@ -28,5 +28,6 @@ public sealed class WgpuTexture : NativeTexture
         }
         isDisposed = true;
         textureView.texture.Dispose();
+        textureView = default;
     }
 }
