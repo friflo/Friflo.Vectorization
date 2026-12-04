@@ -44,6 +44,9 @@ public readonly struct SmTexture : IEquatable<SmTexture>, IDisposable
     public readonly bool            hasWhitePixel;  // 1 byte
     
     public          bool            IsNull      => native == null;
+    public          string          Name        => native.name;
+    public          int             Width       => native.width;
+    public          int             Height      => native.height;
 
     public override string          ToString()  => native != null ? $"{native.GetType().Name} - {native}" : "null";
 

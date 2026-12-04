@@ -94,5 +94,10 @@ public static class Tests_Gui_Misc
         Assert.AreEqual(10,                 texture.width);
         Assert.AreEqual(20,                 texture.height);
         Assert.AreEqual("'test' 10 x 20",   texture.ToString());
+        
+        var smTexture = new SmTexture(texture, 0);
+        Assert.AreEqual("test",             smTexture.Name);
+        Assert.AreEqual(10,                 smTexture.Width);
+        Assert.AreEqual(20,                 smTexture.Height);
     }
 }
