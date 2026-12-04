@@ -4,35 +4,30 @@
 using System;
 using Raylib_cs;
 
-
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Raylib;
 
-public class RaylibTexture : IDisposable
+
+public class RaylibTexture : NativeTexture
 {
     public   readonly   Texture2D   native;
-    internal readonly   byte[]      pixels;
-    internal readonly   string      name;
     private             bool        disposed;
-    
+    public   override   bool        IsDisposed => disposed;
+
     internal            uint        Id  => native.Id;
 
-    public   override   string      ToString() => $"{name} ({Id}) {native.Width} x {native.Height}";
-
     internal RaylibTexture(Texture2D native, byte[] pixels, string name)
+        : base(name, pixels, native.Width, native.Height)
     {
         this.native = native;
-        this.pixels = pixels;
-        this.name   = name;
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         if (disposed) {
             return;
         }
         disposed = true;
-
         if (native.Id != 0) {
             Rlgl.UnloadTexture(native.Id);
         }
