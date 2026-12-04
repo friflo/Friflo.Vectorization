@@ -1,23 +1,29 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-/*
-using Microsoft.Xna.Framework.Graphics;
-
+using System;
+using SkiaSharp;
 
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SkiaSharp;
 
-internal class SkiaSharpTexture
+
+public sealed class SkiaSharpTexture : IDisposable
 {
-    internal readonly   Texture2D   native;
+    public   readonly   SKBitmap    bitmap;
     internal readonly   byte[]      pixels;
     internal readonly   string      name;
     
-    internal SkiaSharpTexture(Texture2D native, byte[] pixels, string name)
+    public   override   string      ToString() => $"'{name}' {bitmap.Width} x {bitmap.Height}";
+    
+    internal SkiaSharpTexture(SKBitmap bitmap, byte[] pixels, string name)
     {
-        this.native = native;
+        this.bitmap = bitmap;
         this.pixels = pixels;
         this.name   = name;
     }
-} */
+
+    public void Dispose() {
+        bitmap.Dispose();
+    }
+}

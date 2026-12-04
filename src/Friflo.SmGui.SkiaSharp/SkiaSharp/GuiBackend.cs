@@ -26,7 +26,8 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
         var bitmap = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         int length = Math.Min(rgbaPixels.Length, bitmap.ByteCount);
         rgbaPixels[..length].CopyTo(bitmap.GetPixelSpan());
-        return bitmap.AsSmTexture();
+        var tex = new SkiaSharpTexture(bitmap, bitmap.Bytes, name);
+        return tex.AsSmTexture();
     }
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
@@ -47,7 +48,8 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
         
         int length = image.data.Length;
         Marshal.Copy(image.data, 0, bitmap.GetPixels(), length);
-        return bitmap.AsSmTexture();
+        var tex = new SkiaSharpTexture(bitmap, bitmap.Bytes, label!);
+        return tex.AsSmTexture();
     }
     
     public override SmImageAsset GetTextureImage(SmTexture texture)

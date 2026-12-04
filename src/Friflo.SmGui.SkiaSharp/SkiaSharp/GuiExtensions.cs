@@ -8,14 +8,14 @@ namespace Friflo.SmGui.SkiaSharp;
 
 public static class SkiaSharpGuiExtensions
 {
-    public static SmTexture AsSmTexture(this SKBitmap bitmap)
+    public static SmTexture AsSmTexture(this SkiaSharpTexture texture)
     {
-        return new SmTexture(bitmap, 0);
+        return new SmTexture(texture, 0);
     }
     
-    public static SKBitmap AsGpuTexture(in this SmTexture smTexture)
+    public static SkiaSharpTexture AsGpuTexture(in this SmTexture smTexture)
     {
-        return (SKBitmap)smTexture.native;
+        return (SkiaSharpTexture)smTexture.native;
     }
     
     public static SKColor AsSkColor (this Color32 c) => new(c.R, c.G, c.B, c.A);
