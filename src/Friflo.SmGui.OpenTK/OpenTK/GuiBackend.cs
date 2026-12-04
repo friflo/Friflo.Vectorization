@@ -62,7 +62,7 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
         GL.PixelStore(PixelStoreParameter.UnpackRowLength, 0);
         GL.BindTexture(TextureTarget.Texture2D, 0);
 
-        var data = new OpenTkTextureData(texId, width, height, name, copy);
+        var data = new OpenTkTexture(texId, width, height, name, copy);
         return data.AsSmTexture();
     }
     
@@ -114,7 +114,7 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
 
     public override SmImageAsset GetTextureImage(SmTexture texture)
     {
-        var tex = (OpenTkTextureData)texture.native!;
-        return new SmImageAsset { width = tex.width, height = tex.height, data = tex.pixels, name = tex.label };
+        var tex = (OpenTkTexture)texture.native!;
+        return new SmImageAsset { width = tex.width, height = tex.height, data = tex.pixels, name = tex.name };
     }
 }
