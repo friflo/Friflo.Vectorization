@@ -68,6 +68,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        Dispose();
         CompositionTarget.Rendering -= OnRendering;
     }
 
@@ -126,6 +127,21 @@ public sealed class SkiaGuiControl : SKCanvasElement
             return new Color32(c.R, c.G, c.B, c.A);
         }
         return Color32.Transparent;
+    }
+    
+    public new void Dispose()
+    {
+        app?.Dispose();
+        app = null;
+        batch?.Dispose();
+        batch = null;
+        guiBackend?.Dispose();
+        guiBackend = null;
+        inputKeys?.Dispose();
+        inputKeys = null;
+        inputMouse?.Dispose();
+        inputMouse = null;
+        base.Dispose();
     }
 }
 
