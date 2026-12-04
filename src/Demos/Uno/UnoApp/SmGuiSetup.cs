@@ -17,6 +17,10 @@ public static class SmGuiSetup
     /// and connecting a WebRTC signaling client to a signaling server.
     public static void StartRemoteServices()
     {
+        // Adding package 'Friflo.SmGui.Http' led to an error in the csproj: no runtime pack for Microsoft.AspNetCore.App.
+        // Friflo.SmGui.Http uses <FrameworkReference Include="Microsoft.AspNetCore.App" />.
+        // Desktop & Android will build successfully. To simplify the csproj and keep a unified setup, the HTTP server is omitted.
+        
         // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
         SmSignalingClient.Connect(Config, new Uri(SignalingServer.Url), AppIdType.Auto);
     }

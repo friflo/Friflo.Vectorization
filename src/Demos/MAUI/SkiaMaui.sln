@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.MAUI", "..\..\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.WebRTC", "..\..\Friflo.SmGui.WebRTC\Friflo.SmGui.WebRTC.csproj", "{E028FA96-EC27-4D0C-8698-0E5E19C9BB93}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Http", "..\..\Friflo.SmGui.Http\Friflo.SmGui.Http.csproj", "{7F875644-1E2C-4C78-A179-6CF8156A8C1A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{E028FA96-EC27-4D0C-8698-0E5E19C9BB93}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E028FA96-EC27-4D0C-8698-0E5E19C9BB93}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E028FA96-EC27-4D0C-8698-0E5E19C9BB93}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F875644-1E2C-4C78-A179-6CF8156A8C1A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F875644-1E2C-4C78-A179-6CF8156A8C1A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F875644-1E2C-4C78-A179-6CF8156A8C1A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F875644-1E2C-4C78-A179-6CF8156A8C1A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
