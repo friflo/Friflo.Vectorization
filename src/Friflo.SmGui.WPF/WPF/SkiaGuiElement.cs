@@ -15,7 +15,7 @@ namespace Friflo.SmGui.WPF;
 internal sealed class PublicAttribute : Attribute;
 
 
-public sealed class SkiaGuiElement : SKGLElement, IDisposable
+public sealed class SkiaGuiElement : SKGLElement
 {
     public  Brush?                  Background { get; set; }
     private SkiaSharpGuiBackend?    guiBackend;
@@ -101,17 +101,23 @@ public sealed class SkiaGuiElement : SKGLElement, IDisposable
         return Color32.Transparent;
     }
     
-    public void Dispose()
+    public new void Dispose()
     {
         Loaded      -= OnLoaded;
         Unloaded    -= OnUnloaded;
+        app?.Dispose();
+        app = null;
+        batch?.Dispose();
+        batch = null;
+        guiBackend?.Dispose();
+        guiBackend = null;
         idleLoop?.Dispose();
         idleLoop = null;
         inputKeys?.Dispose();
         inputKeys = null;
-        // uiBitmap = null;
-        // skBitmap?.Dispose();
-        // skBitmap = null;
+        inputMouse?.Dispose();
+        inputMouse = null;
+        base.Dispose();
     }
 }
 

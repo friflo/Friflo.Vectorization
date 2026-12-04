@@ -26,6 +26,13 @@ public class WpfInputMouse
         element.MouseMove   += MouseMove;
     }
     
+    internal void Dispose()
+    {
+        element.MouseDown   -= MouseDown;
+        element.MouseUp     -= MouseUp;
+        element.MouseMove   -= MouseMove;
+    }
+    
     private void MouseDown(object sender, MouseButtonEventArgs e) {
         var loc     = e.GetPosition(element);
         var pos     = GetPosition(loc);

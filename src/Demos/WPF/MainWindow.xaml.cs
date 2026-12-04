@@ -12,4 +12,9 @@ public partial class MainWindow : Window
         InitializeComponent();
         GuiElement.CreateGuiApp(SmGuiSetup.CreateGuiApp, new DefaultGuiAssets());
     }
+
+    protected override void OnClosed(EventArgs e) {
+        GuiElement.Dispose();
+        base.OnClosed(e);
+    }
 }
