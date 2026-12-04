@@ -26,7 +26,7 @@ public sealed class SkiaSharpTexture : NativeTexture
             return;
         }
         isDisposed = true;
-        bitmap.Dispose();
+        bitmap?.Dispose();
         bitmap = null;
     }
 }
