@@ -73,6 +73,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         CompositionTarget.Rendering -= OnRendering;
+        Dispose();
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
@@ -120,5 +121,34 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         }
         return Color32.Transparent;
     }
+    
+    public void Dispose()
+    {
+        app?.Dispose();
+        app = null;
+        batch?.Dispose();
+        batch = null;
+        guiBackend?.Dispose();
+        guiBackend = null;
+        inputKeys?.Dispose();
+        inputKeys = null;
+        inputMouse?.Dispose();
+        inputMouse = null;
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
