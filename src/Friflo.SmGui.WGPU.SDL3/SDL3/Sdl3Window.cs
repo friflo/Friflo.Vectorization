@@ -20,7 +20,7 @@ using SDL3;
 // ReSharper disable CheckNamespace
 namespace Friflo.WGPU.SDL3;
 
-public struct InitOptions {
+internal struct InitOptions {
     public  string          title;
     public  int             width;
     public  int             height;
@@ -28,13 +28,13 @@ public struct InitOptions {
     public  CreateGuiApp?   createGuiApp;
 }
 
+
 public class Sdl3Window
 {
     public      nint                    Window      => window;
     public      WgpuHost?               WgpuHost    => wgpuHost;
     public      IWgpuRenderer?          Renderer    => renderer;
     public      SmGuiBackend?           GuiBackend  => guiBackend;
-    public      InitOptions             initOptions;
    
 #region private fields
     private     nint                    window;
@@ -42,6 +42,7 @@ public class Sdl3Window
     private     IWgpuRenderer?          renderer;
     private     ExceptionDispatchInfo?  callbackException;
     // --- SmGui fields
+    internal    InitOptions             initOptions;
     private     SmGuiBackend?           guiBackend;
     private     Sdl3GuiInput?           sdlGuiInput;
     private     Sdl3Cursor?             sdlCursor;
