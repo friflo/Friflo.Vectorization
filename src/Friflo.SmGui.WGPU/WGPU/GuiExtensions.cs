@@ -10,14 +10,14 @@ namespace Friflo.SmGui.WGPU;
 
 public static class WgpuGuiExtensions
 {
-    public static SmTexture AsSmTexture(this GpuTextureView textureView)
+    public static SmTexture AsSmTexture(this WgpuTexture texture)
     {
-        return new SmTexture(textureView.texture, textureView.Handle);
+        return new SmTexture(texture.textureView.texture, texture.textureView.Handle);
     }
     
-    public static GpuTexture AsGpuTexture(in this SmTexture tmTexture)
+    public static WgpuTexture AsGpuTexture(in this SmTexture tmTexture)
     {
-        return (GpuTexture)tmTexture.native;
+        return (WgpuTexture)tmTexture.native;
     }
     
     private const float Scale = 1 / 255f;

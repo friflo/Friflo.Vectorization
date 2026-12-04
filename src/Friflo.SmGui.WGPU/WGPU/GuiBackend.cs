@@ -48,7 +48,8 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         texture.Write(rgbaPixels, bytesPerRow: width * 4, rowsPerImage: height);
 
         var textureView = texture.CreateView(); // Note: textures created via SmGui use always the default GpuTextureView
-        return textureView.AsSmTexture();
+        var native = new WgpuTexture(textureView, name);
+        return native.AsSmTexture();
     }
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
@@ -78,7 +79,8 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         texture.Write(image.data, bytesPerRow: image.width * 4, rowsPerImage: image.height);
         
         var textureView = texture.CreateView(); // Note: textures created via SmGui use always the default GpuTextureView
-        return textureView.AsSmTexture();
+        var native = new WgpuTexture(textureView, label);
+        return native.AsSmTexture();
     }
     
     public override SmImageAsset GetTextureImage(SmTexture texture)
