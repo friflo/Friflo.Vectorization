@@ -73,20 +73,17 @@ public sealed class TuiAssets : IGuiAssets
     }
 }
 
-internal sealed class TuiTexture : IDisposable
+internal sealed class TuiTexture : NativeTexture
 {
-    internal readonly   string  name;
-    internal readonly   int     width;
-    internal readonly   int     height;
+    private             bool    disposed;
+    public  override    bool    IsDisposed => disposed;
 
-    public  override    string  ToString() => name;
 
     internal TuiTexture(string name, int width, int height)
-    {
-        this.name       = name;
-        this.width      = width;
-        this.height     = height;
-    }
+        : base(name, [], width, height)
+    { }
 
-    public void Dispose() { }
+    public override void Dispose() {
+        disposed = true;
+    }
 }

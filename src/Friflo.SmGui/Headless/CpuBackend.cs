@@ -85,7 +85,7 @@ public sealed class CpuBackend : SmGuiBackend
     public override SmImageAsset GetTextureImage(SmTexture texture)
     {
         if (texture.native is CpuTexture tex) {
-            return new SmImageAsset { width = tex.width, height = tex.height, data = tex.rgbaPixels, name = tex.name };
+            return new SmImageAsset { width = tex.width, height = tex.height, data = tex.pixels, name = tex.name };
         }
         return rootBackend.GetTextureImage(texture);
     }

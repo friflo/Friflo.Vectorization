@@ -12,7 +12,7 @@ public static class WgpuGuiExtensions
 {
     public static SmTexture AsSmTexture(this WgpuTexture texture)
     {
-        return new SmTexture(texture.textureView.texture, texture.textureView.Handle);
+        return new SmTexture(texture, texture.textureView.Handle);
     }
     
     public static WgpuTexture AsGpuTexture(in this SmTexture tmTexture)

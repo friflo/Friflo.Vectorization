@@ -75,7 +75,8 @@ public sealed partial class WgpuBatch : SmBatch
                 scissor = cmd.scissor;
                 pass.SetScissorRect((int)scissor.pos.X, (int)scissor.pos.Y, (int)scissor.size.X, (int)scissor.size.Y);    
             }
-            var texture     = new GpuTextureView((GpuTexture)cmd.texture.native!, cmd.texture.handle);
+            var gpuTexture  = ((WgpuTexture)cmd.texture.native!).textureView.texture;
+            var texture     = new GpuTextureView(gpuTexture, cmd.texture.handle);
             var vertexView  = vertices.In(cmd.vertexView.offset, cmd.vertexView.length);
             var indexView   = indices. In(cmd.indexView.offset,  cmd.indexView.length);
             var sampler     = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;

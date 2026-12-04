@@ -85,7 +85,7 @@ public sealed class WgpuGuiBackend : SmGuiBackend
     
     public override SmImageAsset GetTextureImage(SmTexture texture)
     {
-        var tex = (GpuTexture)texture.native!;
+        var tex = ((WgpuTexture)texture.native!).textureView.texture;
         return new SmImageAsset { width = tex.Descriptor.size.width, height = tex.Descriptor.size.height, data = tex.guiPixels, name = tex.Label };
     }
 }

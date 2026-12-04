@@ -823,7 +823,7 @@ internal sealed class RasterBatch : SmBatch
     private static void GetImageProperties (in SmTexture texture, out byte[] rgbaPixels, out int width, out int height)
     {
         if (texture.native is CpuTexture tex) {
-            rgbaPixels  = tex.rgbaPixels;
+            rgbaPixels  = tex.pixels;
             width       = tex.width;
             height      = tex.height;
             return;

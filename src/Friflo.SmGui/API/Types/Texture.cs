@@ -38,16 +38,16 @@ public abstract class NativeTexture : IDisposable
 /// </summary>
 public readonly struct SmTexture : IEquatable<SmTexture>, IDisposable
 {
-    public readonly IDisposable native;         // 8 byte
-    public readonly nint        handle;         // 8 byte
-    public readonly Vector2     whiteUv;        // 8 byte
-    public readonly bool        hasWhitePixel;  // 1 byte
+    public readonly NativeTexture   native;         // 8 byte
+    public readonly nint            handle;         // 8 byte
+    public readonly Vector2         whiteUv;        // 8 byte
+    public readonly bool            hasWhitePixel;  // 1 byte
     
-    public          bool        IsNull      => native == null;
+    public          bool            IsNull      => native == null;
 
-    public override string      ToString()  => native != null ? $"{native.GetType().Name} - {native}" : "null";
+    public override string          ToString()  => native != null ? $"{native.GetType().Name} - {native}" : "null";
 
-    public SmTexture(IDisposable native, nint handle, Vector2 whiteUv)
+    public SmTexture(NativeTexture native, nint handle, Vector2 whiteUv)
     {
         this.native     = native;
         this.handle     = handle;
@@ -63,7 +63,7 @@ public readonly struct SmTexture : IEquatable<SmTexture>, IDisposable
         hasWhitePixel   = true;
     }
     
-    public SmTexture(IDisposable native, nint handle)
+    public SmTexture(NativeTexture native, nint handle)
     {
         this.native     = native;
         this.handle     = handle;
