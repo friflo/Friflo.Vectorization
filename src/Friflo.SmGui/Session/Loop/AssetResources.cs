@@ -97,7 +97,6 @@ public sealed class ImageResource
             return pngArray;
         }
         var asset = new SmImageAsset {
-            name    = texture.Name,
             width   = texture.Width,
             height  = texture.Height,
             data    = texture.native.pixels

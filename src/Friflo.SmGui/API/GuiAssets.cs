@@ -30,7 +30,6 @@ public struct SmImageAsset
     public int      width;
     public int      height;
     public byte[]   data;
-    public string   name;
 }
 
 public enum SmColorComponents
