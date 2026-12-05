@@ -12,10 +12,10 @@ public class RaylibTexture : NativeTexture
 {
     private             Texture2D   texture2D;
     private             bool        disposed;
-    public              Texture2D   Texture2D   => texture2D;
+    public              Texture2D   Texture2D   => !disposed ? texture2D    : throw TextureDisposedException();
+    public              uint        TextureId   => !disposed ? texture2D.Id : throw TextureDisposedException();
     public   override   bool        IsDisposed  => disposed;
 
-    internal            uint        Id  => texture2D.Id;
 
     internal RaylibTexture(Texture2D texture2D, byte[] pixels, string name)
         : base(name, pixels, texture2D.Width, texture2D.Height)

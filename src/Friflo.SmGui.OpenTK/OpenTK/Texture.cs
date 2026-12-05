@@ -13,7 +13,7 @@ public sealed class OpenTkTexture : NativeTexture
 {
     private             int     textureId;
     private             bool    isDisposed;
-    public              int     TextureId   => textureId;
+    public              int     TextureId   => !isDisposed ? textureId : throw TextureDisposedException();
     public   override   bool    IsDisposed  => isDisposed;
     
     public OpenTkTexture(int textureId, int width, int height, string label, byte[] pixels)

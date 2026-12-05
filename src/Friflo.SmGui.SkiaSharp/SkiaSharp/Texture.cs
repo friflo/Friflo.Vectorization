@@ -11,7 +11,7 @@ public sealed class SkiaSharpTexture : NativeTexture
 {
     private             SKBitmap?   bitmap;
     private             bool        isDisposed;
-    public              SKBitmap?   Bitmap      => bitmap;
+    public              SKBitmap    Bitmap      => bitmap ?? throw TextureDisposedException();
     public   override   bool        IsDisposed  => isDisposed;
 
     internal SkiaSharpTexture(SKBitmap bitmap, byte[] pixels, string name)

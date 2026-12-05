@@ -11,7 +11,7 @@ public sealed class GodotTexture : NativeTexture
 {
     private             ImageTexture?   imageTexture;
     private             bool            isDisposed;
-    public              ImageTexture    ImageTexture    => imageTexture!;
+    public              ImageTexture    ImageTexture    => imageTexture ?? throw TextureDisposedException();
     public   override   bool            IsDisposed      => isDisposed;
 
     internal GodotTexture(ImageTexture imageTexture, byte[] pixels, string name)

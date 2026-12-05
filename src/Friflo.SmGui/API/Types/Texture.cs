@@ -31,6 +31,11 @@ public abstract class NativeTexture : IDisposable
     
     public abstract bool    IsDisposed { get; }
     public abstract void    Dispose();
+    
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    protected ObjectDisposedException TextureDisposedException() {
+        return new ObjectDisposedException($"{GetType().Name}: {ToString()}");
+    }
 }
 
 

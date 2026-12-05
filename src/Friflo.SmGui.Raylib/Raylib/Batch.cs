@@ -48,11 +48,11 @@ public sealed class RaylibBatch : SmBatch
             Rlgl.SetMatrixProjection(Matrix4x4.Transpose(cmd.projection));
 
             var texture = cmd.texture.AsGpuTexture();
-            Rlgl.SetTexture(texture.Id);
+            Rlgl.SetTexture(texture.TextureId);
 
             var filter = cmd.samplerFilter == SamplerFilter.Linear ? 0x2601 : 0x2600;
-            Rlgl.TextureParameters(texture.Id, 0x2800, filter);
-            Rlgl.TextureParameters(texture.Id, 0x2801, filter);
+            Rlgl.TextureParameters(texture.TextureId, 0x2800, filter);
+            Rlgl.TextureParameters(texture.TextureId, 0x2801, filter);
 
             var vertexView  = cmd.vertexView;
             var indexView   = cmd.indexView;

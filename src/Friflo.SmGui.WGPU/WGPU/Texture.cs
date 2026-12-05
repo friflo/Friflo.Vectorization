@@ -12,7 +12,7 @@ public sealed class WgpuTexture : NativeTexture
 {
     private             GpuTextureView  textureView;
     private             bool            isDisposed;
-    public              GpuTextureView  TextureView => textureView;
+    public              GpuTextureView  TextureView => !isDisposed ? textureView : throw TextureDisposedException();
     public   override   bool            IsDisposed  => isDisposed;
 
     internal WgpuTexture(GpuTextureView textureView, string name)

@@ -12,7 +12,7 @@ public sealed class MonoGameTexture : NativeTexture
 {
     private             Texture2D?  texture2D;
     private             bool        isDisposed;
-    public              Texture2D   Texture2D  => texture2D!;
+    public              Texture2D   Texture2D  => texture2D ?? throw TextureDisposedException();
     public   override   bool        IsDisposed => isDisposed;
 
     internal MonoGameTexture(Texture2D texture2D, byte[] pixels, string name)
