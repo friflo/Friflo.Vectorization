@@ -5,15 +5,16 @@ namespace Demos.HelloWorld;
 
 public sealed class HelloGuiApp : SmGuiApp
 {
-    private readonly    HelloGuiView    view;
-    private readonly    DemoResources   resources;
+    private  readonly   HelloGuiView    view;
+    private  readonly   DemoResources   resources;
+    internal            float           sharedSlider = 50;
 
     public HelloGuiApp(SmGuiBackend backend) : base(backend)
     {
         resources   = new DemoResources(backend);
         // assign view factory for remote session
-        ViewFactory = session => new HelloGuiView(resources, session);
-        view        = new HelloGuiView(resources, SessionLoop.CreateLocalSession());
+        ViewFactory = session => new HelloGuiView(this, session);
+        view        = new HelloGuiView(this, SessionLoop.CreateLocalSession());
     }
 
     public override void Dispose()

@@ -5,11 +5,14 @@ namespace Demos.HelloWorld;
 
 public sealed class HelloGuiView : GuiView
 {
-    private             bool            enabled;
-    private             float           sliderValue = 80;
+    private             bool        enabled;
+    private             float       sessionSlider = 80;
+    private readonly    HelloGuiApp app;
     
-    internal HelloGuiView(DemoResources resources, ViewSession session) : base(session)
-    { }
+    internal HelloGuiView(HelloGuiApp app, ViewSession session) : base(session)
+    {
+        this.app = app;
+    }
     
     public override void RenderView(SmBatch batch, int width, int height)
     {
@@ -18,7 +21,9 @@ public sealed class HelloGuiView : GuiView
         {
             gui.Label("Try links below", Color32.Teal);
             gui.Checkbox("Check", ref enabled);
-            gui.Slider("Slider", ref sliderValue, 0, 100);
+            
+            gui.Slider("Session",     ref sessionSlider,    0, 100);
+            if (gui.Slider("Shared",  ref app.sharedSlider, 0, 100)) Session.SetAppDirty();
             gui.Spacer();
             using (gui.BeginHorizontal()) {
                 gui.Label("Source");
