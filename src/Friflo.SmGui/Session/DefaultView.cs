@@ -25,7 +25,7 @@ internal sealed class DefaultView : GuiView
             gui.Label("Extend GuiView for a custom view");
             if (gui.Button("See Example")) {
                 // TODO  use simple Hello View example
-                gui.Action.OpenUrl("https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/Apps/BasicGui/View.cs");    
+                gui.Action.OpenUrl("https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/Apps/HelloWorld/View.cs");
             }
             gui.Label("");
             gui.Label("Try remote latency by dragging");

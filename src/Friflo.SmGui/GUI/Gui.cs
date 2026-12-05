@@ -77,7 +77,7 @@ public readonly ref struct Gui
     public bool Checkbox(ReadOnlySpan<char> name, ref bool value, GuiStyle? style = null, WidgetID id = default)
         => widget.Checkbox(name, ref value, style, id);
     
-    public bool Slider(ReadOnlySpan<char> name, ref float value, float min, float max, float width = 0, ReadOnlySpan<char> format = default, GuiStyle? style = null, WidgetID id = default)
+    public bool Slider(ReadOnlySpan<char> name, ref float value, float min, float max, float width = 300, ReadOnlySpan<char> format = default, GuiStyle? style = null, WidgetID id = default)
         => widget.Slider(name, ref value, min, max, width, format, style, id);
     
     /// <summary> Reserves space for custom drawing. Must provide an <paramref name="id"/> if interactive. </summary>

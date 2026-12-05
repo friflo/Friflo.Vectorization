@@ -17,8 +17,9 @@ HttpUtils.Start(webApp);
 // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
 SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto);
 
-KniRunner.Run("BasicGui",  backend => new Demos.BasicGui.BasicGuiApp(backend).  WithSessions(config));
-KniRunner.Run("BasicDraw", backend => new Demos.BasicDraw.BasicDrawApp(backend).WithSessions(config));
+KniRunner.Run("Hello World",backend => new Demos.HelloWorld.HelloGuiApp(backend).WithSessions(config));
+KniRunner.Run("BasicGui",   backend => new Demos.BasicGui.BasicGuiApp(backend).  WithSessions(config));
+KniRunner.Run("BasicDraw",  backend => new Demos.BasicDraw.BasicDrawApp(backend).WithSessions(config));
 
 HttpUtils.Stop(webApp);
 
