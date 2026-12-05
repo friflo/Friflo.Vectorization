@@ -15,11 +15,6 @@ public sealed class HelloGuiApp : SmGuiApp
         ViewFactory = session => new HelloGuiView(this, session);
         view        = new HelloGuiView(this, SessionLoop.CreateLocalSession());
     }
-
-    public override void Dispose()
-    {
-        SessionLoop.Dispose();
-    }
     
     public override void RenderApp(SmBatch batch,  int width, int height)
     {

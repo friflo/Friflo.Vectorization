@@ -41,9 +41,12 @@ public abstract class SmGuiApp : IDisposable
             ViewFactory = ViewFactory
         };
     }
-
+    
+    public virtual void Dispose() {
+        SessionLoop.Dispose();
+    }
+    
     public abstract void RenderApp(SmBatch batch, int width, int height);
-    public virtual  void Dispose() { }
     
     /// <summary>
     /// Enables remote session support (such as an HTTP server or signaling client)
