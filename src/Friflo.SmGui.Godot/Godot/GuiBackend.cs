@@ -27,14 +27,13 @@ public sealed class GodotGuiBackend : SmGuiBackend
         return batch;
     }
     
-    public override SmTexture CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels)
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
-        var pixels      = rgbaPixels.ToArray();
-        var image       = Image.CreateFromData(width, height, false, Image.Format.Rgba8, pixels);
+        var image       = Image.CreateFromData(width, height, false, Image.Format.Rgba8, rgbaPixels);
         var texture2D   = ImageTexture.CreateFromImage(image);
         image.SetName(name);
         texture2D.SetName(name);
-        var native = new GodotTexture(texture2D, pixels, name);
+        var native = new GodotTexture(texture2D, rgbaPixels, name);
         return native.AsSmTexture();
     }
 
@@ -59,16 +58,5 @@ public sealed class GodotGuiBackend : SmGuiBackend
         texture2D.SetName(label);
         var native = new GodotTexture(texture2D, asset.data, label!);
         return native.AsSmTexture();
-    }
-    
-    public override SmImageAsset GetTextureImage(SmTexture texture)
-    {
-        var texture2D = ((GodotTexture)texture.native).ImageTexture;
-        var image = texture2D.GetImage(); // returns a copy       // todo  avoid allocation
-        if (image.GetFormat() != Image.Format.Rgba8) {
-            image.Convert(Image.Format.Rgba8);
-        }
-        var pixels = image.GetData();
-        return new SmImageAsset { width = image.GetWidth(), height = image.GetHeight(), data = pixels, name = image.ResourceName };
     }
 }

@@ -62,14 +62,13 @@ public sealed class CpuBackend : SmGuiBackend
     }
     
     
-    public override SmTexture CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels)
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
-        var array = rgbaPixels.ToArray();
         var length = width * height * 4;
-        if (array.Length < length) {
-            throw new InvalidOperationException($"texture array too small. Was: {array.Length}. Requires: {length} width: {width} height: {height}");
+        if (rgbaPixels.Length < length) {
+            throw new InvalidOperationException($"texture array too small. Was: {rgbaPixels.Length}. Requires: {length} width: {width} height: {height}");
         }
-        var native = new CpuTexture(name, width, height, array);
+        var native = new CpuTexture(name, width, height, rgbaPixels);
         return new SmTexture(native, 0);
     }
     
@@ -80,13 +79,5 @@ public sealed class CpuBackend : SmGuiBackend
         // texture.Write(image.data, bytesPerRow: image.width * 4, rowsPerImage: image.height);
         var cpuTexture = new CpuTexture(label!, image.width, image.height, image.data);
         return new SmTexture(cpuTexture, 0);
-    }
-    
-    public override SmImageAsset GetTextureImage(SmTexture texture)
-    {
-        if (texture.native is CpuTexture tex) {
-            return new SmImageAsset { width = tex.width, height = tex.height, data = tex.pixels, name = tex.name };
-        }
-        return rootBackend.GetTextureImage(texture);
     }
 }

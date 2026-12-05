@@ -44,7 +44,7 @@ internal class GuiBackend : SmGuiBackend
 
     internal const string Sid = "sid/";
 
-    public override SmTexture CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels)
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
         name = $"{Sid}{keys.guid.str}/{name}";
         return cpuBackend.CreateTexture(name, width, height, rgbaPixels);
@@ -54,11 +54,6 @@ internal class GuiBackend : SmGuiBackend
     {
         label = $"{Sid}{keys.guid.str}/{label}";
         return cpuBackend.LoadTexture(stream, label, usage);
-    }
-    
-    public override SmImageAsset GetTextureImage(SmTexture texture)
-    {
-        return cpuBackend.GetTextureImage(texture);
     }
     
     internal GuiBatch CreateBatch(SessionId sessionId, SessionTimer timer, UiType uiType)  // WS_TAG

@@ -169,10 +169,11 @@ internal sealed partial class GuiSession : SmSession
             MemoryMarshal.Write(span[bytesWritten..], image!.textureId);
             bytesWritten += sizeof(int);
             
-            int utf8ByteCount = Encoding.UTF8.GetByteCount(image.asset.name);
+            var texName = image.texture.Name;
+            int utf8ByteCount = Encoding.UTF8.GetByteCount(texName);
             MemoryMarshal.Write(span[bytesWritten..], utf8ByteCount);
             bytesWritten += sizeof(int);
-            int encodedBytes = Encoding.UTF8.GetBytes(image.asset.name, span[bytesWritten..]);
+            int encodedBytes = Encoding.UTF8.GetBytes(texName, span[bytesWritten..]);
             bytesWritten += encodedBytes;
         }
         // Note! Important for subsequent index calculations: Align bytesWritten to the next multiple of 4

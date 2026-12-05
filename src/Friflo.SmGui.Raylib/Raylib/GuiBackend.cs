@@ -21,10 +21,9 @@ public sealed class RaylibGuiBackend : SmGuiBackend
         return batch;
     }
 
-    public override unsafe SmTexture CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels)
+    public override unsafe SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
-        var pixelArray = rgbaPixels.ToArray();
-        fixed (byte* ptr = pixelArray) {
+        fixed (byte* ptr = rgbaPixels) {
             // Upload RGBA8 pixels directly via rlgl without requiring Raylib.LoadTextureFromImage.
             uint id = Rlgl.LoadTexture(ptr, width, height, PixelFormat.UncompressedR8G8B8A8, 1);
             var texture = new Texture2D {
@@ -34,7 +33,7 @@ public sealed class RaylibGuiBackend : SmGuiBackend
                 Mipmaps = 1,
                 Format  = PixelFormat.UncompressedR8G8B8A8
             };
-            var raylibTexture = new RaylibTexture(texture, pixelArray, name);
+            var raylibTexture = new RaylibTexture(texture, rgbaPixels, name);
             return raylibTexture.AsSmTexture();
         }
     }
@@ -50,16 +49,5 @@ public sealed class RaylibGuiBackend : SmGuiBackend
     public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst) {
         var imageAsset = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
         return CreateTexture(label!, imageAsset.width, imageAsset.height, imageAsset.data);
-    }
-
-    public override SmImageAsset GetTextureImage(SmTexture texture)
-    {
-        var rayTexture = texture.AsGpuTexture();
-        return new SmImageAsset {
-            width   = rayTexture.width,
-            height  = rayTexture.height,
-            data    = rayTexture.pixels,
-            name    = rayTexture.name
-        };
     }
 }

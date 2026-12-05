@@ -35,7 +35,8 @@ public class BasicTuiView : GuiView
         var backend         = session.Backend;
         myTexture           = backend.LoadTexture(stream, "sixel_test.png");
         var uiType          = session.UiType;
-        canvasTexture       = uiType.IsTui() ? backend.CreateTexture("canvas", CanvasWidth, CanvasHeight, new byte[CanvasWidth * CanvasHeight * 4]) : default;
+        var pixels          = new byte[CanvasWidth * CanvasHeight * 4];
+        canvasTexture       = uiType.IsTui() ? backend.CreateTexture("canvas", CanvasWidth, CanvasHeight, pixels) : default;
         var appId           = session.Config.AppId;
         session.Timer.Enabled    = uiType.IsGui();
         session.Action.SetWindowTitle(uiType == UiType.WebRtcGui ? $"{appId} 🔀" : appId ?? "App");

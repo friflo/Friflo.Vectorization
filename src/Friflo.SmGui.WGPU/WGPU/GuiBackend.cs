@@ -37,7 +37,7 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         return batch;
     }
     
-    public override SmTexture CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels)
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
         var texture = device.CreateTexture(new GpuTextureDescriptor {
             label   = name,
@@ -48,7 +48,7 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         texture.Write(rgbaPixels, bytesPerRow: width * 4, rowsPerImage: height);
 
         var textureView = texture.CreateView(); // Note: textures created via SmGui use always the default GpuTextureView
-        var native = new WgpuTexture(textureView, name);
+        var native = new WgpuTexture(name, width, height, rgbaPixels, textureView);
         return native.AsSmTexture();
     }
 
@@ -79,13 +79,7 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         texture.Write(image.data, bytesPerRow: image.width * 4, rowsPerImage: image.height);
         
         var textureView = texture.CreateView(); // Note: textures created via SmGui use always the default GpuTextureView
-        var native = new WgpuTexture(textureView, label);
+        var native = new WgpuTexture(label, image.width, image.height, image.data, textureView);
         return native.AsSmTexture();
-    }
-    
-    public override SmImageAsset GetTextureImage(SmTexture texture)
-    {
-        var tex = ((WgpuTexture)texture.native).TextureView.texture;
-        return new SmImageAsset { width = tex.Descriptor.size.width, height = tex.Descriptor.size.height, data = tex.guiPixels, name = tex.Label };
     }
 }

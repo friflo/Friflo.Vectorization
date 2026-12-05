@@ -90,7 +90,7 @@ public static class Tests_Gui_Misc
     {
         NativeTexture texture = new MyTexture("test", [], 10, 20);
         Assert.AreEqual("test",             texture.name);
-        Assert.AreEqual(0,                  texture.pixels.Length);
+        Assert.AreEqual(0,                  texture.Pixels.Length);
         Assert.AreEqual(10,                 texture.width);
         Assert.AreEqual(20,                 texture.height);
         Assert.AreEqual(false,              texture.IsDisposed);

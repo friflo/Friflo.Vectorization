@@ -15,8 +15,8 @@ public sealed class WgpuTexture : NativeTexture
     public              GpuTextureView  TextureView => !isDisposed ? textureView : throw TextureDisposedException();
     public   override   bool            IsDisposed  => isDisposed;
 
-    internal WgpuTexture(GpuTextureView textureView, string name)
-        : base(name, textureView.texture.guiPixels, textureView.texture.Descriptor.size.width, textureView.texture.Descriptor.size.height)
+    internal WgpuTexture(string name, int width, int height, byte[] rgbaPixels, GpuTextureView textureView)
+        : base(name, rgbaPixels, width, height)
     {
         this.textureView = textureView;
     }

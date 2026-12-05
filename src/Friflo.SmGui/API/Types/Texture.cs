@@ -15,10 +15,12 @@ namespace Friflo.SmGui;
 [EditorBrowsable(EditorBrowsableState.Never)] // Should not be used by apps. SmTexture should be used instead
 public abstract class NativeTexture : IDisposable
 {
-    public readonly string  name;
-    public readonly int     width;
-    public readonly int     height;
-    public readonly byte[]  pixels;
+    public      readonly    string  name;
+    public      readonly    int     width;
+    public      readonly    int     height;
+    internal    readonly    byte[]  pixels;
+    
+    public     ReadOnlySpan<byte>   Pixels => pixels;
     
     public override string  ToString() => $"'{name}' {width} x {height}";
     

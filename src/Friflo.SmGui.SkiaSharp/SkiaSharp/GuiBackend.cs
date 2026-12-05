@@ -20,13 +20,14 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
         return batch;
     }
     
-    public override SmTexture CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels)
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
         // NOTE!  Using SKAlphaType.Premul resulted rendering glyphs with visible rectangle.
         var bitmap = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         int length = Math.Min(rgbaPixels.Length, bitmap.ByteCount);
-        rgbaPixels[..length].CopyTo(bitmap.GetPixelSpan());
-        var tex = new SkiaSharpTexture(bitmap, bitmap.Bytes, name);
+        var source = rgbaPixels.AsSpan(0, length);
+        source.CopyTo(bitmap.GetPixelSpan());
+        var tex = new SkiaSharpTexture(bitmap, rgbaPixels, name);
         return tex.AsSmTexture();
     }
 
@@ -48,16 +49,7 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
         
         int length = image.data.Length;
         Marshal.Copy(image.data, 0, bitmap.GetPixels(), length);
-        var tex = new SkiaSharpTexture(bitmap, bitmap.Bytes, label!);
+        var tex = new SkiaSharpTexture(bitmap, image.data, label!);
         return tex.AsSmTexture();
-    }
-    
-    public override SmImageAsset GetTextureImage(SmTexture texture)
-    {
-        var bitmap = ((SkiaSharpTexture)texture.native).Bitmap;
-        var length = bitmap.RowBytes * bitmap.Height;
-        var pixels = new byte[length];                          // todo  avoid allocation
-        Marshal.Copy(bitmap.GetPixels(), pixels, 0, length);
-        return new SmImageAsset { width = bitmap.Width, height = bitmap.Height, data = pixels, name = string.Empty };
     }
 }

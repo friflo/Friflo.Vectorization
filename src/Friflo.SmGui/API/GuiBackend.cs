@@ -50,9 +50,8 @@ public abstract class SmGuiBackend : IDisposable
     protected internal  abstract    SmBuffer<Vertex2D>  CreateVertexBuffer(int vertexCount);
     protected internal  abstract    SmBuffer<uint>      CreateIndexBuffer(int indexCount);
     
-    public abstract SmTexture       CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels);
+    public abstract SmTexture       CreateTexture(string name, int width, int height, byte[] rgbaPixels);
     public abstract SmTexture       LoadTexture  (Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst);
-    public abstract SmImageAsset    GetTextureImage(SmTexture texture);
     
     
     protected SmGuiBackend(IGuiAssets assets)

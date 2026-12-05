@@ -28,13 +28,12 @@ public sealed class KniGuiBackend : SmGuiBackend
         return batch;
     }
     
-    public override SmTexture CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels)
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
         var texture2D = new Texture2D(device, width, height, false, SurfaceFormat.Color);
-        var pixels = rgbaPixels.ToArray(); 
-        texture2D.SetData(pixels);
+        texture2D.SetData(rgbaPixels);
         texture2D.Name = name;
-        var native = new KniTexture(texture2D, pixels, name);
+        var native = new KniTexture(texture2D, rgbaPixels, name);
         return native.AsSmTexture();
     }
 
@@ -58,13 +57,5 @@ public sealed class KniGuiBackend : SmGuiBackend
         texture2D.Name = label;
         var native = new KniTexture(texture2D, image.data, label!);
         return native.AsSmTexture();
-    }
-    
-    public override SmImageAsset GetTextureImage(SmTexture texture)
-    {
-        var texture2D = ((KniTexture)texture.native).Texture2D;
-        var pixels = new  byte[texture2D.Width * texture2D.Height * 4]; // todo  avoid allocation
-        texture2D.GetData(pixels);
-        return new SmImageAsset { width = texture2D.Width, height = texture2D.Height, data = pixels, name = texture2D.Name };
     }
 }

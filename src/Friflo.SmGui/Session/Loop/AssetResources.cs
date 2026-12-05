@@ -16,7 +16,7 @@ namespace Friflo.SmGui.Session;
 public readonly struct AssetResources
 {
     private  readonly   CpuBackend                                  cpuBackend;
-    private  readonly   Dictionary<object, int>                     texture2Id      = new();
+    private  readonly   Dictionary<NativeTexture, int>              texture2Id      = new();
     private  readonly   ConcurrentDictionary<string, ImageResource> stringToImage   = new();
     internal readonly   List<ImageResource?>                        images          = [null];
     
@@ -30,16 +30,16 @@ public readonly struct AssetResources
     private int AddTexture(SmTexture texture)
     {
         var textureId = images.Count;
-        texture2Id.Add(texture.native, textureId);
-        var asset       = cpuBackend.GetTextureImage(texture);
-        var name        = asset.name;
+        var nativeTex   = texture.native;
+        texture2Id.Add(nativeTex, textureId);
+        var name        = nativeTex.name;
         var sessionGuid = default(SessionGuid);
         if (name.StartsWith(GuiBackend.Sid)) {
             var len     = GuiBackend.Sid.Length;
             var end     = name.IndexOf('/', len);
             sessionGuid = SessionGuid.FromSpan(name.AsSpan(len, end - len));
         }
-        var image = new ImageResource(sessionGuid) { textureId = textureId, asset = asset, texture = texture, assets = cpuBackend.Assets };
+        var image = new ImageResource(sessionGuid) { textureId = textureId, texture = texture, assets = cpuBackend.Assets };
         images.Add(image);
         stringToImage.TryAdd(name, image);
         return textureId;
@@ -68,7 +68,7 @@ public readonly struct AssetResources
             var image = images[n];
             if (image != null && image.sessionGuid.guid == sessionGuid.guid) {
                 images[n] = null;
-                stringToImage.TryRemove(image.asset.name, out _);
+                stringToImage.TryRemove(image.texture.Name, out _);
                 texture2Id.Remove(image.texture.native);
             }
         }
@@ -78,14 +78,13 @@ public readonly struct AssetResources
 public sealed class ImageResource
 {
     public   required   int             textureId;
-    public   required   SmImageAsset    asset;
     public   required   SmTexture       texture;
     public   required   IGuiAssets      assets;
     internal readonly   SessionGuid     sessionGuid;
     private             byte[]?         pngArray;
     public              string          Etag { get; private set; } = "";
 
-    public override string ToString() => $"{asset.name} - {texture}";
+    public override string ToString() => $"{texture.Name} - {texture}";
     
     internal ImageResource(SessionGuid  sessionGuid)
     {
@@ -97,6 +96,12 @@ public sealed class ImageResource
         if (pngArray != null) {
             return pngArray;
         }
+        var asset = new SmImageAsset {
+            name    = texture.Name,
+            width   = texture.Width,
+            height  = texture.Height,
+            data    = texture.native.pixels
+        };
 
         using var stream = assets.CreatePng(asset);
         var buffer = new byte[stream.Length];

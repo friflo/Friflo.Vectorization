@@ -46,13 +46,12 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
         return batch;
     }
 
-    public override SmTexture CreateTexture(string name, int width, int height, ReadOnlySpan<byte> rgbaPixels)
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
         int texId = GL.GenTexture();
         GL.BindTexture(TextureTarget.Texture2D, texId);
         GL.PixelStore(PixelStoreParameter.UnpackRowLength, width);
 
-        var copy = rgbaPixels.ToArray();
         GL.TexImage2D(
             TextureTarget.Texture2D,
             0,
@@ -62,12 +61,12 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
             0,
             PixelFormat.Rgba,
             PixelType.UnsignedByte,
-            copy);
+            rgbaPixels);
 
         GL.PixelStore(PixelStoreParameter.UnpackRowLength, 0);
         GL.BindTexture(TextureTarget.Texture2D, 0);
 
-        var data = new OpenTkTexture(texId, width, height, name, copy);
+        var data = new OpenTkTexture(texId, width, height, name, rgbaPixels);
         return data.AsSmTexture();
     }
     
@@ -115,11 +114,5 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
         return CreateTexture(label!, image.width, image.height, image.data);
-    }
-
-    public override SmImageAsset GetTextureImage(SmTexture texture)
-    {
-        var tex = (OpenTkTexture)texture.native;
-        return new SmImageAsset { width = tex.width, height = tex.height, data = tex.pixels, name = tex.name };
     }
 }
