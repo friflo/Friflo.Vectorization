@@ -20,6 +20,7 @@ public sealed class BasicGuiApp : SmGuiApp
     {
         SessionLoop.Dispose();
         resources.Dispose();
+        base.Dispose();
     }
     
     public override void RenderApp(SmBatch batch,  int width, int height)
