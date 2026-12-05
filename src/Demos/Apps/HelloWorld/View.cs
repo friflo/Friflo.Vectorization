@@ -2,15 +2,13 @@ using Friflo.SmGui;
 
 namespace Demos.HelloWorld;
 
-
 public sealed class HelloGuiView : GuiView
 {
     private             bool        enabled;
     private             float       sessionSlider = 80;
     private readonly    HelloGuiApp app;
     
-    internal HelloGuiView(HelloGuiApp app, ViewSession session) : base(session)
-    {
+    internal HelloGuiView(HelloGuiApp app, ViewSession session) : base(session) {
         this.app = app;
     }
     
