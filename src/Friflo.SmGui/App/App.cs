@@ -33,7 +33,7 @@ public abstract class SmGuiApp : IDisposable
     /// </summary>
     public  readonly SmSessionLoop  SessionLoop;
     
-    protected        ViewFactory    ViewFactory         { get; init; } = session => null!;  // TODO implement default factory 
+    protected        ViewFactory    ViewFactory         { get; init; } = session => new DefaultRemoteGuiView(session); 
     
     protected SmGuiApp(SmGuiBackend backend, LoopOptions? options = null)
     {
@@ -66,4 +66,27 @@ public abstract class SmGuiApp : IDisposable
 /// </summary>
 public delegate SmGuiApp CreateGuiApp(SmGuiBackend backend);
 
+
+public sealed class DefaultRemoteGuiView : GuiView
+{
+    public DefaultRemoteGuiView(ViewSession session) : base(session)
+    { }
+
+    public override void RenderView(SmBatch batch, int width, int height) {
+        var gui = batch.BeginGui(width, height);
+        
+        using (gui.BeginWindow("Info", new(100, 60), new(700, 500))) {
+            gui.Label("Default remote GuiView");
+            gui.Label("");
+            gui.Label("Extend GuiView for a custom view");
+            if (gui.Button("See Example")) {
+                // TODO  use simple Hello View example
+                gui.Action.OpenUrl("https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/Apps/BasicGui/View.cs");    
+            }
+            gui.Label("");
+            gui.Label("Try remote latency by dragging");
+            gui.Label("Check: DevTools > Network > ws");
+        }
+    }
+}
 
