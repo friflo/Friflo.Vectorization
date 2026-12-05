@@ -7,6 +7,7 @@ public sealed class HelloGuiApp : SmGuiApp
 {
     private  readonly   HelloGuiView    view;
     private  readonly   DemoResources   resources;
+    /// shared by all sessions - plain field, no lock: all sessions run on the loop thread.
     internal            float           sharedSlider = 50;
 
     public HelloGuiApp(SmGuiBackend backend) : base(backend)
