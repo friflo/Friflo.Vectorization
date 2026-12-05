@@ -93,6 +93,7 @@ public sealed partial class SmSessionLoop : IDisposable
     internal readonly   CpuBackend                                  cpuBackend;         // shared among all sessions
     internal readonly   AppTimer                                    appTimer;           // shared among all sessions
     internal readonly   SmGuiBackend                                localBackend;
+    private             ViewSession?                                localSession;
 #endregion
     
     public SmSessionLoop(SmGuiBackend localBackend, LoopOptions? options = null)
@@ -129,6 +130,8 @@ public sealed partial class SmSessionLoop : IDisposable
         if (isDisposed) {
             return;
         }
+        localSession = null;
+        
         config.RemoveSessionLoop();
         isDisposed = true;
         appTimer.Dispose();
@@ -201,6 +204,9 @@ public sealed partial class SmSessionLoop : IDisposable
     
     public ViewSession CreateLocalSession()
     {
+        if (localSession != null) {
+            return localSession;
+        }
         var client          = new LocalClient(this);
         var sessionId       = client.sessionId;
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
@@ -213,7 +219,7 @@ public sealed partial class SmSessionLoop : IDisposable
         AddSession(client.sessionId, session);
        
         SessionsChanged?.Invoke(new SessionsChangedArgs(client.sessionId, SessionsChangedType.Added));
-        return viewSession;
+        return localSession = viewSession;
     }
 
     /// Is called only from session loop thread. Synchronizing Add/Remove is not necessary for set dirty.
