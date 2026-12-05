@@ -25,6 +25,6 @@ public sealed class HelloGuiApp : SmGuiApp
     public override void RenderApp(SmBatch batch,  int width, int height)
     {
         SessionLoop.IterateSessions();
-        view.RenderGui(batch, width, height);
+        view.RenderView(batch, width, height);
     }
 }
