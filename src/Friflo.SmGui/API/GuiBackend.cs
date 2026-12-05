@@ -51,7 +51,7 @@ public abstract class SmGuiBackend : IDisposable
     protected internal  abstract    SmBuffer<uint>      CreateIndexBuffer(int indexCount);
     
     public abstract SmTexture       CreateTexture(string name, int width, int height, byte[] rgbaPixels);
-    public abstract SmTexture       LoadTexture  (Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst);
+    public abstract SmTexture       LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst);
     
     
     protected SmGuiBackend(IGuiAssets assets)

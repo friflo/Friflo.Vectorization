@@ -49,13 +49,13 @@ public sealed class MonoGameGuiBackend : SmGuiBackend
         return new MonoGameIndexBuffer(indices);
     }
     
-    public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
+    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
         var texture2D = new Texture2D(device, image.width, image.height, false, SurfaceFormat.Color);
         texture2D.SetData(image.data);
-        texture2D.Name = label;
-        var native = new MonoGameTexture(texture2D, image.data, label!);
+        texture2D.Name = name;
+        var native = new MonoGameTexture(texture2D, image.data, name);
         return native.AsSmTexture();
     }
 }

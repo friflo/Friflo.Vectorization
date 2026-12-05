@@ -46,8 +46,8 @@ public sealed class RaylibGuiBackend : SmGuiBackend
         return new RaylibIndexBuffer(indexCount);
     }
 
-    public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst) {
+    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst) {
         var imageAsset = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
-        return CreateTexture(label!, imageAsset.width, imageAsset.height, imageAsset.data);
+        return CreateTexture(name, imageAsset.width, imageAsset.height, imageAsset.data);
     }
 }

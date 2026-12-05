@@ -41,7 +41,7 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
         return new SkiaSharpIndexBuffer(indexCount);
     }
     
-    public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
+    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
         // TODO  check SKAlphaType.Unpremul is correct (was: SKAlphaType.Premul)
@@ -49,7 +49,7 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
         
         int length = image.data.Length;
         Marshal.Copy(image.data, 0, bitmap.GetPixels(), length);
-        var tex = new SkiaSharpTexture(bitmap, image.data, label!);
+        var tex = new SkiaSharpTexture(bitmap, image.data, name);
         return tex.AsSmTexture();
     }
 }

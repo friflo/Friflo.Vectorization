@@ -66,12 +66,12 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         return new SmWgpuBuffer<uint>(buffer);
     }
     
-    public override SmTexture LoadTexture(Stream stream, string label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
+    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
 
         var texture = device.CreateTexture(new GpuTextureDescriptor {
-            label  = label,
+            label  = name,
             size   = [image.width, image.height],
             format = TextureFormat.RGBA8Unorm,
             usage  = (TextureUsage)usage
@@ -79,7 +79,7 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         texture.Write(image.data, bytesPerRow: image.width * 4, rowsPerImage: image.height);
         
         var textureView = texture.CreateView(); // Note: textures created via SmGui use always the default GpuTextureView
-        var native = new WgpuTexture(label, image.width, image.height, image.data, textureView);
+        var native = new WgpuTexture(name, image.width, image.height, image.data, textureView);
         return native.AsSmTexture();
     }
 }

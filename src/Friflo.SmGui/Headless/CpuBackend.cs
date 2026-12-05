@@ -72,12 +72,12 @@ public sealed class CpuBackend : SmGuiBackend
         return new SmTexture(native, 0);
     }
     
-    public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
+    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
 
         // texture.Write(image.data, bytesPerRow: image.width * 4, rowsPerImage: image.height);
-        var cpuTexture = new CpuTexture(label!, image.width, image.height, image.data);
+        var cpuTexture = new CpuTexture(name, image.width, image.height, image.data);
         return new SmTexture(cpuTexture, 0);
     }
 }

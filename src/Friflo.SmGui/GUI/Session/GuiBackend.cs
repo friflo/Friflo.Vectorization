@@ -50,10 +50,10 @@ internal class GuiBackend : SmGuiBackend
         return cpuBackend.CreateTexture(name, width, height, rgbaPixels);
     }
 
-    public override SmTexture LoadTexture(Stream stream, string? label = null, SmTextureUsage usage = SmTextureUsage.None | SmTextureUsage.CopyDst | SmTextureUsage.TextureBinding)
+    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
-        label = $"{Sid}{keys.guid.str}/{label}";
-        return cpuBackend.LoadTexture(stream, label, usage);
+        name = $"{Sid}{keys.guid.str}/{name}";
+        return cpuBackend.LoadTexture(stream, name, usage);
     }
     
     internal GuiBatch CreateBatch(SessionId sessionId, SessionTimer timer, UiType uiType)  // WS_TAG
