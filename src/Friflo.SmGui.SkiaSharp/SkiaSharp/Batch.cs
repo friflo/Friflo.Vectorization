@@ -23,6 +23,7 @@ public sealed class SkiaSharpBatch : SmBatch
     private             SKPoint[]                   texsBuffer      = [];
     private             SKColor[]                   colorsBuffer    = [];
     private             ushort[]                    skIndicesBuffer = [];
+    private             bool                        isDisposed;
     
         
     internal SkiaSharpBatch(SkiaSharpGuiBackend backend, int maxVertices)
@@ -31,12 +32,18 @@ public sealed class SkiaSharpBatch : SmBatch
         paint = new SKPaint { IsAntialias = false };
     }
     
-    public void Destroy() {
+    public override void Dispose()
+    {
+        if (isDisposed) {
+            return;
+        }
+        isDisposed = true;
         foreach (var shader in bitmapShader.Values) {
             shader.Dispose();   
         }
-        Dispose();
+        bitmapShader.Clear();
         paint.Dispose();
+        base.Dispose();
     }
 
     protected override void InitBatch() { }

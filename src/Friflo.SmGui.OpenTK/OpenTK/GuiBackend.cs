@@ -15,8 +15,9 @@ namespace Friflo.SmGui.OpenTK;
 
 public sealed class OpenTkGuiBackend : SmGuiBackend
 {
-    internal readonly   int shaderProgram;
-    internal readonly   int vao;
+    internal readonly   int     shaderProgram;
+    internal readonly   int     vao;
+    private             bool    isDisposed;
     
     public OpenTkGuiBackend(IGuiAssets assets) : base(assets) {
         shaderProgram   = OpenTkShader.CreateShaderProgram();
@@ -25,6 +26,10 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
 
     public override void Dispose()
     {
+        if (isDisposed) {
+            return;
+        }
+        isDisposed = true;
         if (vao != 0) {
             GL.DeleteVertexArray(vao);
         }

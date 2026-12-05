@@ -196,7 +196,7 @@ public abstract class SmBatch : IDisposable
 #region public
     protected internal abstract void InitBatch();
     
-    public void Dispose()
+    public virtual void Dispose()
     {
         gpuVertexBuffer.Dispose();
         gpuIndexBuffer.Dispose();
