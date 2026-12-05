@@ -73,7 +73,7 @@ public class XnaWindow : Game
 
     protected override void UnloadContent()
     {
-        app?.Dispose();
+        app?.Shutdown();
         app = null;
         batch?.Dispose();
         batch = null;

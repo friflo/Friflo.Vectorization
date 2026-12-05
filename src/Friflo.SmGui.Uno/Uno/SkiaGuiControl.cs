@@ -131,7 +131,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
     
     public new void Dispose()
     {
-        app?.Dispose();
+        app?.Shutdown();
         app = null;
         batch?.Dispose();
         batch = null;

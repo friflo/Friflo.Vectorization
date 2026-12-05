@@ -42,9 +42,12 @@ public abstract class SmGuiApp : IDisposable
         };
     }
     
-    public virtual void Dispose() {
+    public void Shutdown() {
         SessionLoop.Dispose();
+        Dispose();
     }
+    
+    public virtual void Dispose() { }
     
     public abstract void RenderApp(SmBatch batch, int width, int height);
     

@@ -78,7 +78,7 @@ class OpenTkWindow : GameWindow
 
     protected override void OnUnload()
     {
-        app?.Dispose();
+        app?.Shutdown();
         app = null;
         batch?.Dispose();
         batch = null;

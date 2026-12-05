@@ -77,7 +77,7 @@ public class RaylibWindow : IDisposable
         if (Rl.IsWindowReady()) {
             Rl.CloseWindow();
         }
-        app?.Dispose();
+        app?.Shutdown();
         app = null;
         batch?.Dispose();
         batch = null;

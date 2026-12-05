@@ -33,7 +33,7 @@ public class Cli : IDisposable
     
     public void Dispose()
     {
-        app.Dispose();
+        app.Shutdown();
         guiBackend.Dispose();
     }
 

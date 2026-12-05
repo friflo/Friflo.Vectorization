@@ -16,11 +16,8 @@ public sealed class BasicGuiApp : SmGuiApp
         view        = new BasicGuiView(resources, SessionLoop.CreateLocalSession());
     }
 
-    public override void Dispose()
-    {
-        SessionLoop.Dispose();
+    public override void Dispose() {
         resources.Dispose();
-        base.Dispose();
     }
     
     public override void RenderApp(SmBatch batch,  int width, int height)

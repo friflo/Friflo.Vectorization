@@ -10,7 +10,7 @@ public sealed class BasicDrawApp : SmGuiApp
     
     public BasicDrawApp(SmGuiBackend backend) : base(backend)
     {
-        resources   = new DemoResources(backend);
+        resources = new DemoResources(backend);
         // assign view factory for remote session
         ViewFactory = session => {
             session.Timer.Enabled = true; // gui view has animation so enable 60 Hz timer
@@ -19,11 +19,8 @@ public sealed class BasicDrawApp : SmGuiApp
         view = new BasicDrawView(resources, SessionLoop.CreateLocalSession());
     }
 
-    public override void Dispose()
-    {
-        SessionLoop.Dispose();
+    public override void Dispose() {
         resources.Dispose();
-        base.Dispose();
     }
     
     public override void RenderApp(SmBatch batch,  int width, int height)

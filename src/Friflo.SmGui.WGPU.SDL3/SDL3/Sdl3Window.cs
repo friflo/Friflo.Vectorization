@@ -43,6 +43,7 @@ public class Sdl3Window
     private     ExceptionDispatchInfo?  callbackException;
     // --- SmGui fields
     internal    InitOptions             initOptions;
+    private     SmGuiApp?               app;
     private     SmGuiBackend?           guiBackend;
     private     Sdl3GuiInput?           sdlGuiInput;
     private     Sdl3Cursor?             sdlCursor;
@@ -157,7 +158,7 @@ public class Sdl3Window
         wgpuHost    = new WgpuHost(osHandle, osInstance, driver);
         renderer    = initOptions.createRenderer(wgpuHost);
         if (initOptions.createGuiApp != null) {
-            renderer.CreateGuiApp(initOptions.createGuiApp);
+            app = renderer.CreateGuiApp(initOptions.createGuiApp);
         }
         SetWindowSize();
 
@@ -255,6 +256,8 @@ public class Sdl3Window
     
     protected virtual void OnQuit()
     {
+        app?.Shutdown();
+        
         guiBackend?.Dispose();
         guiBackend = null;
         

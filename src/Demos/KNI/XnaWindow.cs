@@ -74,7 +74,7 @@ public class XnaWindow : Game
     }
 
     protected override void Dispose(bool disposing) {
-        app?.Dispose();
+        app?.Shutdown();
         app = null;
         batch?.Dispose();
         batch = null;
