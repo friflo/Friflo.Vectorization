@@ -1,6 +1,7 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using SkiaSharp;
 
 // ReSharper disable CheckNamespace
@@ -18,6 +19,9 @@ public sealed class SkiaSharpTexture : NativeTexture
         : base(name, pixels, bitmap.Width, bitmap.Height)
     {
         this.bitmap = bitmap;
+        int length = pixels.Length;
+        var source = pixels.AsSpan(0, length);
+        source.CopyTo(bitmap.GetPixelSpan());
     }
 
     public override void Dispose()

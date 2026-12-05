@@ -1,9 +1,7 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-using System;
 using System.IO;
-using System.Runtime.InteropServices;
 using SkiaSharp;
 
 // ReSharper disable ConvertToPrimaryConstructor
@@ -24,9 +22,6 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
     {
         // NOTE!  Using SKAlphaType.Premul resulted rendering glyphs with visible rectangle.
         var bitmap = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        int length = Math.Min(rgbaPixels.Length, bitmap.ByteCount);
-        var source = rgbaPixels.AsSpan(0, length);
-        source.CopyTo(bitmap.GetPixelSpan());
         var tex = new SkiaSharpTexture(bitmap, rgbaPixels, name);
         return tex.AsSmTexture();
     }
@@ -46,9 +41,6 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
         // TODO  check SKAlphaType.Unpremul is correct (was: SKAlphaType.Premul)
         var bitmap = new SKBitmap(image.width, image.height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        
-        int length = image.data.Length;
-        Marshal.Copy(image.data, 0, bitmap.GetPixels(), length);
         var tex = new SkiaSharpTexture(bitmap, image.data, name);
         return tex.AsSmTexture();
     }
