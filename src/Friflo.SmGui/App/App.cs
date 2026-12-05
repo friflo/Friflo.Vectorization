@@ -33,7 +33,7 @@ public abstract class SmGuiApp : IDisposable
     /// </summary>
     public  readonly SmSessionLoop  SessionLoop;
     
-    protected        ViewFactory    ViewFactory         { get; init => SessionLoop.viewFactory = value; } = DefaultView.Create;
+    protected        ViewFactory    ViewFactory { get; init => SessionLoop.viewFactory = value; } = DefaultView.Create;
     
     protected SmGuiApp(SmGuiBackend backend, LoopOptions? options = null)
     {

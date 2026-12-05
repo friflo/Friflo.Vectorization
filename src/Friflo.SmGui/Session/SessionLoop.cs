@@ -41,7 +41,7 @@ public readonly struct SessionsChangedArgs
 
 public sealed class LoopOptions
 {
-    public          bool            UseSecureSessionGuids   { get; init; }
+    public  bool    UseSecureSessionGuids { get; init; }
 }
 
 public delegate void SessionsChanged(SessionsChangedArgs args);
