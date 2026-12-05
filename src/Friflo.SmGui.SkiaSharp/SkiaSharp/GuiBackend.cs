@@ -2,7 +2,6 @@
 // See LICENSE file in the project root for full license information.
 
 using System.IO;
-using SkiaSharp;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
