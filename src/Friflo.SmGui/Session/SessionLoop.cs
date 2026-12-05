@@ -71,11 +71,12 @@ public sealed partial class SmSessionLoop : IDisposable
     public   event      SessionsChanged?        SessionsChanged;
     public              AppTimer                AppTimer            => appTimer;
     
-    public   required   ViewFactory             ViewFactory         { get; init; }
+    public   required   ViewFactory             ViewFactory         { get => viewFactory; init =>  viewFactory = value; }
 
     public   override   string                  ToString()          => $"sessions: {sessions.Count}";
 
 #region private fields
+    public              ViewFactory                                 viewFactory;
     internal            AppConfig                                   config              = new(); // add default config without a session loop
     internal readonly   bool                                        useSecureSessionGuids;
     // --- queue
@@ -167,7 +168,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var keys            = new SessionKeys(client.sessionId, default);
         var session         = new TuiSession(client, keys, this, sessionTimer, TuiColorMode.RGB24);
         var viewSession     = new ViewSession(this, session, args, client, session.Backend, sessionTimer);
-        ViewFactory(viewSession);
+        viewFactory(viewSession);
         session.viewSession = viewSession;
         
         AddSession(client.sessionId, session);
@@ -187,7 +188,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var keys            = new SessionKeys(sessionId, sessionGuid);
         var session         = new GuiSession(client, keys, this, sessionTimer);
         var viewSession     = new ViewSession(this, session, [], client, session.Backend, sessionTimer);
-        ViewFactory(viewSession);
+        viewFactory(viewSession);
         session.viewSession = viewSession;
         
         AddSession(client.sessionId, session);

@@ -33,7 +33,7 @@ public abstract class SmGuiApp : IDisposable
     /// </summary>
     public  readonly SmSessionLoop  SessionLoop;
     
-    protected        ViewFactory    ViewFactory         { get; init; } = session => new DefaultRemoteGuiView(session); 
+    protected        ViewFactory    ViewFactory         { get; init => SessionLoop.viewFactory = value; } = CreateDefaultRemoteView;
     
     protected SmGuiApp(SmGuiBackend backend, LoopOptions? options = null)
     {
@@ -58,6 +58,10 @@ public abstract class SmGuiApp : IDisposable
             handler.AddSessionLoop(loop);
         }
         return this;
+    }
+    
+    private static GuiView CreateDefaultRemoteView(ViewSession session) {
+        return new DefaultRemoteGuiView(session);
     }
 }
 
