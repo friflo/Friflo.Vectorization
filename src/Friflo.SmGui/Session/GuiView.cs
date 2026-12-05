@@ -71,7 +71,8 @@ public abstract class GuiView
     
     /// <summary>
     /// For a local view, create a <see cref="ViewSession"/> with <see cref="SmSessionLoop.CreateLocalSession"/> and pass it to this constructor.<br/>
-    /// Local views are views using a local graphics backend like: Vulkan, DirectX 12, Metal, OpenGL, WebGPU, Godot, MonoGame, raylib, KNI, Skia, etc.
+    /// Local views are views using a local backend (headless or with graphics) like:<br/>
+    /// CLI, Vulkan, DirectX 12, Metal, OpenGL, WebGPU, Godot, MonoGame, raylib, KNI, OpenTK, MAUI, Uno, WPF, WinForms, etc.
     /// </summary>
     protected GuiView(ViewSession session) {
         Session = session;
