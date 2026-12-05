@@ -76,7 +76,7 @@ public sealed partial class SmSessionLoop : IDisposable
     public   override   string                  ToString()          => $"sessions: {sessions.Count}";
 
 #region private fields
-    public              ViewFactory                                 viewFactory;
+    public              ViewFactory                                 viewFactory         = DefaultView.Create;
     internal            AppConfig                                   config              = new(); // add default config without a session loop
     internal readonly   bool                                        useSecureSessionGuids;
     // --- queue
