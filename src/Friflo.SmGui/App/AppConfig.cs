@@ -78,25 +78,6 @@ public class AppConfig : IAppConfig
         list.Add(sessionHandler);
     }
     
-    /* TODO remove
-    public CreateGuiApp AddSessionLoop(CreateGuiApp createGuiApp)
-    {
-        return CreateSessionApp;
-
-        SmGuiApp CreateSessionApp(SmGuiBackend backend)
-        {
-            var app = createGuiApp(backend);
-            var loop = app.SessionLoop;
-            if (loop != null) {
-                loop.config = this;
-                foreach (var handler in list) {
-                    handler.AddSessionLoop(loop); 
-                }
-            }
-            return app;
-        }
-    } */
-    
     internal void RemoveSessionLoop()
     {
         foreach (var handler in list) {
