@@ -144,11 +144,11 @@ public sealed class SkiaSharpBatch : SmBatch
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static SKColor ToSKColor(uint rgbaPacked) {
-        return new SKColor(
-            (byte)( rgbaPacked         & 0xff),
-            (byte)((rgbaPacked >>  8)  & 0xff),
-            (byte)((rgbaPacked >> 16)  & 0xff),
-            (byte)( rgbaPacked >> 24         ));
+        // Swap R and B channels directly in packed uint (0xAABBGGRR -> 0xAARRGGBB).
+        uint argb =    (rgbaPacked & 0xFF00FF00u)
+                    | ((rgbaPacked & 0x00FF0000u) >> 16)
+                    | ((rgbaPacked & 0x000000FFu) << 16);
+        return new SKColor(argb);
     }
     
     private static SKBlendMode GetBlendMode(BlendState blendState) {
