@@ -20,9 +20,7 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
     
     public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
-        // NOTE!  Using SKAlphaType.Premul resulted rendering glyphs with visible rectangle.
-        var bitmap = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        var tex = new SkiaSharpTexture(bitmap, rgbaPixels, name);
+        var tex = new SkiaSharpTexture(name, width, height, rgbaPixels);
         return tex.AsSmTexture();
     }
 
@@ -39,9 +37,7 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
-        // TODO  check SKAlphaType.Unpremul is correct (was: SKAlphaType.Premul)
-        var bitmap = new SKBitmap(image.width, image.height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        var tex = new SkiaSharpTexture(bitmap, image.data, name);
+        var tex = new SkiaSharpTexture(name, image.width, image.height, image.data);
         return tex.AsSmTexture();
     }
 }
