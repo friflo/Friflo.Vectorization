@@ -12,10 +12,9 @@ Console.WriteLine($"https://localhost:8081/");
 var cpuBackend  = new CpuBackend("Signaling Server", new DefaultGuiAssets());
 var signaling   = new SmSignaling();
 
-var loop = SmSessionLoop.Create(new LoopOptions {
-    Backend     = cpuBackend,
+var loop = new SmSessionLoop(cpuBackend) {
     ViewFactory = session => new SignalingView(signaling, session)
-});
+};
 signaling.StateChanged = loop.SetAppDirty;
 
 var config = new AppConfig(loop);

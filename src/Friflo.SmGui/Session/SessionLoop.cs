@@ -41,8 +41,6 @@ public readonly struct SessionsChangedArgs
 
 public sealed class LoopOptions
 {
-    public required SmGuiBackend    Backend                 { get; init; }
-    public required ViewFactory     ViewFactory             { get; init; }
     public          bool            UseSecureSessionGuids   { get; init; }
 }
 
@@ -68,16 +66,18 @@ public delegate void SessionsChanged(SessionsChangedArgs args);
 public sealed partial class SmSessionLoop : IDisposable
 {
     public   readonly   AssetResources          resources;
-    public              IAppConfig              Config                  => config;
-    public              int                     SessionCount            => sessions.Count;
+    public              IAppConfig              Config              => config;
+    public              int                     SessionCount        => sessions.Count;
     public   event      SessionsChanged?        SessionsChanged;
-    public              AppTimer                AppTimer                => appTimer;
+    public              AppTimer                AppTimer            => appTimer;
+    
+    public   required   ViewFactory             ViewFactory         { get; init; }
 
-    public   override   string                  ToString()              => $"sessions: {sessions.Count}";
+    public   override   string                  ToString()          => $"sessions: {sessions.Count}";
 
 #region private fields
     internal            AppConfig                                   config              = new(); // add default config without a session loop
-    internal            bool                                        useSecureSessionGuids;
+    internal readonly   bool                                        useSecureSessionGuids;
     // --- queue
     internal readonly   SmEventQueue                                eventQueue;
     internal readonly   ConcurrentQueue<LoopEvent>                  queue               = new();
@@ -85,45 +85,39 @@ public sealed partial class SmSessionLoop : IDisposable
     private  readonly   Dictionary<SessionId, SmSession>            sessions            = new(); // non-thread-safe state
     private  readonly   ConcurrentDictionary<SessionId, SmSession>  concurrentSessions  = new(); // thread-safe - used only for SetSessionDirty(SessionId) 
     internal readonly   int                                         sessionThreadId;
-    private  readonly   ViewFactory                                 viewFactory;        // GuiView factory
     private             bool                                        loopRunning;        // true when using SmSessionLoop.Run()
     private             bool                                        isDisposed;
     internal readonly   TuiSessionShared                            tuiShared;          // shared among all TuiSession's
     internal readonly   GuiSessionShared                            guiShared;          // shared among all GuiSession's
     internal readonly   CpuBackend                                  cpuBackend;         // shared among all sessions
     internal readonly   AppTimer                                    appTimer;           // shared among all sessions
+    internal readonly   SmGuiBackend                                localBackend;
 #endregion
     
-    public static SmSessionLoop Create(LoopOptions options)
+    public SmSessionLoop(SmGuiBackend localBackend, LoopOptions? options = null)
     {
-        var backend = options.Backend;
-        if (backend is not CpuBackend cpuBackend) {
-            cpuBackend = new CpuBackend("CPU", backend);
+        this.localBackend   = localBackend;
+        if (localBackend is not CpuBackend cpu) {
+            cpuBackend = new CpuBackend("CPU", localBackend);
+        } else {
+            cpuBackend     = cpu;  // TAG_CPU
         }
-        var loop = new SmSessionLoop(cpuBackend, options.ViewFactory);
-        loop.useSecureSessionGuids  = options.UseSecureSessionGuids;
-        loop.eventQueue.runtime     = backend.Runtime;
-        
-        var runtimeEventHandler = backend.RuntimeEventHandler;
-        loop.eventQueue.runtimeEventHandler = runtimeEventHandler;
-        if (runtimeEventHandler != null) {
-            runtimeEventHandler.ProcessReadyEvents += loop.IterateSessions;
-        }
-        return loop;
-    }
-
-    internal SmSessionLoop(CpuBackend cpuBackend, ViewFactory viewFactory)
-    {
-        this.viewFactory    = viewFactory;
-        this.cpuBackend     = cpuBackend;  // TAG_CPU
         resources           = new AssetResources(cpuBackend);
-        
         eventQueue          = new SmEventQueue(this);
         
         tuiShared           = new TuiSessionShared();
         guiShared           = new GuiSessionShared();
         sessionThreadId     = Environment.CurrentManagedThreadId;
         appTimer            = new AppTimer(this, 60);
+        
+        useSecureSessionGuids   = options?.UseSecureSessionGuids ?? false;
+        eventQueue.runtime      = localBackend.Runtime;
+        
+        var runtimeEventHandler = localBackend.RuntimeEventHandler;
+        eventQueue.runtimeEventHandler = runtimeEventHandler;
+        if (runtimeEventHandler != null) {
+            runtimeEventHandler.ProcessReadyEvents += IterateSessions;
+        }
     }
     
     /// <summary>
@@ -173,7 +167,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var keys            = new SessionKeys(client.sessionId, default);
         var session         = new TuiSession(client, keys, this, sessionTimer, TuiColorMode.RGB24);
         var viewSession     = new ViewSession(this, session, args, client, session.Backend, sessionTimer);
-        viewFactory(viewSession);
+        ViewFactory(viewSession);
         session.viewSession = viewSession;
         
         AddSession(client.sessionId, session);
@@ -193,7 +187,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var keys            = new SessionKeys(sessionId, sessionGuid);
         var session         = new GuiSession(client, keys, this, sessionTimer);
         var viewSession     = new ViewSession(this, session, [], client, session.Backend, sessionTimer);
-        viewFactory(viewSession);
+        ViewFactory(viewSession);
         session.viewSession = viewSession;
         
         AddSession(client.sessionId, session);
@@ -204,7 +198,7 @@ public sealed partial class SmSessionLoop : IDisposable
         return session;
     }
     
-    public ViewSession CreateLocalSession(SmGuiBackend backend)
+    public ViewSession CreateLocalSession()
     {
         var client          = new LocalClient(this);
         var sessionId       = client.sessionId;
@@ -212,7 +206,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var sessionGuid     = useSecureSessionGuids ? new SessionGuid(Guid.NewGuid()) : new SessionGuid(sessionId.id);
         var keys            = new SessionKeys(sessionId, sessionGuid);
         var session         = new LocalSession(client, keys);
-        var viewSession     = new ViewSession(this, session, [], client, backend, sessionTimer);
+        var viewSession     = new ViewSession(this, session, [], client, localBackend, sessionTimer);
         session.viewSession = viewSession;
         
         AddSession(client.sessionId, session);

@@ -51,7 +51,7 @@ public class XnaWindow : Game
     
     protected override void Update(GameTime gameTime)
     {
-        app?.SessionLoop?.IterateSessions(); // set InactiveSleepTime = 1 ms for low latency message handling of remote clients
+        app?.SessionLoop.IterateSessions(); // set InactiveSleepTime = 1 ms for low latency message handling of remote clients
         base.Update(gameTime);
     }
 

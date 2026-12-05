@@ -28,11 +28,20 @@ public abstract class SmGuiApp : IDisposable
     public  Color32? ClearValue;
 
     /// <summary>
-    /// If initialized by the app the <see cref="SessionLoop"/> is added via <see cref="AppConfig"/> to an HTTP server or a signaling client.<br/>
+    /// The <see cref="SessionLoop"/> is added via <see cref="AppConfig"/> to an HTTP server or a signaling client.<br/>
     /// See <see cref="AppConfig"/> example how to set up an HTTP server or a signaling client.
     /// </summary>
-    public  SmSessionLoop? SessionLoop { get; protected init; }
+    public  readonly SmSessionLoop  SessionLoop;
     
+    protected        ViewFactory    ViewFactory         { get; init; } = session => null!;  // TODO implement default factory 
+    
+    protected SmGuiApp(SmGuiBackend backend, LoopOptions? options = null)
+    {
+        SessionLoop = new SmSessionLoop(backend, options) {
+            ViewFactory = ViewFactory
+        };
+    }
+
     public abstract void RenderApp(SmBatch batch, int width, int height);
     public virtual  void Dispose() { }
     
@@ -44,11 +53,9 @@ public abstract class SmGuiApp : IDisposable
     public SmGuiApp WithSessions(AppConfig config)
     {
         var loop = SessionLoop;
-        if (loop != null) {
-            SessionLoop?.config = config;
-            foreach (var handler in config.list) {
-                handler.AddSessionLoop(loop);
-            }
+        loop.config = config;
+        foreach (var handler in config.list) {
+            handler.AddSessionLoop(loop);
         }
         return this;
     }

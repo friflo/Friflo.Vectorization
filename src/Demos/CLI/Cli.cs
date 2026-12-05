@@ -25,7 +25,7 @@ public class Cli : IDisposable
     {
         guiBackend  = new CpuBackend("CLI", new DefaultGuiAssets());
         app         = createGuiApp(guiBackend);
-        loop        = app.SessionLoop!;
+        loop        = app.SessionLoop;
         Cout.WriteLine($"{title} started");
         Cout.WriteLine($"Web:    {loop.Config.WebAppUrl}");
         Cout.WriteLine($"WebRTC: {loop.Config.WebRtcAppUrl}");
