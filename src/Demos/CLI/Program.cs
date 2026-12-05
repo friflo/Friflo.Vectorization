@@ -28,7 +28,6 @@ public static class CliRunner
     public static int Run(string title, CreateGuiApp createGuiApp)
     {
         var cli = new Cli(title, createGuiApp);
-        
         cli.Run();
         cli.Dispose();
         return 0;
