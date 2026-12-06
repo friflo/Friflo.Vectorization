@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Friflo.SmGui.RTC;
 
-
+// ReSharper disable RedundantExtendsListEntry
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable RedundantLambdaParameterType
 // ReSharper disable InconsistentNaming
@@ -36,7 +36,7 @@ internal record struct SignalMessage(string type, string? app, string connection
 
 
 
-public sealed partial class SmSignalingClient
+public sealed partial class SmSignalingClient : SessionHandler
 {
     // Maps each WebSocket session to its respective peer session wrapper
     private readonly ConcurrentDictionary<string, SignalSession> sessions = new();
@@ -66,12 +66,12 @@ public sealed partial class SmSignalingClient
         var apiChannel      = await connection.createDataChannel("api-channel",    2);
         
         apiChannel.onopen += () => {
-            _ = new WebRtcChannel(apiChannel, loop);
+            _ = new WebRtcChannel(apiChannel, this);
         };
         
         var signalSession   = new SignalSession(connection, webSocket, message.connection);
         guiDataChannel.onopen += () => {
-            var webRtcClient = new WebRtcClient(guiDataChannel, loop);
+            var webRtcClient = new WebRtcClient(guiDataChannel, loop, this);
             webRtcClient.EnqueueConnected();
             RemoveSession(signalSession.connection, webSocket);
         };

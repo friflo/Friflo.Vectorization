@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Friflo.SmGui.Session;
 
+// ReSharper disable RedundantExtendsListEntry
 // ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace

@@ -25,8 +25,9 @@ internal sealed class WebRtcClient : SmClient
     
     private readonly    MemoryStream        outputStream        = new();
     private readonly    DeflateStream       statefulCompressor;
+    private readonly    SessionHandler      sessionHandler;
 
-    internal WebRtcClient(DataChannel dataChannel, SmSessionLoop loop)
+    internal WebRtcClient(DataChannel dataChannel, SmSessionLoop loop, SessionHandler sessionHandler)
     : base(loop)
     {
         statefulCompressor  = new DeflateStream(outputStream, CompressionLevel.Fastest, leaveOpen: true);
@@ -34,6 +35,7 @@ internal sealed class WebRtcClient : SmClient
         // compressor = new DeflaterOutputStream(outputStream, deflater) { IsStreamOwner = false };
         
         this.dataChannel    = dataChannel;
+        this.sessionHandler = sessionHandler;
         // dataChannel.maxPacketLifeTime = 1;
         // dataChannel.maxRetransmits = 0;
         dataChannel.onmessage   += OnMessage;
@@ -47,9 +49,15 @@ internal sealed class WebRtcClient : SmClient
         dataChannel     = null!;
     }
     
+    protected override void ResetSession() {
+        doubleBuffer?.ResetBuffer();
+        base.ResetSession();
+    }
+    
     internal void EnqueueConnected()
     {
         TryEnqueueAppEvent(LoopEventType.WebsocketConnected, this, default);
+        AddSessionHandler(sessionHandler);
     }
     
     public override UiType UiType => UiType.WebRtcGui;
@@ -138,6 +146,7 @@ internal sealed class WebRtcClient : SmClient
     
     private void OnClose()
     {
+        RemoveSessionHandler(sessionHandler);
         TryEnqueueSessionEvent(LoopEventType.WebsocketDisconnected, default);
         // Console.WriteLine($"RTCDataChannel closed");
     }
