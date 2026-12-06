@@ -71,7 +71,7 @@ public sealed partial class SmSignalingClient : SessionHandler
         
         var signalSession   = new SignalSession(connection, webSocket, message.connection);
         guiDataChannel.onopen += () => {
-            var webRtcClient = new WebRtcClient(guiDataChannel, loop, this);
+            var webRtcClient = new WebRtcClient(connection, guiDataChannel, loop, this);
             webRtcClient.EnqueueConnected();
             RemoveSession(signalSession.connection, webSocket);
         };

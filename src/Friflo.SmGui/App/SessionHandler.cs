@@ -42,6 +42,15 @@ public class SessionHandler
             client.TryEnqueueSessionEvent(LoopEventType.WebsocketDisconnected, default);
         }
     }
+    
+    protected void CloseSessions()
+    {
+        sessionLoop = null;
+        foreach (var client in clients.Keys) {
+            client.Dispose();
+        }
+        clients.Clear();
+    }
 }
 
 internal enum ConnectType

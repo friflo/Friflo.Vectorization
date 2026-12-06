@@ -66,6 +66,12 @@ internal sealed class SipPeerConnection : PeerConnection, IDisposable
         native.addIceCandidate(sipInit);
         return Task.CompletedTask;
     }
+    
+    internal override Task close()
+    {
+        native.Dispose(); // calls native.close()
+        return Task.CompletedTask;
+    }
 }
 
 #endif

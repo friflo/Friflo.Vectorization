@@ -20,16 +20,18 @@ namespace Friflo.SmGui.WebRTC;
 
 internal sealed class WebRtcClient : SmClient
 {
-    private             DataChannel         dataChannel;
+    private             PeerConnection?     connection;
+    private             DataChannel?        dataChannel;
     private             WsDoubleBuffer?     doubleBuffer;
     
     private readonly    MemoryStream        outputStream        = new();
     private readonly    DeflateStream       statefulCompressor;
     private readonly    SessionHandler      sessionHandler;
 
-    internal WebRtcClient(DataChannel dataChannel, SmSessionLoop loop, SessionHandler sessionHandler)
+    internal WebRtcClient(PeerConnection connection, DataChannel dataChannel, SmSessionLoop loop, SessionHandler sessionHandler)
     : base(loop)
     {
+        this.connection     = connection;
         statefulCompressor  = new DeflateStream(outputStream, CompressionLevel.Fastest, leaveOpen: true);
         doubleBuffer        = new WsDoubleBuffer(this);
         // compressor = new DeflaterOutputStream(outputStream, deflater) { IsStreamOwner = false };
@@ -44,9 +46,11 @@ internal sealed class WebRtcClient : SmClient
     
     public override void Dispose()
     {
+        connection?.close();
+        connection      = null;
         doubleBuffer?.Dispose();
         doubleBuffer    = null!;
-        dataChannel     = null!;
+        dataChannel     = null;
     }
     
     protected override void ResetSession() {
@@ -102,7 +106,7 @@ internal sealed class WebRtcClient : SmClient
         if (message.IsEmpty) {
             return 0;
         }
-        if (doubleBuffer == null || dataChannel.readyState != DataChannelState.open) {
+        if (doubleBuffer == null || dataChannel?.readyState != DataChannelState.open) {
             return 0;
         }
         // var sendBuffer = CompressMessageSharpZipLib(message.buffer, out int length);
@@ -126,10 +130,10 @@ internal sealed class WebRtcClient : SmClient
     }
 
     protected override void SendCommand(SmSendCommand command) {
-        if (dataChannel.readyState != DataChannelState.open) {
+        if (dataChannel?.readyState != DataChannelState.open) {
             return;
         }
-        dataChannel.send(command.payload);
+        dataChannel?.send(command.payload);
     }
 
     private void FlushPendingBuffer()
@@ -137,7 +141,7 @@ internal sealed class WebRtcClient : SmClient
         var buffer = doubleBuffer!;
         buffer.Swap();
 
-        if (buffer.PendingLength > 0 && dataChannel.readyState == DataChannelState.open) {
+        if (buffer.PendingLength > 0 && dataChannel?.readyState == DataChannelState.open) {
             dataChannel.send(buffer.Data, 0, buffer.PendingLength);
 
             buffer.Clear();

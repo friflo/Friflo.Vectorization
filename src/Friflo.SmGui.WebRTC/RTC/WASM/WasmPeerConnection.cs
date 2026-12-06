@@ -72,6 +72,9 @@ internal sealed partial class WasmPeerConnection : PeerConnection, IDisposable
     [JSImport("addIceCandidate", Wasm.JsModule)]
     private static partial Task AddIceCandidateAsync(JSObject pc, JSObject candidate);
     
+    [JSImport("close", Wasm.JsModule)]
+    private static partial Task Close(JSObject pc);
+    
     public void Dispose()
     {
         Instances.TryRemove(id, out _);
@@ -109,6 +112,11 @@ internal sealed partial class WasmPeerConnection : PeerConnection, IDisposable
     {
         var candidateInit = (JSObject)init.native!;
         await AddIceCandidateAsync(native, candidateInit);
+    }
+    
+    internal override async Task close()
+    {
+        await Close(native);
     }
 }
 

@@ -122,6 +122,9 @@ public sealed partial class SmSignalingClient : SessionHandler
                 webSocket.Dispose();
             }
         });
+        
+        // close session after signaling socket. They are not that important
+        CloseSessions();
     }
     
     

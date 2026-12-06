@@ -84,6 +84,10 @@ export async function addIceCandidate(pc, candidate) {
     await pc.addIceCandidate(candidate);
 }
 
+export async function close(pc) {
+    await pc.close();
+}
+
 export function registerPeerConnectionCallbacks(instanceId, pc) {
     pc.onicecandidate = (event) => {
         if (event.candidate) {

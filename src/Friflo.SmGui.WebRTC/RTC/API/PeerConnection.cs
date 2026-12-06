@@ -56,4 +56,5 @@ internal abstract class PeerConnection
     internal abstract   Task                            setLocalDescription(SessionDescriptionInit init);
     internal abstract   Task<int>                       setRemoteDescription(SessionDescriptionInit init);
     internal abstract   Task                            addIceCandidate(IceCandidateInit init);
+    internal abstract   Task                            close();
 }
