@@ -51,12 +51,7 @@ public sealed class GodotGuiBackend : SmGuiBackend
     
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
-        var asset       = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
-        var image       = Image.CreateFromData(asset.width, asset.height, false, Image.Format.Rgba8, asset.data);
-        var texture2D   = ImageTexture.CreateFromImage(image);
-        image.SetName(name);
-        texture2D.SetName(name);
-        var native = new GodotTexture(texture2D, asset.data, name);
-        return native.AsSmTexture();
+        var imageAsset = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
+        return CreateTexture(name, imageAsset.width, imageAsset.height, imageAsset.data);
     }
 }
