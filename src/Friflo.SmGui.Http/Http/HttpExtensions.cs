@@ -98,15 +98,15 @@ public sealed class WebSessionHandler : SessionHandler
     public async Task HandleGuiRequestAsync(HttpContext context, Func<Task> next)
     {
         var path = context.Request.Path;
-        var loop = SessionLoop;
-        
-        if (loop != null && context.WebSockets.IsWebSocketRequest && path == "/ws")
+        // var loop = SessionLoop;    NOTE!  MUST NOT capture to var. If captured GC cannot collect
+
+        if (SessionLoop != null && context.WebSockets.IsWebSocketRequest && path == "/ws")
         {
             try
             {
                 var acceptContext = CreateWebSocketAcceptContext();
                 using var webSocket = await context.WebSockets.AcceptWebSocketAsync(acceptContext);
-                var client = new WebSocketClient(webSocket, loop);
+                var client = new WebSocketClient(webSocket, SessionLoop);
                 await WebSocketClient.HandleClientSessionAsync(client, this, context.RequestAborted);
             }
             catch (Exception ex)
@@ -121,7 +121,8 @@ public sealed class WebSessionHandler : SessionHandler
             var fileName = path.Value.Substring(AssetResources.AssetsPath.Length + "/".Length);
             
             var response = context.Response;
-            if (loop != null && loop.resources.TryGetImageResource(fileName, out var image))
+
+            if (SessionLoop != null && SessionLoop.resources.TryGetImageResource(fileName, out var image))
             {
                 if (context.Request.Headers.IfNoneMatch == image.Etag) {
                     response.StatusCode = StatusCodes.Status304NotModified;
