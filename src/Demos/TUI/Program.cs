@@ -58,7 +58,7 @@ var loop = new SmSessionLoop(cpuBackend, new LoopOptions {
 var config = new AppConfig(loop);
 
 // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
-SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto);
+var client = SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto);
 
 // WebSocket browser sessions: this app hosts the page.  nuget: Friflo.SmGui.Http
 var webApp = HttpUtils.CreateWebApplication(new IPEndPoint(IPAddress.IPv6Any, 8080));
@@ -80,3 +80,4 @@ loop.UseTerminalTuiSessions(new IPEndPoint(IPAddress.IPv6Any, 9000));
 loop.Run(); // Blocks Main-Thread directly
 
 HttpUtils.Stop(webApp);
+client.Close();

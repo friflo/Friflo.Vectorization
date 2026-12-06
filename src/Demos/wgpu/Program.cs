@@ -18,12 +18,14 @@ webApp.UseWebSocketGuiSessions(config, new Uri("https://localhost:8080"));
 HttpUtils.Start(webApp);
 
 // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
-SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto);
+var client = SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto);
 
-WgpuRunner.Run("BasicGui",   backend => new Demos.BasicGui.BasicGuiApp(backend).  WithSessions(config));
-WgpuRunner.Run("BasicDraw",  backend => new Demos.BasicDraw.BasicDrawApp(backend).WithSessions(config));
+WgpuRunner.Run("Hello World",   backend => new Demos.HelloWorld.HelloGuiApp(backend).WithSessions(config));
+WgpuRunner.Run("BasicGui",      backend => new Demos.BasicGui.BasicGuiApp(backend).  WithSessions(config));
+WgpuRunner.Run("BasicDraw",     backend => new Demos.BasicDraw.BasicDrawApp(backend).WithSessions(config));
 
 HttpUtils.Stop(webApp);
+client.Close();
 
 
 public static class WgpuRunner
