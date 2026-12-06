@@ -167,25 +167,25 @@ public sealed partial class SmSessionLoop : IDisposable
         var firstLine       = payload.Span.IndexOf((byte)'\n');
         var args            = firstLine == -1 ? [] : GetArgs(payload.Span.Slice(0, firstLine));
 
-        var sessionTimer    = new SessionTimer(appTimer, client.sessionId);
-        var keys            = new SessionKeys(client.sessionId, default);
+        var sessionTimer    = new SessionTimer(appTimer, client.SessionId);
+        var keys            = new SessionKeys(client.SessionId, default);
         var session         = new TuiSession(client, keys, this, sessionTimer, TuiColorMode.RGB24);
         var viewSession     = new ViewSession(this, session, args, client, session.Backend, sessionTimer);
         viewFactory(viewSession);
         session.viewSession = viewSession;
         
-        AddSession(client.sessionId, session);
+        AddSession(client.SessionId, session);
         
         var msgStart    = firstLine == -1 ? 0 : firstLine + 1;
         firstPayload    = payload.GetMemory(msgStart);
         
-        SessionsChanged?.Invoke(new SessionsChangedArgs(client.sessionId, SessionsChangedType.Added));
+        SessionsChanged?.Invoke(new SessionsChangedArgs(client.SessionId, SessionsChangedType.Added));
         return session;
     }
 
     private GuiSession CreateGuiSession(SmClient client, out Memory<byte> firstPayload)
     {
-        var sessionId       = client.sessionId;
+        var sessionId       = client.SessionId;
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
         var sessionGuid     = useSecureSessionGuids ? new SessionGuid(Guid.NewGuid()) : new SessionGuid(sessionId.id);
         var keys            = new SessionKeys(sessionId, sessionGuid);
@@ -194,11 +194,11 @@ public sealed partial class SmSessionLoop : IDisposable
         viewFactory(viewSession);
         session.viewSession = viewSession;
         
-        AddSession(client.sessionId, session);
+        AddSession(client.SessionId, session);
         
         firstPayload    = default;
         
-        SessionsChanged?.Invoke(new SessionsChangedArgs(client.sessionId, SessionsChangedType.Added));
+        SessionsChanged?.Invoke(new SessionsChangedArgs(client.SessionId, SessionsChangedType.Added));
         return session;
     }
     
@@ -208,7 +208,7 @@ public sealed partial class SmSessionLoop : IDisposable
             return localSession;
         }
         var client          = new LocalClient(this);
-        var sessionId       = client.sessionId;
+        var sessionId       = client.SessionId;
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
         var sessionGuid     = useSecureSessionGuids ? new SessionGuid(Guid.NewGuid()) : new SessionGuid(sessionId.id);
         var keys            = new SessionKeys(sessionId, sessionGuid);
@@ -216,9 +216,9 @@ public sealed partial class SmSessionLoop : IDisposable
         var viewSession     = new ViewSession(this, session, [], client, localBackend, sessionTimer);
         session.viewSession = viewSession;
         
-        AddSession(client.sessionId, session);
+        AddSession(client.SessionId, session);
        
-        SessionsChanged?.Invoke(new SessionsChangedArgs(client.sessionId, SessionsChangedType.Added));
+        SessionsChanged?.Invoke(new SessionsChangedArgs(client.SessionId, SessionsChangedType.Added));
         return localSession = viewSession;
     }
 

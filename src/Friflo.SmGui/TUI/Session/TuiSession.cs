@@ -50,7 +50,7 @@ internal sealed partial class TuiSession : SmSession
         var loopBackend     = loop.cpuBackend;
         cpuBackend          = client is ConsoleClient ? loopBackend : new CpuBackend(loopBackend.backendName, loopBackend);
         
-        tuiBatch            = cpuBackend.CreateTuiBatch(colorMode, client.sessionId, timer, client.UiType);
+        tuiBatch            = cpuBackend.CreateTuiBatch(colorMode, client.SessionId, timer, client.UiType);
         action              = new TuiClientAction(client);
         cpuBackend.SetClientActions(action);
         tuiBatch.session    = this;
@@ -63,7 +63,7 @@ internal sealed partial class TuiSession : SmSession
     internal override GuiReplay CreateReplay()
     {
         var replayBackend   = new CpuBackend("Replay", cpuBackend.Assets);
-        var replayBatch     = replayBackend.CreateTuiBatch(colorMode, client.sessionId);
+        var replayBatch     = replayBackend.CreateTuiBatch(colorMode, client.SessionId);
         return new GuiReplay(replayBackend, replayBatch, this);
     }
     

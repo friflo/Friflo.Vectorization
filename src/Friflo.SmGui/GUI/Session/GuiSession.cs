@@ -50,7 +50,7 @@ internal sealed partial class GuiSession : SmSession
     {
         shared              = loop.guiShared;
         guiBackend          = new GuiBackend(loop.cpuBackend, loop.guiShared, keys);
-        guiBatch            = guiBackend.CreateBatch(client.sessionId, timer, client.UiType);
+        guiBatch            = guiBackend.CreateBatch(client.SessionId, timer, client.UiType);
         guiBackend.SetClientActions(new GuiClientAction(client));
         guiBatch.session    = this;
         

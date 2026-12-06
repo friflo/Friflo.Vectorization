@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Hide = System.Diagnostics.DebuggerHiddenAttribute;
 
+// ReSharper disable ConvertToAutoPropertyWithPrivateSetter
 // ReSharper disable MemberCanBeProtected.Global
 // ReSharper disable ConvertIfStatementToReturnStatement
 // ReSharper disable UnusedMember.Global
@@ -64,19 +65,29 @@ internal struct SendQueueState
 
 public abstract class SmClient
 {
-    private             SendQueueState  queueState;
-    public    readonly  SessionId       sessionId;
-    internal            SmEventQueue?   eventQueue;
+    public      SessionId       SessionId => sessionId;
+    private     SendQueueState  queueState;
+    internal    SmEventQueue?   eventQueue;
+    private     SessionId       sessionId;
 
-    public   override   string          ToString() => $"session: {sessionId}";
+    public override string      ToString() => $"session: {sessionId}";
 
     private static int _sessionSeq;
     
     protected SmClient(SmSessionLoop loop) {
         eventQueue      = loop.eventQueue;
         var id          = Interlocked.Increment(ref _sessionSeq);
-        this.sessionId  = new SessionId(id);
+        sessionId       = new SessionId(id);
     }
+    
+    internal void NewSession(SmSessionLoop loop) {
+        queueState      = default;
+        pendingEvents   = 0;
+        eventQueue      = loop.eventQueue;
+        var id          = Interlocked.Increment(ref _sessionSeq);
+        sessionId       = new SessionId(id);
+    }
+    
     
     /// <summary>
     /// Tries to enqueue an app event without blocking.<br/>
@@ -84,9 +95,9 @@ public abstract class SmClient
     /// The method is thread-safe and can be called from any thread.
     /// </summary>
     /// <returns>True if the event was queued; false if it was dropped due to backpressure.</returns>
-    public bool TryEnqueueAppEvent(LoopEventType type, object? state, Payload payload)
+    public bool TryEnqueueAppEvent(LoopEventType type, object? state, Payload payload, int data = 0)
     {
-        return eventQueue?.TryEnqueueEvent(null, default, type, state, payload, 0) ?? false;
+        return eventQueue?.TryEnqueueEvent(null, default, type, state, payload, data) ?? false;
     }
 
     /// <summary>
@@ -148,4 +159,5 @@ public abstract class SmClient
     /// E.g. like <c>WebSocketClient</c> created within <c>KestrelHttpServer</c>.
     /// </summary>
     public             abstract  void           Dispose();
+    public             virtual   void           Reset() { }
 }
