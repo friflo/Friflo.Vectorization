@@ -4,6 +4,8 @@
 using System;
 using System.Linq;
 using System.Net.WebSockets;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
@@ -55,14 +57,16 @@ internal sealed class SignalSocketHandler
         {
             try
             {
-                var acceptContext = CreateWebSocketAcceptContext();
+                var acceptContext   = CreateWebSocketAcceptContext();
                 using var webSocket = await context.WebSockets.AcceptWebSocketAsync(acceptContext);
                 
-                var id = Interlocked.Increment(ref connectionId);
-                var contextConn  = context.Connection;
-                
-                var connection  = $"{id}|{contextConn.RemoteIpAddress?.ToString()}:{contextConn.RemotePort}";
-                var peer        = new SmSignalPeer(webSocket, connection);
+                var id                  = Interlocked.Increment(ref connectionId);
+                var remoteEndpoint      = GetRemoteEndpoint(context.Connection);
+                var remoteHash          = ShortSha256Hex(remoteEndpoint, 16);
+                var remoteIdEndpoint    = $"{id}|{remoteEndpoint}";
+                var connection          = $"{id}|{remoteHash}";
+                Console.WriteLine($"Web client:   {remoteIdEndpoint}  -  {connection}");
+                var peer            = new SmSignalPeer(webSocket, connection, remoteIdEndpoint);
                 var ct = context.RequestAborted;
                 await HandlePeerSessionAsync(peer, signaling, ct);
             }
@@ -74,6 +78,16 @@ internal sealed class SignalSocketHandler
             return;
         }
         await next();
+    }
+    
+    private static string GetRemoteEndpoint(ConnectionInfo info) {
+        return $"[{info.RemoteIpAddress?.ToString()}]:{info.RemotePort}";
+    }
+    
+    private static string ShortSha256Hex(string input, int hexLength)
+    {
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
+        return Convert.ToHexString(hash)[..hexLength];
     }
     
     private static async Task HandlePeerSessionAsync(SmSignalPeer peer, SmSignaling signaling, CancellationToken cancellationToken)
@@ -112,14 +126,18 @@ internal sealed class SignalSocketHandler
         }
         finally
         {
+            var setDirty = signaling.clients.TryRemove(peer.connection, out _);
+            var app = signaling.apps.Values.FirstOrDefault(app => app.peer == peer);
+            if (app != null) {
+                Console.WriteLine($"App offline:  {peer.remoteEndpoint}  -  '{app.name}'");
+                app.online  = false;
+                setDirty    = true;
+            }
+            if (setDirty) {
+                signaling.SetDirty();
+            }
             // Ensure socket resources are cleaned up when the loop exits
-            if (peer.webSocket.State is WebSocketState.Open or WebSocketState.Aborted)
-            {
-                var app = signaling.apps.Values.FirstOrDefault(app => app.peer == peer);
-                if (app != null) {
-                    app.online = false;
-                    signaling.SetDirty();
-                }
+            if (peer.webSocket.State is WebSocketState.Open or WebSocketState.Aborted) {
                 peer.webSocket.Dispose();
             }
         }

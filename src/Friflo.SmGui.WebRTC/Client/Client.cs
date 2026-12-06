@@ -104,6 +104,26 @@ public sealed partial class SmSignalingClient : SessionHandler
         return signalingClient;
     }
     
+    public void Close()
+    {
+        var webSocket = clientWebSocket;
+        if (webSocket == null) {
+            return;
+        }
+        clientWebSocket = null;
+        // Fire-and-forget close handshake so the caller thread never blocks.
+        _ = Task.Run(async () => {
+            try {
+                using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+                await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "", cts.Token).ConfigureAwait(false);
+            } catch {
+                webSocket.Abort();
+            } finally {
+                webSocket.Dispose();
+            }
+        });
+    }
+    
     
     private void SessionsChanged(SessionsChangedArgs args)
     {

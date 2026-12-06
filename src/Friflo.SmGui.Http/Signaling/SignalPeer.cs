@@ -17,15 +17,17 @@ public sealed class SmSignalPeer
     public   readonly   DateTime        registered;
     public   readonly   string          connection;
     internal readonly   WebSocket       webSocket;
+    internal readonly   string          remoteEndpoint;
     
     public   override   string      ToString() => $"{(connectApp == null ? "App" : "Client")}  conn: {connection}";
     
 
-    internal SmSignalPeer(WebSocket webSocket, string connection)
+    internal SmSignalPeer(WebSocket webSocket, string connection, string remoteEndpoint)
     {
-        this.webSocket  = webSocket;
-        this.connection = connection;
-        registered      = DateTime.Now;
+        this.webSocket      = webSocket;
+        this.connection     = connection;
+        this.remoteEndpoint = remoteEndpoint;
+        registered          = DateTime.Now;
     }
     
     internal async Task SendAsync(ReadOnlyMemory<byte> payload, CancellationToken cancellationToken = default)

@@ -107,7 +107,7 @@ public sealed class SmSignaling
                         instance = $"{++instanceSeq}";
                     }
                     var appId = instance == null ? app : $"{app}.{instance}";
-                    Console.WriteLine($"Register app: '{appId}'");
+                    Console.WriteLine($"Register app: {peer.remoteEndpoint}  -  '{appId}'");
                     var signalApp = peer.app = new SmSignalApp(peer, appId, $"?app={appId}");
                     apps[appId] = signalApp;
                     SetAppSessionCount(peer, message);
