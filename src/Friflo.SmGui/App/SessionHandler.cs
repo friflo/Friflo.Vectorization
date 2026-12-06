@@ -26,6 +26,7 @@ public class SessionHandler
     internal void AddSessionLoop(SmSessionLoop loop)
     {
         sessionLoop = loop;
+        loop.SessionsChanged += OnSessionsChanged;
         foreach (var client in clients.Keys) {
             client.NewSession(loop);
             client.TryEnqueueAppEvent(LoopEventType.WebsocketConnected, client, default, (int)ConnectType.ReuseClient);
@@ -37,6 +38,7 @@ public class SessionHandler
     /// </summary>
     internal void RemoveSessionLoop()
     {
+        sessionLoop?.SessionsChanged -= OnSessionsChanged;
         sessionLoop = null;
         foreach (var client in clients.Keys) {
             client.TryEnqueueSessionEvent(LoopEventType.WebsocketDisconnected, default);
@@ -51,6 +53,8 @@ public class SessionHandler
         }
         clients.Clear();
     }
+    
+    protected virtual void OnSessionsChanged(SessionsChangedArgs args) { }
 }
 
 internal enum ConnectType

@@ -37,7 +37,22 @@ public sealed partial class SmSignalingClient : SessionHandler
         
     private SmSignalingClient(SmSessionLoop? loop) : base(loop)
     {
-        loop?.SessionsChanged += SessionsChanged;
+        loop?.SessionsChanged += SendSessionsChanged;
+    }
+    
+    protected override void OnSessionsChanged(SessionsChangedArgs args) {
+        SendSessionsChanged(args);
+    }
+    
+    private void SendSessionsChanged(SessionsChangedArgs args)
+    {
+        var loop = SessionLoop;
+        if (loop == null || clientWebSocket == null) {
+            return;
+        }
+        var msg     = new SignalMessage{ type = "stats", app = loop.Config.AppId, sessions = loop.SessionCount };
+        var payload = JsonSerializer.SerializeToUtf8Bytes(msg, ApiJson.Default.SignalMessage);
+        _ =  clientWebSocket.SendAsync(payload, WebSocketMessageType.Text, true, CancellationToken.None);
     }
     
     private static string? GetQueryValue(Uri uri, string key)
@@ -126,19 +141,6 @@ public sealed partial class SmSignalingClient : SessionHandler
         // close session after signaling socket. They are not that important
         CloseSessions();
     }
-    
-    
-    private void SessionsChanged(SessionsChangedArgs args)
-    {
-        var loop = SessionLoop;
-        if (loop == null) {
-            return;
-        }
-        var msg     = new SignalMessage{ type = "stats", app = loop.Config.AppId, sessions = loop.SessionCount };
-        var payload = JsonSerializer.SerializeToUtf8Bytes(msg, ApiJson.Default.SignalMessage);
-        _ =  clientWebSocket?.SendAsync(payload, WebSocketMessageType.Text, true, CancellationToken.None);
-    }
-    
     
     // .ConfigureAwait(false)  required to prevent blocking Connect()
     public async Task<string?> ConnectAsync(Uri uri, string app, AppIdType appIdType, CancellationToken cancellationToken = default)
@@ -243,5 +245,5 @@ public sealed partial class SmSignalingClient : SessionHandler
         while (!result.EndOfMessage);
         
         return result;
-    }  
+    }
 }
