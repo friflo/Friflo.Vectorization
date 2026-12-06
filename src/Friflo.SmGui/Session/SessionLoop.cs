@@ -144,7 +144,7 @@ public sealed partial class SmSessionLoop : IDisposable
         eventQueue.ExitLoop();
         
         foreach (var session in sessions.Values) {
-            session.client.Dispose();
+            session.client.ResetSession();
         }
         concurrentSessions.Clear();
         sessions.Clear();
@@ -183,7 +183,7 @@ public sealed partial class SmSessionLoop : IDisposable
         return session;
     }
 
-    private GuiSession CreateGuiSession(SmClient client, out Memory<byte> firstPayload)
+    private GuiSession CreateGuiSession(SmClient client, ConnectType connectType, out Memory<byte> firstPayload)
     {
         var sessionId       = client.SessionId;
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
@@ -198,6 +198,9 @@ public sealed partial class SmSessionLoop : IDisposable
         
         firstPayload    = default;
         
+        if (connectType == ConnectType.ReuseClient) {
+            client.SendCommand(new SmSendCommand("init-gui"));
+        }
         SessionsChanged?.Invoke(new SessionsChangedArgs(client.SessionId, SessionsChangedType.Added));
         return session;
     }

@@ -42,6 +42,11 @@ internal sealed class WebSocketClient : SmClient
         webSocket    = null;
     }
     
+    protected override void ResetSession() {
+        doubleBuffer?.ResetBuffer();
+        base.ResetSession();
+    }
+    
     public override UiType UiType => UiType.WebGui;
 
     protected override async ValueTask<int> SendAsync(SmSendMessage message, CancellationToken cancellationToken)
@@ -164,14 +169,15 @@ internal sealed class WebSocketClient : SmClient
         }
     }
 
-    internal static async Task HandleClientSessionAsync(WebSocketClient client, CancellationToken cancellationToken)
+    internal static async Task HandleClientSessionAsync(WebSocketClient client, SessionHandler handler, CancellationToken cancellationToken)
     {
         client.TryEnqueueAppEvent(LoopEventType.WebsocketConnected, client, default);
 
         // Run independent receive and send loops concurrently
         Task receiveLoop = client.ReceiveLoopAsync(cancellationToken);
         Task sendLoop    = client.SendLoopAsync   (cancellationToken);
-
+        
+        client.AddSessionHandler(handler);
         try
         {
             // Wait until either loop finishes (due to disconnection or error)
@@ -183,6 +189,7 @@ internal sealed class WebSocketClient : SmClient
         }
         finally
         {
+            client.RemoveSessionHandler(handler);
             // Guaranteed to run even if the browser tab was force-closed
             client.Dispose();
             client.TryEnqueueSessionEvent(LoopEventType.WebsocketDisconnected, default);

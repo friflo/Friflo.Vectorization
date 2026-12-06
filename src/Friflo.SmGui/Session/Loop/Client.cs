@@ -80,6 +80,21 @@ public abstract class SmClient
         sessionId       = new SessionId(id);
     }
     
+    protected void AddSessionHandler(SessionHandler handler) {
+        handler.clients.TryAdd(this, true);
+    }
+    
+    protected void RemoveSessionHandler(SessionHandler handler) {
+        handler.clients.TryRemove(this, out _);
+    }
+    
+    protected internal virtual void ResetSession() {
+        queueState      = default;
+        pendingEvents   = 0;
+        eventQueue      = null;
+        sessionId       = default;
+    }
+    
     internal void NewSession(SmSessionLoop loop) {
         queueState      = default;
         pendingEvents   = 0;
@@ -159,5 +174,4 @@ public abstract class SmClient
     /// E.g. like <c>WebSocketClient</c> created within <c>KestrelHttpServer</c>.
     /// </summary>
     public             abstract  void           Dispose();
-    public             virtual   void           Reset() { }
 }

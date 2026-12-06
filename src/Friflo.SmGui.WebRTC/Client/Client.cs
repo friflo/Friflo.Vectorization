@@ -30,24 +30,13 @@ public enum AppIdType
     Fixed
 }
 
-public sealed partial class SmSignalingClient : ISessionHandler
+public sealed partial class SmSignalingClient : SessionHandler
 {
-    private SmSessionLoop?      sessionLoop;
     private ClientWebSocket?    clientWebSocket;
         
-    private SmSignalingClient(SmSessionLoop? loop)
+    private SmSignalingClient(SmSessionLoop? loop) : base(loop)
     {
-        sessionLoop = loop;
         loop?.SessionsChanged += SessionsChanged;
-    }
-    
-    // --- ISessionHandler
-    public void RemoveSessionLoop() {
-        sessionLoop = null;
-    }
-    
-    public void AddSessionLoop(SmSessionLoop loop) {
-        sessionLoop = loop;
     }
     
     private static string? GetQueryValue(Uri uri, string key)
@@ -117,7 +106,7 @@ public sealed partial class SmSignalingClient : ISessionHandler
     
     private void SessionsChanged(SessionsChangedArgs args)
     {
-        var loop = sessionLoop;
+        var loop = SessionLoop;
         if (loop == null) {
             return;
         }
@@ -135,14 +124,14 @@ public sealed partial class SmSignalingClient : ISessionHandler
         // Connect to the specified signaling server URL
         await clientWebSocket.ConnectAsync(uri, cancellationToken).ConfigureAwait(false);
         
-        int sessionCount = sessionLoop?.SessionCount ?? 0;
+        int sessionCount = SessionLoop?.SessionCount ?? 0;
         var idType      = appIdType == AppIdType.Auto ? "auto" : null;
         var msg         = new SignalMessage{ type = "register", app = app, sdpOrCandidate = idType, sessions = sessionCount };
         byte[] payload  = JsonSerializer.SerializeToUtf8Bytes(msg, ApiJson.Default.SignalMessage);
 
         await clientWebSocket.SendAsync(payload, WebSocketMessageType.Text, true, cancellationToken).ConfigureAwait(false);
         
-        var result = await ReadChunksAsync(clientWebSocket, cancellationToken).ConfigureAwait(false);;
+        var result = await ReadChunksAsync(clientWebSocket, cancellationToken).ConfigureAwait(false);
         
         if (result.MessageType != WebSocketMessageType.Text) {
             throw new InvalidOperationException($"expect Text message. was {result.MessageType}");

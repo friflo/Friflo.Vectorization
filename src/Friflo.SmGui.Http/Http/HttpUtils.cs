@@ -84,7 +84,9 @@ public static class HttpUtils
     public static void Stop(WebApplication webApp)
     {
         Task.Run(() => {
-            return webApp.StopAsync();
+            // force-disconnect all clients.
+            using var disconnectCts = CancellationTokenSource.CreateLinkedTokenSource(webApp.Lifetime.ApplicationStopping);
+            return webApp.StopAsync(disconnectCts.Token);
         }).GetAwaiter().GetResult();
     }
     

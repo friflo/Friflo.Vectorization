@@ -40,6 +40,7 @@ internal sealed partial class GuiSession : SmSession
     private             ulong               lastSendBufferHash;
     private             int                 canvasWidth         = 500;
     private             int                 canvasHeight        = 300;
+    private             int                 processCount;
     // --- changes
     private readonly    List<int>           clientQuadList      = [];
     private             bool                sendDiffs           = true;
@@ -78,6 +79,7 @@ internal sealed partial class GuiSession : SmSession
     
     private SmSendMessage BuildMessage(in AssetResources resources)
     {
+        processCount++;
         guiBatch.DrawCommandList();
 
         var usedTextures    = clientTextures;
@@ -108,11 +110,14 @@ internal sealed partial class GuiSession : SmSession
         // case sendDiffs == false: -1     case sendDiffs == true: vertex count of full frame
         var diffVertexCount =  -1;
         
-        var sendMode = client.GetSendMode(500_000, 300);
+        var firstMsg = processCount == 1;
+        var sendMode = firstMsg ? SmSendMessageMode.DropUnsent : client.GetSendMode(500_000, 300);
         sendDiffs    = sendMode == SmSendMessageMode.Queue;
         if (sendDiffs) {
             diffVertexCount = vertices.Length;
             vertices = CalcVerticesDiff(vertices);
+        } else if (firstMsg) {
+            CalcVerticesDiff(vertices);
         }
         var changes = CollectionsMarshal.AsSpan(shared.changeList);
         

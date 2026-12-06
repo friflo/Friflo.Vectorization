@@ -44,7 +44,7 @@ public class AppConfig : IAppConfig
     public  string                  WebRtcAppUrl    { get; private set; }
 
 #region private fields
-    internal readonly   List<ISessionHandler>   list = [];
+    internal readonly   List<SessionHandler>    list = [];
     public   readonly   SmSessionLoop?          sessionLoop;
 #endregion
 
@@ -70,7 +70,7 @@ public class AppConfig : IAppConfig
         }
     }
     
-    public void Add(ISessionHandler sessionHandler)
+    public void Add(SessionHandler sessionHandler)
     {
         if (sessionLoop != null) {
             return;
@@ -84,18 +84,4 @@ public class AppConfig : IAppConfig
             handler.RemoveSessionLoop();
         }
     }
-}
-
-public interface ISessionHandler
-{
-    /// <summary>
-    /// Adds the <see cref="SmGuiApp.SessionLoop"/> to the session handler after the <see cref="SmGuiApp"/> is created.<br/>
-    /// To remove a <see cref="SmSessionLoop"/> call <see cref="RemoveSessionLoop"/>
-    /// </summary>
-    public void AddSessionLoop(SmSessionLoop loop);
-    
-    /// <summary>
-    /// Removes the <see cref="SmSessionLoop"/> added with <see cref="AddSessionLoop"/>
-    /// </summary>
-    public void RemoveSessionLoop();
 }

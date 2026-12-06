@@ -46,7 +46,7 @@ public sealed partial class SmSignalingClient
         if (!sessions.TryRemove(connection, out _)) {
             return;
         }
-        int sessionCount = sessionLoop?.SessionCount ?? 0;
+        int sessionCount = SessionLoop?.SessionCount ?? 0;
         var msg     = new SignalMessage("close", null, connection, null, sessionCount);
         var payload = JsonSerializer.SerializeToUtf8Bytes(msg, ApiJson.Default.SignalMessage);
         if (webSocket.State == WebSocketState.Open) {
@@ -56,7 +56,7 @@ public sealed partial class SmSignalingClient
     
     private async Task ProcessOffer(WebSocket webSocket, SignalMessage message)
     {
-        var loop = sessionLoop;
+        var loop = SessionLoop;
         if (loop == null) {
             return;
         }

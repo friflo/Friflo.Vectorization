@@ -1,6 +1,7 @@
 // @ts-check
 // app-events.js
 import { socket } from './socket.js';
+import { canvas } from './app.js';
 
 let boundCanvas = null;
 
@@ -346,6 +347,9 @@ export function invokeAction(data) {
         case "copy-to-clipboard":
             const text = data.substring("copy-to-clipboard|".length);
             const _ = copyToClipboard(text);
+            break;
+        case "init-gui":
+            sendInitGui(canvas);
             break;
     }
 }

@@ -67,6 +67,11 @@ public sealed class WsDoubleBuffer : IDisposable
         this.client = client;
     }
     
+    public void ResetBuffer() {
+        frontBuffer.Clear();
+        backBuffer.Clear();
+    }
+    
     public void Dispose()
     {
         client      = null!;

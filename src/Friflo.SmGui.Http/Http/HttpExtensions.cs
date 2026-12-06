@@ -65,21 +65,10 @@ public static class SmGuiHttpExtensions
     }
 }
 
-public sealed class WebSessionHandler : ISessionHandler
+public sealed class WebSessionHandler : SessionHandler
 {
-    private SmSessionLoop? sessionLoop;
-
-    public WebSessionHandler(SmSessionLoop? loop) {
-        sessionLoop = loop;
-    }
-    
-    public void RemoveSessionLoop() {
-        sessionLoop = null;
-    }
-    
-    public void AddSessionLoop(SmSessionLoop loop) {
-        sessionLoop = loop;
-    }
+    public WebSessionHandler(SmSessionLoop? loop) : base(loop)
+    { }
     
     private static WebSocketAcceptContext CreateWebSocketAcceptContext()
     {
@@ -109,7 +98,7 @@ public sealed class WebSessionHandler : ISessionHandler
     public async Task HandleGuiRequestAsync(HttpContext context, Func<Task> next)
     {
         var path = context.Request.Path;
-        var loop = sessionLoop;
+        var loop = SessionLoop;
         
         if (loop != null && context.WebSockets.IsWebSocketRequest && path == "/ws")
         {
@@ -118,7 +107,7 @@ public sealed class WebSessionHandler : ISessionHandler
                 var acceptContext = CreateWebSocketAcceptContext();
                 using var webSocket = await context.WebSockets.AcceptWebSocketAsync(acceptContext);
                 var client = new WebSocketClient(webSocket, loop);
-                await WebSocketClient.HandleClientSessionAsync(client, context.RequestAborted);
+                await WebSocketClient.HandleClientSessionAsync(client, this, context.RequestAborted);
             }
             catch (Exception ex)
             {
