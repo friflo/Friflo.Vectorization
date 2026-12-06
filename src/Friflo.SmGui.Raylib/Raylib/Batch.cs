@@ -54,16 +54,17 @@ public sealed class RaylibBatch : SmBatch
             Rlgl.TextureParameters(texture.TextureId, 0x2800, filter);
             Rlgl.TextureParameters(texture.TextureId, 0x2801, filter);
 
-            var vertexView  = cmd.vertexView;
-            var indexView   = cmd.indexView;
+            var vertexSpan  = vertices.Slice(cmd.vertexView.offset, cmd.vertexView.length);
+            var indexSpan   = indices. Slice(cmd.indexView.offset,  cmd.indexView.length);
+            var indexLength = cmd.indexView.length;
 
             // TODO  could optimize performance with Rlgl.DrawVertexArrayElements() to minimize Rlgl calls from N to 1
             Rlgl.Begin(DrawMode.Triangles);
-            for (int i = 0; i < indexView.length; i += 3) {
+            for (int i = 0; i < indexLength; i += 3) {
                 // Reverse triangle winding (0, 2, 1) to match rlgl front-face culling.
-                EmitVertex(vertices, vertexView.offset, indices[indexView.offset + i]);
-                EmitVertex(vertices, vertexView.offset, indices[indexView.offset + i + 2]);
-                EmitVertex(vertices, vertexView.offset, indices[indexView.offset + i + 1]);
+                EmitVertex(vertexSpan, indexSpan[i]);
+                EmitVertex(vertexSpan, indexSpan[i + 2]);
+                EmitVertex(vertexSpan, indexSpan[i + 1]);
             }
             Rlgl.End();
          
@@ -80,14 +81,14 @@ public sealed class RaylibBatch : SmBatch
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void EmitVertex(ReadOnlySpan<Vertex2D> vertices, int baseVertex, uint index)
+    private static void EmitVertex(ReadOnlySpan<Vertex2D> vertices, uint index)
     {
-        ref readonly var v = ref vertices[baseVertex + (int)index];
+        ref readonly var v = ref vertices[(int)index];
 
         // Pack color bytes directly into R, G, B, A for minimal overhead.
         uint packedColor = v.color;
-        byte r = (byte)(packedColor & 0xFF);
-        byte g = (byte)((packedColor >> 8) & 0xFF);
+        byte r = (byte) (packedColor        & 0xFF);
+        byte g = (byte)((packedColor >> 8)  & 0xFF);
         byte b = (byte)((packedColor >> 16) & 0xFF);
         byte a = (byte)((packedColor >> 24) & 0xFF);
         
