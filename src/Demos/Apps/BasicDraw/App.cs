@@ -5,7 +5,7 @@ namespace Demos.BasicDraw;
 
 public sealed class BasicDrawApp : SmGuiApp
 {
-    private  readonly   BasicDrawView   view;
+    private  readonly   BasicDrawView   localView;
     private  readonly   DemoResources   resources;
     
     public BasicDrawApp(SmGuiBackend backend) : base(backend)
@@ -16,7 +16,7 @@ public sealed class BasicDrawApp : SmGuiApp
             session.Timer.Enabled = true; // gui view has animation so enable 60 Hz timer
             return new BasicDrawView(resources, session);
         };
-        view = new BasicDrawView(resources, SessionLoop.CreateLocalSession());
+        localView = new BasicDrawView(resources, SessionLoop.CreateLocalSession());
     }
 
     public override void Dispose() {
@@ -26,6 +26,6 @@ public sealed class BasicDrawApp : SmGuiApp
     public override void RenderApp(SmBatch batch,  int width, int height)
     {
         SessionLoop.IterateSessions();
-        view.RenderGui(batch, width, height);
+        localView.RenderGui(batch, width, height);
     }
 }
