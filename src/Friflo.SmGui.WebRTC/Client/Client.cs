@@ -121,6 +121,14 @@ public sealed partial class SmSignalingClient : SessionHandler
         return signalingClient;
     }
     
+    /// <summary>
+    /// Closes the signaling WebSocket and blocks until closing and session cleanup complete.
+    /// </summary>
+    /// <remarks>
+    /// Close runs on a thread-pool thread to avoid SynchronizationContext deadlocks.<br/>
+    /// This is required on frameworks like WPF, MAUI, WinUI, Uno, Avalonia, ... because their
+    /// UI SynchronizationContext/Dispatcher can deadlock or throw re-entrancy errors when blocking synchronously.
+    /// </remarks>
     public void Close()
     {
         var webSocket = clientWebSocket;
@@ -129,7 +137,7 @@ public sealed partial class SmSignalingClient : SessionHandler
         }
         clientWebSocket = null;
         // Fire-and-forget close handshake so the caller thread never blocks.
-        _ = Task.Run(async () => {
+        Task.Run(async () => {
             try {
                 using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
                 await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "", cts.Token).ConfigureAwait(false);
@@ -138,7 +146,7 @@ public sealed partial class SmSignalingClient : SessionHandler
             } finally {
                 webSocket.Dispose();
             }
-        });
+        }).GetAwaiter().GetResult();
         
         // close session after signaling socket. They are not that important
         CloseSessions();
