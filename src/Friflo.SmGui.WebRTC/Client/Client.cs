@@ -33,7 +33,9 @@ public enum AppIdType
 
 public sealed partial class SmSignalingClient : SessionHandler
 {
-    private ClientWebSocket?    clientWebSocket;
+    private     ClientWebSocket?    clientWebSocket;
+    internal    SmSessionLoop?      GetSessionLoop() => SessionLoop;
+
         
     private SmSignalingClient(SmSessionLoop? loop) : base(loop)
     {

@@ -16,13 +16,13 @@ namespace Friflo.SmGui.WebRTC;
 
 internal sealed class WebRtcChannel
 {
-    private readonly    DataChannel     dataChannel;
-    private readonly    SessionHandler  sessionHandler;
+    private readonly    DataChannel         dataChannel;
+    private readonly    SmSignalingClient   signalingClient;
 
-    internal WebRtcChannel(DataChannel dataChannel, SessionHandler sessionHandler)
+    internal WebRtcChannel(DataChannel dataChannel, SmSignalingClient signalingClient)
     {
-        this.dataChannel    = dataChannel;
-        this.sessionHandler = sessionHandler;
+        this.dataChannel        = dataChannel;
+        this.signalingClient    = signalingClient;
         // dataChannel.maxPacketLifeTime = 1;
         // dataChannel.maxRetransmits = 0;
         dataChannel.onmessage   += OnMessage;
@@ -51,7 +51,7 @@ internal sealed class WebRtcChannel
         }
         var assetName = path.Substring(AssetResources.AssetsPath.Length + "/".Length);
         
-        var loop = sessionHandler.SessionLoop;
+        var loop = signalingClient.GetSessionLoop();
         if (loop != null && loop.resources.TryGetImageResource(assetName, out var image)) {
             var body = image.GetAsPng();
             SendResponse(apiRequest.requestId, 200, "image/png", body);

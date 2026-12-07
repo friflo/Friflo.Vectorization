@@ -11,7 +11,7 @@ namespace Friflo.SmGui;
 
 public class SessionHandler
 {
-    public              SmSessionLoop?                          SessionLoop => sessionLoop;
+    protected           SmSessionLoop?                          SessionLoop => sessionLoop;
     private             SmSessionLoop?                          sessionLoop;
     internal  readonly  ConcurrentDictionary<SmClient, bool>    clients     = [];
  
