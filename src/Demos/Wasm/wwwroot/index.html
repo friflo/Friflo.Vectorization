@@ -45,7 +45,7 @@
         
         // --- Run C# WASM App
         function onAppStarted(appId) {
-          document.getElementById("webrtc-client").href = `https://localhost:8081/?app=${appId}`;
+          document.getElementById("webrtc-client").href = `https://smgui.runasp.net/?app=${appId}`;
           document.getElementById("state").innerText    = "app started";
         }
         Object.defineProperty(globalThis, "onAppStarted", { set: onAppStarted, configurable: true });

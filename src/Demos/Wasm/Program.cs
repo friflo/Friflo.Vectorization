@@ -22,10 +22,9 @@ internal static class Program
         };
 
         // Create one session loop per App
-        var loop = SmSessionLoop.Create(new LoopOptions {
-            Backend     = cpuBackend,
+        var loop = new SmSessionLoop(cpuBackend) {
             ViewFactory = session => new TestGuiView(session)
-        });
+        };
         
         var config = new AppConfig(loop);
         await SmSignalingClient.ConnectAsync(config, new Uri(SignalingServer.Url), AppIdType.Auto);
