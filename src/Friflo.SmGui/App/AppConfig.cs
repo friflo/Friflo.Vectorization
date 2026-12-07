@@ -57,7 +57,8 @@ public class AppConfig : IAppConfig
         WebRtcAppUrl    = "error: Signaling client not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs";
     }
     
-    public void SetWebAppUrl(Uri uri) {
+    public void SetWebAppUrl(Uri uri)
+    {
         WebAppUrl = $"{uri.Scheme}://{uri.Host}:{uri.Port}";
     }
     
@@ -66,7 +67,7 @@ public class AppConfig : IAppConfig
         if (appId == null) {
             WebRtcAppUrl = uri.ToString();
         } else {
-            WebRtcAppUrl = $"{uri.Scheme}://{uri.Host}:{uri.Port}/?app={appId}";    
+            WebRtcAppUrl = $"{uri.Scheme}://{uri.Host}:{uri.Port}/?app={appId}";
         }
     }
     
