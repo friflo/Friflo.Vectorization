@@ -10,8 +10,10 @@ To run the WASM app as PWA (Progressive Web App) add the `manifest.webmanifest` 
 
 ### WASM-AOT Build
 
+delete folders: `bin` and `obj`
 ```shell
-cd src/Test-Wasm/
+cd src/Demos/Wasm
+dotnet restore
 dotnet publish -c Release
 ```
 
