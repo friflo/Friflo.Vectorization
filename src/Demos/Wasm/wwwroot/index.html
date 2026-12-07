@@ -26,9 +26,12 @@
     <!-- <link rel="manifest" href="manifest.webmanifest"> --> <!-- uncomment to run as PWA -->
 </head>
 <body>
-    <h1>Test-Wasm IL/AOT</h1>
-    <p id="state">.NET starting ...</p>    
-    <a id="webrtc-client" target="_blank">WebRTC client</a>
+    <h2>SmGui Wasm Demo</h2>
+    <p id="state">status: .NET starting ...</p>
+    <p id="appId">app: ...</p>
+    <p>Build IL/AOT Release+Trimming. See: <a href="https://github.com/friflo/Friflo.Vectorization/tree/main/src/Demos/Wasm">GitHub README</a></p>
+    <p>Connect via <a id="webrtc-client" target="_blank">WebRTC client</a></p>
+    
 
     <script type="module">
         if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
@@ -46,7 +49,9 @@
         // --- Run C# WASM App
         function onAppStarted(appId) {
           document.getElementById("webrtc-client").href = `https://smgui.runasp.net/?app=${appId}`;
-          document.getElementById("state").innerText    = "app started";
+          document.getElementById("state").innerText    = `status: app started`;
+          document.getElementById("appId").innerText    = `app: ${appId}`;
+          document.title                                = `[app] ${appId}`;
         }
         Object.defineProperty(globalThis, "onAppStarted", { set: onAppStarted, configurable: true });
         
