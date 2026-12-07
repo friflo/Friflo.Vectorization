@@ -22,22 +22,27 @@
         body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
                background: var(--bg); color: var(--text); }
         a    { text-decoration: none; color: var(--link); }
+
+        .status { display: inline-grid; grid-template-columns: auto 1fr; gap: 1px 8px; font: 13px/1.25 monospace; }
+        .status span:nth-child(odd) { opacity: .65; }
     </style>
     <!-- <link rel="manifest" href="manifest.webmanifest"> --> <!-- uncomment to run as PWA -->
 </head>
 <body>
     <h2>SmGui Demo</h2>
-    <p id="demo">demo: ...</p>
-    <p id="state">status: .NET starting ...</p>
-    <p id="appId">app: ...</p>
-    <p id="sessions">sessions: 0</p>
-    <p>build: Wasm AOT, Release + Trimming.
-        GitHub: <a target="_blank" href="https://github.com/friflo/Friflo.Vectorization/tree/main/src/Demos/Wasm">README</a>
-    </p>
-    <p>Connect via <a id="webrtc-client" target="_blank">WebRTC client</a></p>
+    <div class="status">
+    <span>demo</span>       <span id="demo">_</span>
+    <span>status</span>     <span id="state">.NET starting ...</span>
+    <span>app</span>        <span id="appId">_</span>
+    <span>sessions</span>   <span id="sessions">0</span>
+    <span>build</span>      <span>Wasm AOT, Release + Trimming</span>
+    </div>
 
-    <p><a href="index.html">All Demos</a></p>
-    
+    <p>Connect via <a id="webrtc-client" target="_blank">WebRTC client</a></p>
+    <p>
+        <a href="index.html">All Demos</a> • 
+        <a target="_blank" href="https://github.com/friflo/Friflo.Vectorization/tree/main/src/Demos/Wasm">GitHub</a>
+    </p>
 
     <script type="module">
         if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
@@ -54,13 +59,13 @@
 
         const params = new URLSearchParams(window.location.search);
         const demo = params.get("demo") ?? "HelloWorld";
-        document.getElementById("demo").innerText    = `demo: ${demo}`;
+        document.getElementById("demo").innerText    = demo;
         
         // --- Run C# WASM App
         function onAppStarted(appId) {
           document.getElementById("webrtc-client").href = `https://smgui.runasp.net/?app=${appId}`;
-          document.getElementById("state").innerText    = `status: app started`;
-          document.getElementById("appId").innerText    = `app: ${appId}`;
+          document.getElementById("state").innerText    = `app started`;
+          document.getElementById("appId").innerText    = appId;
           document.title                                = `[app] ${appId}`;
         }
         function onSessionsChanged(sessionCount) {
