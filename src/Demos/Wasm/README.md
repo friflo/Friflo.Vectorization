@@ -1,4 +1,12 @@
-# Test-Wasm
+# Wasm Demo
+
+
+### GitHub Pages Demo
+
+Demo: https://friflo.github.io/Friflo.Vectorization/
+
+GitHub Actions: [deploy-wasm.yml](https://github.com/friflo/Friflo.Vectorization/blob/main/.github/workflows/deploy-wasm.yml)
+
 
 
 ### PWA Deployment
@@ -8,7 +16,7 @@ To run the WASM app as PWA (Progressive Web App) add the `manifest.webmanifest` 
 <link rel="manifest" href="manifest.webmanifest"> <!-- uncomment to run as PWA -->
 ```
 
-### WASM-AOT Build
+### Wasm AOT Build
 
 delete folders: `bin` and `obj`
 ```shell
@@ -26,6 +34,3 @@ Open WASM-AOT app in browser:
 https://localhost:5010/
 
 
-### GitHub Page Demo
-
-https://friflo.github.io/Friflo.Vectorization/

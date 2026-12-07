@@ -1,4 +1,4 @@
-name: Deploy Wasm to github.io
+name: Deploy Wasm Demo to github.io
 
 on:
   push:
