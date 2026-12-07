@@ -24,6 +24,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - name: Stamp service worker cache version
+        run: |
+          STAMP=$(TZ=Europe/Berlin date +%Y-%m-%d-%H%M)
+          sed -i "s/^const CACHE = '.*';/const CACHE = 'app-${STAMP}';/" src/Demos/Wasm/wwwroot/app-sw.js
+
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v5
         with:

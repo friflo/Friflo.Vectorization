@@ -45,8 +45,10 @@
     </p>
 
     <script type="module">
-        if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
-            navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+        if ('serviceWorker' in navigator) {
+            const hasManifest = Boolean(document.querySelector('link[rel="manifest"]'));
+            const swUrl = hasManifest ? './service-worker.js' : './app-sw.js';
+            navigator.serviceWorker.register(swUrl).catch(console.error);
         }
 
         import { dotnet }                   from './_framework/dotnet.js';
