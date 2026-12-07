@@ -29,14 +29,14 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Install wasm-tools workload
-        run: dotnet workload install wasm-tools
-
       - name: Restore dependencies
         run: dotnet restore
 
+      - name: Restore required workloads
+        run: dotnet workload restore
+
       - name: Publish Wasm project
-        run: dotnet publish src/Demos/Wasm -c Release -o ./publish
+        run: dotnet publish src/Demos/Wasm -c Release -o ./publish --no-restore
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
