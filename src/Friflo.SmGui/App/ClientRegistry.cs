@@ -19,6 +19,10 @@ public class ClientRegistry
         this.sessionLoop = sessionLoop;
     }
     
+    protected void AddToConfig(AppConfig config) {
+        config.Add(this);
+    }
+    
     internal void AttachSessionLoop(SmSessionLoop loop)
     {
         sessionLoop = loop;

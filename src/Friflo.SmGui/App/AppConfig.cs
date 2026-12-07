@@ -70,7 +70,7 @@ public class AppConfig : IAppConfig
         }
     }
     
-    public void Add(ClientRegistry clientRegistry)
+    internal void Add(ClientRegistry clientRegistry)
     {
         if (sessionLoop != null) {
             return;

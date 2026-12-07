@@ -38,8 +38,7 @@ public static class SmGuiHttpExtensions
 
         app.UseWebSockets();
         
-        var clientRegistry = new WebClientRegistry(config.sessionLoop);
-        config.Add(clientRegistry);
+        var clientRegistry = new WebClientRegistry(config);
         
         app.Use(clientRegistry.HandleGuiRequestAsync);
 
@@ -67,8 +66,11 @@ public static class SmGuiHttpExtensions
 
 public sealed class WebClientRegistry : ClientRegistry
 {
-    public WebClientRegistry(SmSessionLoop? loop) : base(loop)
-    { }
+    public WebClientRegistry(AppConfig config)
+        : base(config.sessionLoop)
+    {
+        AddToConfig(config);
+    }
     
     private static WebSocketAcceptContext CreateWebSocketAcceptContext()
     {

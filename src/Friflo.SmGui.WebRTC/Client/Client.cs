@@ -98,7 +98,7 @@ public sealed partial class SmSignalingClient : ClientRegistry
         var app = GetQueryValue(uri, "app")!;
         var finalAppId = signalingClient.ConnectAsync(wsUri, app, appIdType, cancellationToken).GetAwaiter().GetResult(); // stay on main thread
         
-        config.Add(signalingClient);
+        signalingClient.AddToConfig(config);
         config.SetWebRtcUrl(uri, finalAppId);
         
         _ = signalingClient.RunAsync();
@@ -113,7 +113,7 @@ public sealed partial class SmSignalingClient : ClientRegistry
         var app = GetQueryValue(uri, "app")!;
         var finalAppId = await signalingClient.ConnectAsync(wsUri, app, appIdType, cancellationToken);
         
-        config.Add(signalingClient);
+        signalingClient.AddToConfig(config);
         config.SetWebRtcUrl(uri, finalAppId);
         
         _ = signalingClient.RunAsync();
