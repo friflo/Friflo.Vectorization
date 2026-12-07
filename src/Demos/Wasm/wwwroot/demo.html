@@ -70,7 +70,7 @@
         // --- Run C# WASM App
         function onAppStarted(appId) {
           document.getElementById("webrtc-client").href = `https://smgui.runasp.net/?app=${appId}`;
-          document.getElementById("frameset").href      = `demo-frameset.html?app=${appId}`;
+          document.getElementById("frameset").href      = `demo-frameset.html?app=${appId}&rows=2&cols=2`;
           document.getElementById("state").innerText    = `app started`;
           document.getElementById("appId").innerText    = appId;
           document.title                                = `[app] ${appId}`;
