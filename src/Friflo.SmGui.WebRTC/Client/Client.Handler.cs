@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Friflo.SmGui.RTC;
+using Friflo.SmGui.Session;
 
 // ReSharper disable RedundantExtendsListEntry
 // ReSharper disable SuggestVarOrType_SimpleTypes
@@ -36,7 +37,7 @@ internal record struct SignalMessage(string type, string? app, string connection
 
 
 
-public sealed partial class SmSignalingClient : SessionHandler
+public sealed partial class SmSignalingClient : ClientRegistry
 {
     // Maps each WebSocket session to its respective peer session wrapper
     private readonly ConcurrentDictionary<string, SignalSession> sessions = new();

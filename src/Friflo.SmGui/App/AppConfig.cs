@@ -44,7 +44,7 @@ public class AppConfig : IAppConfig
     public  string                  WebRtcAppUrl    { get; private set; }
 
 #region private fields
-    internal readonly   List<SessionHandler>    list = [];
+    internal readonly   List<ClientRegistry>    list = [];
     public   readonly   SmSessionLoop?          sessionLoop;
 #endregion
 
@@ -70,18 +70,18 @@ public class AppConfig : IAppConfig
         }
     }
     
-    public void Add(SessionHandler sessionHandler)
+    public void Add(ClientRegistry clientRegistry)
     {
         if (sessionLoop != null) {
             return;
         }
-        list.Add(sessionHandler);
+        list.Add(clientRegistry);
     }
     
     internal void RemoveSessionLoop()
     {
         foreach (var handler in list) {
-            handler.RemoveSessionLoop();
+            handler.DetachSessionLoop();
         }
     }
 }

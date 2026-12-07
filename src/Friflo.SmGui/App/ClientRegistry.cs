@@ -2,28 +2,24 @@
 // See LICENSE file in the project root for full license information.
 
 using System.Collections.Concurrent;
-using Friflo.SmGui.Session;
+
 
 // ReSharper disable ConvertToAutoPropertyWithPrivateSetter
 // ReSharper disable CheckNamespace
-namespace Friflo.SmGui;
+namespace Friflo.SmGui.Session;
 
 
-public class SessionHandler
+public class ClientRegistry
 {
     protected           SmSessionLoop?                          SessionLoop => sessionLoop;
     private             SmSessionLoop?                          sessionLoop;
     internal  readonly  ConcurrentDictionary<SmClient, bool>    clients     = [];
  
-    protected SessionHandler(SmSessionLoop? sessionLoop) {
+    protected ClientRegistry(SmSessionLoop? sessionLoop) {
         this.sessionLoop = sessionLoop;
     }
     
-    /// <summary>
-    /// Adds the <see cref="SmGuiApp.SessionLoop"/> to the session handler after the <see cref="SmGuiApp"/> is created.<br/>
-    /// To remove a <see cref="SmSessionLoop"/> call <see cref="RemoveSessionLoop"/>
-    /// </summary>
-    internal void AddSessionLoop(SmSessionLoop loop)
+    internal void AttachSessionLoop(SmSessionLoop loop)
     {
         sessionLoop = loop;
         loop.SessionsChanged += OnSessionsChanged;
@@ -33,10 +29,7 @@ public class SessionHandler
         }
     }
 
-    /// <summary>
-    /// Removes the <see cref="SmSessionLoop"/> added with <see cref="AddSessionLoop"/>
-    /// </summary>
-    internal void RemoveSessionLoop()
+    internal void DetachSessionLoop()
     {
         sessionLoop?.SessionsChanged -= OnSessionsChanged;
         sessionLoop = null;

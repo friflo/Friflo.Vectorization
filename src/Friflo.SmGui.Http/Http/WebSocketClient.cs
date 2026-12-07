@@ -169,7 +169,7 @@ internal sealed class WebSocketClient : SmClient
         }
     }
 
-    internal static async Task HandleClientSessionAsync(WebSocketClient client, SessionHandler handler, CancellationToken cancellationToken)
+    internal static async Task HandleClientSessionAsync(WebSocketClient client, ClientRegistry registry, CancellationToken cancellationToken)
     {
         client.TryEnqueueAppEvent(LoopEventType.WebsocketConnected, client, default);
 
@@ -177,7 +177,7 @@ internal sealed class WebSocketClient : SmClient
         Task receiveLoop = client.ReceiveLoopAsync(cancellationToken);
         Task sendLoop    = client.SendLoopAsync   (cancellationToken);
         
-        client.AddSessionHandler(handler);
+        client.AddClientRegistry(registry);
         try
         {
             // Wait until either loop finishes (due to disconnection or error)
@@ -189,7 +189,7 @@ internal sealed class WebSocketClient : SmClient
         }
         finally
         {
-            client.RemoveSessionHandler(handler);
+            client.RemoveClientRegistry(registry);
             // Guaranteed to run even if the browser tab was force-closed
             client.Dispose();
             client.TryEnqueueSessionEvent(LoopEventType.WebsocketDisconnected, default);

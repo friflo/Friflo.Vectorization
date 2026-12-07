@@ -80,12 +80,12 @@ public abstract class SmClient
         sessionId       = new SessionId(id);
     }
     
-    protected void AddSessionHandler(SessionHandler handler) {
-        handler.clients.TryAdd(this, true);
+    protected void AddClientRegistry(ClientRegistry registry) {
+        registry.clients.TryAdd(this, true);
     }
     
-    protected void RemoveSessionHandler(SessionHandler handler) {
-        handler.clients.TryRemove(this, out _);
+    protected void RemoveClientRegistry(ClientRegistry registry) {
+        registry.clients.TryRemove(this, out _);
     }
     
     protected internal virtual void ResetSession() {

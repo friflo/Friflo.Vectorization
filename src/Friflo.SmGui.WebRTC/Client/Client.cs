@@ -31,7 +31,7 @@ public enum AppIdType
     Fixed
 }
 
-public sealed partial class SmSignalingClient : SessionHandler
+public sealed partial class SmSignalingClient : ClientRegistry
 {
     private     ClientWebSocket?    clientWebSocket;
     internal    SmSessionLoop?      GetSessionLoop() => SessionLoop;

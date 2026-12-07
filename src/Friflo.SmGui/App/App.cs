@@ -61,7 +61,7 @@ public abstract class SmGuiApp : IDisposable
         var loop = SessionLoop;
         loop.config = config;
         foreach (var handler in config.list) {
-            handler.AddSessionLoop(loop);
+            handler.AttachSessionLoop(loop);
         }
         return this;
     }

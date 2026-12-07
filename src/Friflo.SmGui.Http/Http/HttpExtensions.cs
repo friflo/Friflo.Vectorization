@@ -38,10 +38,10 @@ public static class SmGuiHttpExtensions
 
         app.UseWebSockets();
         
-        var sessionHandler = new WebSessionHandler(config.sessionLoop);
-        config.Add(sessionHandler);
+        var clientRegistry = new WebClientRegistry(config.sessionLoop);
+        config.Add(clientRegistry);
         
-        app.Use(sessionHandler.HandleGuiRequestAsync);
+        app.Use(clientRegistry.HandleGuiRequestAsync);
 
         // Serve Static Files from wwwroot with custom ContentTypes
         if (Directory.Exists(webRoot))
@@ -65,9 +65,9 @@ public static class SmGuiHttpExtensions
     }
 }
 
-public sealed class WebSessionHandler : SessionHandler
+public sealed class WebClientRegistry : ClientRegistry
 {
-    public WebSessionHandler(SmSessionLoop? loop) : base(loop)
+    public WebClientRegistry(SmSessionLoop? loop) : base(loop)
     { }
     
     private static WebSocketAcceptContext CreateWebSocketAcceptContext()
