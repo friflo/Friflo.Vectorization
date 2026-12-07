@@ -69,7 +69,7 @@
           document.title                                = `[app] ${appId}`;
         }
         function onSessionsChanged(sessionCount) {
-            document.getElementById("sessions").innerText    = `sessions: ${sessionCount}`;
+            document.getElementById("sessions").innerText = sessionCount;
         }
         Object.defineProperty(globalThis, "onAppStarted",      { set: onAppStarted,      configurable: true });
         Object.defineProperty(globalThis, "onSessionsChanged", { set: onSessionsChanged, configurable: true });
