@@ -24,3 +24,8 @@ dotnet serve -p 5010 -S -d bin/Release/net10.0-browser/publish/wwwroot/
 
 Open WASM-AOT app in browser:  
 https://localhost:5010/
+
+
+### GitHub Page Demo
+
+https://friflo.github.io/Friflo.Vectorization/
