@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo Grid</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+<div class="grid">
+  <!-- Load https://smgui.runasp.net/?app=... in all four frames -->
+  <iframe data-demo-frame title="Demo 1"></iframe>
+  <iframe data-demo-frame title="Demo 2"></iframe>
+  <iframe data-demo-frame title="Demo 3"></iframe>
+  <iframe data-demo-frame title="Demo 4"></iframe>
+</div>
+
+<script>
+  // Read "app" query param and build target URL for all frames
+  const appParam = new URLSearchParams(location.search).get('app');
+  const targetUrl = new URL('https://smgui.runasp.net/');
+  if (appParam !== null) {
+    targetUrl.searchParams.set('app', appParam);
+  }
+
+  document.querySelectorAll('iframe[data-demo-frame]').forEach((frame) => {
+    frame.src = targetUrl.toString();
+  });
+</script>
+</body>
+</html>

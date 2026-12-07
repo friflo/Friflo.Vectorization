@@ -38,7 +38,11 @@
     <span>build</span>      <span>Wasm AOT, Release + Trimming</span>
     </div>
 
-    <p>Connect via <a id="webrtc-client" target="_blank">WebRTC client</a></p>
+    <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin:10px 0;">
+      <a id="webrtc-client" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Client</a>
+      <a id="frameset"      target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Frameset 2x2</a>
+    </div>
+
     <p>
         <a href="index.html">All Demos</a> • 
         <a target="_blank" href="https://github.com/friflo/Friflo.Vectorization/tree/main/src/Demos/Wasm">GitHub</a>
@@ -66,6 +70,7 @@
         // --- Run C# WASM App
         function onAppStarted(appId) {
           document.getElementById("webrtc-client").href = `https://smgui.runasp.net/?app=${appId}`;
+          document.getElementById("frameset").href      = `demo-frameset.html?app=${appId}`;
           document.getElementById("state").innerText    = `app started`;
           document.getElementById("appId").innerText    = appId;
           document.title                                = `[app] ${appId}`;
