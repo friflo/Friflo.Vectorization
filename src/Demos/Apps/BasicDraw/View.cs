@@ -15,7 +15,7 @@ public class BasicDrawView : GuiView
     private             float           lastTime;
     private  readonly   FrameStats      frameStats = new();
 
-    internal BasicDrawView(DemoResources resources, ViewSession session) : base(session)
+    public BasicDrawView(DemoResources resources, ViewSession session) : base(session)
     {
         this.resources = resources;
     }

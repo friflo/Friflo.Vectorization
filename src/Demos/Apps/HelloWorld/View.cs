@@ -8,7 +8,7 @@ public sealed class HelloGuiView : GuiView
     private             float       sessionSlider = 80;
     private readonly    HelloGuiApp app;
     
-    internal HelloGuiView(HelloGuiApp app, ViewSession session) : base(session) {
+    public HelloGuiView(HelloGuiApp app, ViewSession session) : base(session) {
         this.app = app;
     }
     

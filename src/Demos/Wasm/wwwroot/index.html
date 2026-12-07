@@ -57,7 +57,7 @@
         }
         Object.defineProperty(globalThis, "onAppStarted", { set: onAppStarted, configurable: true });
         
-        await runtime.runMain();
+        await runtime.runMain("Wasm.dll", ["BasicGui"]);
     </script>
     <link rel="modulepreload" href="webrtc-interop.js">
 </body>
