@@ -7,10 +7,10 @@ using Friflo.SmGui;
 using Friflo.SmGui.Headless;
 using Friflo.SmGui.WebRTC;
 
-
 // requires one-time activation of developer certificate:
 //   dotnet dev-certs https --trust
 
+// ReSharper disable RedundantCaseLabel
 [SupportedOSPlatform("browser")]
 internal static class Program
 {
@@ -34,10 +34,10 @@ internal static class Program
     private static SmGuiApp CreatApp(string demo,SmGuiBackend backend)
     {
         switch (demo) {
+            default:
             case "HelloWorld":  return new HelloGuiApp(backend);
             case "BasicDraw":   return new BasicDrawApp(backend);
-            case "BasicGui":
-            default:            return new BasicGuiApp(backend);
+            case "BasicGui":    return new BasicGuiApp(backend);
         }
     }
 }

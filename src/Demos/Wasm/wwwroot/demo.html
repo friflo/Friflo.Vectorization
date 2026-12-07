@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="utf-8" />
-    <title>Test-Wasm</title>
+    <title>SmGui Demo</title>
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
     <style>
@@ -27,6 +27,7 @@
 </head>
 <body>
     <h2>SmGui Wasm Demo</h2>
+    <p id="demo">demo: ...</p>
     <p id="state">status: .NET starting ...</p>
     <p id="appId">app: ...</p>
     <p>build: IL/AOT Release+Trimming.
@@ -47,6 +48,10 @@
         const runtime = await dotnet.create();
 
         await initializeSmGuiWebRTC(runtime);
+
+        const params = new URLSearchParams(window.location.search);
+        const demo = params.get("demo") ?? "HelloWorld";
+        document.getElementById("demo").innerText    = `demo: ${demo}`;
         
         // --- Run C# WASM App
         function onAppStarted(appId) {
@@ -56,8 +61,9 @@
           document.title                                = `[app] ${appId}`;
         }
         Object.defineProperty(globalThis, "onAppStarted", { set: onAppStarted, configurable: true });
-        
-        await runtime.runMain("Wasm.dll", ["HelloWorld"]); // HelloWorld | BasicGui | BasicDraw
+
+
+        await runtime.runMain("Wasm.dll", [demo]); // HelloWorld | BasicGui | BasicDraw
     </script>
     <link rel="modulepreload" href="webrtc-interop.js">
 </body>
