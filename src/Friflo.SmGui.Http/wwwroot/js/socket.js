@@ -37,7 +37,7 @@ const logWindow = document.getElementById("log-window");
 
 /** @param {string} info
  * @param {boolean} showLog */
-export function addLog(info, showLog = true) {
+export function addLog(info, showLog = false) {
     if (logWindow) {
         logWindow.textContent = logWindow.textContent + info;
         logWindow.scrollTop = logWindow.scrollHeight;
@@ -72,7 +72,7 @@ function hideInfoOverlay() {
 export function initWebSocket()
 {
     let receivedInitialFrame = false;
-    addLog(`connecting ...`);
+    addLog(`connecting ...`, true);
     
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.host}/ws`;
@@ -90,7 +90,7 @@ export function initWebSocket()
 
     ws.onclose = () => {
         console.log("[-] WebSocket connection closed.");
-        addLog(`\ndisconnected.`, false);
+        addLog(`\ndisconnected.`, true);
         updateInfo(`disconnected`);
     };
 
@@ -137,7 +137,7 @@ let apiChannel = null;
 function runSignaling(app)
 {
     let receivedInitialFrame = false;
-    addLog(`app '${app}'\napp lookup ...`);
+    addLog(`app '${app}'\napp lookup ...`, true);
                     
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const signalingUrl = `${wsProtocol}//${window.location.host}/signaling`;
@@ -177,11 +177,11 @@ function runSignaling(app)
             pc.connectionState === "closed") {
             
             console.log(`Remote peer lost connection.`);
-            addLog(`\napp ${pc.connectionState}`, false);
+            addLog(`\napp ${pc.connectionState}`, true);
             updateInfo(`${app}&#10;${pc.connectionState}${availableApps}`);
         } else {
             const ellipsis = pc.connectionState === "connecting" ? " ..." : ".";
-            addLog(`\napp ${pc.connectionState}${ellipsis}`, false);
+            addLog(`\napp ${pc.connectionState}${ellipsis}`);
         }
     };
     
@@ -247,7 +247,7 @@ function runSignaling(app)
                     }
                 } else {
                     console.error(`App '${app}' ${message.sdpOrCandidate}.`);
-                    addLog(` ${message.sdpOrCandidate}.`);
+                    addLog(` ${message.sdpOrCandidate}.`, true);
                     updateInfo(`${app}&#10;${message.sdpOrCandidate}${availableApps}`);
                 }
                 break;
