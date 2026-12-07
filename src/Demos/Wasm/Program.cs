@@ -29,6 +29,7 @@ internal static class Program
         await SmSignalingClient.ConnectAsync(config, new Uri(SignalingServer.Url), AppIdType.Auto);
         
         JSHost.GlobalThis.SetProperty("onAppStarted", loop.Config.AppId);
+        loop.SessionsChanged += _ =>  JSHost.GlobalThis.SetProperty("onSessionsChanged", loop.SessionCount);
     }
     
     private static SmGuiApp CreatApp(string demo,SmGuiBackend backend)

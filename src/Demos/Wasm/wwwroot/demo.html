@@ -30,6 +30,7 @@
     <p id="demo">demo: ...</p>
     <p id="state">status: .NET starting ...</p>
     <p id="appId">app: ...</p>
+    <p id="sessions">sessions: 0</p>
     <p>build: Wasm AOT, Release + Trimming.
         GitHub: <a target="_blank" href="https://github.com/friflo/Friflo.Vectorization/tree/main/src/Demos/Wasm">README</a>
     </p>
@@ -62,7 +63,11 @@
           document.getElementById("appId").innerText    = `app: ${appId}`;
           document.title                                = `[app] ${appId}`;
         }
-        Object.defineProperty(globalThis, "onAppStarted", { set: onAppStarted, configurable: true });
+        function onSessionsChanged(sessionCount) {
+            document.getElementById("sessions").innerText    = `sessions: ${sessionCount}`;
+        }
+        Object.defineProperty(globalThis, "onAppStarted",      { set: onAppStarted,      configurable: true });
+        Object.defineProperty(globalThis, "onSessionsChanged", { set: onSessionsChanged, configurable: true });
 
 
         await runtime.runMain("Wasm.dll", [demo]); // HelloWorld | BasicGui | BasicDraw
