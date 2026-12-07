@@ -27,8 +27,9 @@ public class XnaWindow : Game
         graphics = new GraphicsDeviceManager(this);
         IsMouseVisible = true;
         
-        graphics.PreferredBackBufferWidth  = width;
-        graphics.PreferredBackBufferHeight = height;
+        graphics.PreferredBackBufferWidth   = width;
+        graphics.PreferredBackBufferHeight  = height;
+        graphics.HardwareModeSwitch         = false;
         
         graphics.SynchronizeWithVerticalRetrace = false;    // disable VSync
         IsFixedTimeStep = false;                            // disable VSync

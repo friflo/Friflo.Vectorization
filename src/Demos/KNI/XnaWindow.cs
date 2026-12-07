@@ -30,6 +30,7 @@ public class XnaWindow : Game
         
         graphics.PreferredBackBufferWidth   = width;
         graphics.PreferredBackBufferHeight  = height;
+        graphics.HardwareModeSwitch         = false;
         graphics.GraphicsProfile            = GraphicsProfile.HiDef;
         
         graphics.SynchronizeWithVerticalRetrace = false;    // disable VSync
