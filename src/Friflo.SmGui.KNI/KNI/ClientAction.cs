@@ -9,7 +9,8 @@ using Microsoft.Xna.Framework;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.KNI;
 
-public sealed class KniClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class KniClientAction : ClientAction
 {
     private readonly    Game                    game;
     private readonly    GraphicsDeviceManager   graphics;

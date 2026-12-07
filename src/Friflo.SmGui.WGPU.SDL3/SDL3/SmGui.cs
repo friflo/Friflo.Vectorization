@@ -11,7 +11,8 @@ using SDL3;
 namespace Friflo.WGPU.SDL3;
 
 
-internal sealed class Sdl3ClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class Sdl3ClientAction : ClientAction
 {
     private readonly nint window;
     

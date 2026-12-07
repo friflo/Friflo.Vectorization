@@ -9,7 +9,8 @@ using Rl = Raylib_cs.Raylib;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Raylib;
 
-public sealed class RaylibClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class RaylibClientAction : ClientAction
 {
     public override void SetDisplayMode(SmDisplayMode mode)
     {

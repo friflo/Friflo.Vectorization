@@ -17,7 +17,8 @@ using Microsoft.UI.Xaml;
 namespace Friflo.SmGui.WinUI;
 
 
-public sealed class WinUiClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class WinUiClientAction : ClientAction
 {
     private readonly FrameworkElement element;
 

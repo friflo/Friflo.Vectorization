@@ -18,7 +18,8 @@ namespace Friflo.SmGui.Uno;
 /// Requires the main <see cref="Window"/> to be set during application startup,
 /// for example by calling <see cref="SetMainWindow"/> inside <see cref="Application.OnLaunched"/>.
 /// </summary>
-public sealed class UnoClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class UnoClientAction : ClientAction
 {
     private static Window? _window;
     

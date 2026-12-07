@@ -11,7 +11,8 @@ using System.Windows;
 namespace Friflo.SmGui.WPF;
 
 
-public sealed class WpfClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class WpfClientAction : ClientAction
 {
     private readonly    FrameworkElement    element;
     private             WindowStyle         previousWindowStyle = WindowStyle.SingleBorderWindow;

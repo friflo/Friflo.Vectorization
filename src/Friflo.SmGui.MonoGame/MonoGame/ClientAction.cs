@@ -9,7 +9,8 @@ using Microsoft.Xna.Framework;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.MonoGame;
 
-public sealed class MonoGameClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class MonoGameClientAction : ClientAction
 {
     private readonly Game game;
     private readonly GraphicsDeviceManager graphics;

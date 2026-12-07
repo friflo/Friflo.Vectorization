@@ -12,7 +12,8 @@ using OpenTK.Windowing.Desktop;
 namespace Friflo.SmGui.OpenTK;
 
 
-public sealed class OpenTkClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class OpenTkClientAction : ClientAction
 {
     private readonly NativeWindow window;
 

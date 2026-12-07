@@ -10,7 +10,8 @@ namespace Friflo.SmGui.TUI.Session;
 
 
 /// <see cref="ClientAction"/> is not implemented by <see cref="TuiSession"/> to avoid exposing its reference.
-internal sealed class TuiClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+internal class TuiClientAction : ClientAction
 {
     private             Color32         backgroundLight = 0x888888ff;
     private             Color32         backgroundDark  = 0x404142ff;

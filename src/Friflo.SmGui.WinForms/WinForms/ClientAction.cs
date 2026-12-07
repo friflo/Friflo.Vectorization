@@ -14,7 +14,8 @@ namespace Friflo.SmGui.WinForms;
 
 
 [Public]
-public sealed class WinFormsClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class WinFormsClientAction : ClientAction
 {
     private readonly Control control;
 

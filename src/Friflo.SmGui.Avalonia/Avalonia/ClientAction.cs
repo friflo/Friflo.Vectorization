@@ -9,8 +9,8 @@ using Avalonia.Threading;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Avalonia;
 
-
-public sealed class AvaloniaClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class AvaloniaClientAction : ClientAction
 {
     private readonly Control control;
 

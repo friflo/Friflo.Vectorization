@@ -9,7 +9,8 @@ namespace Friflo.SmGui.Session;
 
 
 /// <see cref="ClientAction"/> is not implemented by <see cref="GuiSession"/> to avoid exposing its reference. 
-internal sealed class GuiClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public class GuiClientAction : ClientAction
 {
     private readonly    StringBuilder   stringBuilder = new(512, 512);
     private readonly    SmClient        client;

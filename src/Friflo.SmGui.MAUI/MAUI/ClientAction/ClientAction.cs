@@ -7,7 +7,8 @@ using Microsoft.Maui.Controls;
 namespace Friflo.SmGui.MAUI;
 
 
-public sealed partial class MauiClientAction : ClientAction
+// Note: not sealed by intention. Application may extend with custom commands
+public partial class MauiClientAction : ClientAction
 {
     private readonly VisualElement element;
 
