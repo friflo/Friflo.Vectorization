@@ -56,8 +56,8 @@ public sealed partial class SmSignalingClient : SessionHandler
     
     private async Task ProcessOffer(WebSocket webSocket, SignalMessage message)
     {
-        var loop = SessionLoop;
-        if (loop == null) {
+        // var loop = SessionLoop;     NOTE!  MUST NOT capture to var. If captured GC cannot collect
+        if (SessionLoop == null) {
             return;
         }
         // Get or create peer session using a method group (no lambdas)
@@ -71,7 +71,7 @@ public sealed partial class SmSignalingClient : SessionHandler
         
         var signalSession   = new SignalSession(connection, webSocket, message.connection);
         guiDataChannel.onopen += () => {
-            var webRtcClient = new WebRtcClient(connection, guiDataChannel, loop, this);
+            var webRtcClient = new WebRtcClient(connection, guiDataChannel, SessionLoop, this);
             webRtcClient.EnqueueConnected();
             RemoveSession(signalSession.connection, webSocket);
         };
@@ -89,7 +89,7 @@ public sealed partial class SmSignalingClient : SessionHandler
         var answer = await pc.createAnswer(); // createAnswer(null)
         await pc.setLocalDescription(answer);
 
-        var msg = new SignalMessage("answer", null, message.connection, answer.sdp, loop.SessionCount);
+        var msg = new SignalMessage("answer", null, message.connection, answer.sdp, SessionLoop.SessionCount);
         var answerPayload = JsonSerializer.SerializeToUtf8Bytes(msg, ApiJson.Default.SignalMessage);
         if (webSocket.State == WebSocketState.Open) {
             await webSocket.SendAsync(answerPayload, WebSocketMessageType.Text, true, CancellationToken.None);

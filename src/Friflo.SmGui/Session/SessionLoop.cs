@@ -71,12 +71,13 @@ public sealed partial class SmSessionLoop : IDisposable
     public   event      SessionsChanged?        SessionsChanged;
     public              AppTimer                AppTimer            => appTimer;
     
-    public   required   ViewFactory             ViewFactory         { get => viewFactory; init =>  viewFactory = value; }
+    public   required   ViewFactory             ViewFactory         { get   => viewFactory ?? throw new ObjectDisposedException(nameof(ViewFactory));
+                                                                      init  => viewFactory = value; }
 
     public   override   string                  ToString()          => $"sessions: {sessions.Count}";
 
 #region private fields
-    public              ViewFactory                                 viewFactory         = DefaultView.Create;
+    public              ViewFactory?                                viewFactory         = DefaultView.Create;
     internal            AppConfig                                   config              = new(); // add default config without a session loop
     internal readonly   bool                                        useSecureSessionGuids;
     // --- queue
@@ -131,6 +132,7 @@ public sealed partial class SmSessionLoop : IDisposable
             return;
         }
         localSession = null;
+        viewFactory  = null;
         
         config.RemoveSessionLoop();
         isDisposed = true;
@@ -171,7 +173,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var keys            = new SessionKeys(client.SessionId, default);
         var session         = new TuiSession(client, keys, this, sessionTimer, TuiColorMode.RGB24);
         var viewSession     = new ViewSession(this, session, args, client, session.Backend, sessionTimer);
-        viewFactory(viewSession);
+        ViewFactory(viewSession);
         session.viewSession = viewSession;
         
         AddSession(client.SessionId, session);
@@ -191,7 +193,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var keys            = new SessionKeys(sessionId, sessionGuid);
         var session         = new GuiSession(client, keys, this, sessionTimer);
         var viewSession     = new ViewSession(this, session, [], client, session.Backend, sessionTimer);
-        viewFactory(viewSession);
+        ViewFactory(viewSession);
         session.viewSession = viewSession;
         
         AddSession(client.SessionId, session);
