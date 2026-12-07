@@ -23,7 +23,7 @@ public sealed class BasicGuiView : GuiView
     private readonly    Color32[]       textColors = [0x0000FFFF, 0xFF0000FF, 0x009900FF, 0xFF00FFFF, 0xCC6600FF, 0x000000ff];
     
     
-    internal BasicGuiView(DemoResources resources, ViewSession session) : base(session)
+    public BasicGuiView(DemoResources resources, ViewSession session) : base(session)
     {
         this.resources  = resources;
         

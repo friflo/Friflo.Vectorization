@@ -1,10 +1,11 @@
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
+using Demos;
+using Demos.BasicGui;
 using Friflo.SmGui;
 using Friflo.SmGui.Headless;
 using Friflo.SmGui.Session;
 using Friflo.SmGui.WebRTC;
-using Demos.Wasm;
 
 
 // requires one-time activation of developer certificate:
@@ -20,10 +21,11 @@ internal static class Program
             Runtime             = new WasmRuntime(),
             RuntimeEventHandler = WasmRuntimeEventHandler.Instance
         };
+        var resources = new DemoResources(cpuBackend);
 
         // Create one session loop per App
         var loop = new SmSessionLoop(cpuBackend) {
-            ViewFactory = session => new TestGuiView(session)
+            ViewFactory = session => new BasicGuiView(resources, session)
         };
         
         var config = new AppConfig(loop);

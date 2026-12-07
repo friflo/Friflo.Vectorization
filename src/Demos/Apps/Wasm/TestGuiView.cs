@@ -10,6 +10,7 @@ namespace Demos.Wasm;
 
 
 /// <summary> Each session has its own <see cref="GuiView"/> instance. </summary>
+[Obsolete("Wasm uses now same views as all other demos")]
 public class TestGuiView : GuiView
 {
     private long    frameStart = Stopwatch.GetTimestamp();
