@@ -6,7 +6,7 @@ public static class SignalingServer
 {
     /// <summary>
     /// Alternatively, you can run a signaling server on <c>localhost</c>.<br/>
-    /// To use a local server instead, pass <c>"https://localhost:8081/?app=test-app"</c> to <c>Connect()</c>.
+    /// To use a local server instead, pass <c>"https://localhost:8081/?app=demo-app"</c> to <c>Connect()</c>.
     /// </summary>
-    public const string Url = "https://smgui.runasp.net/?app=test-app";
+    public const string Url = "https://smgui.runasp.net/?app=demo-app";
 }
