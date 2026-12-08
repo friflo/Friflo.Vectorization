@@ -55,6 +55,11 @@
     </p>
 
     <script type="module">
+        const params = new URLSearchParams(window.location.search);
+        const demo = params.get("demo") ?? "HelloWorld";
+        document.getElementById("demo").innerText   = demo;
+        document.title                              = `❯ ${demo}`;
+
         if ('serviceWorker' in navigator) {
             const hasManifest = Boolean(document.querySelector('link[rel="manifest"]'));
             const swUrl = hasManifest ? './service-worker.js' : './app-sw.js';
@@ -68,11 +73,6 @@
         const runtime = await dotnet.create();
 
         await initializeSmGuiWebRTC(runtime);
-
-        const params = new URLSearchParams(window.location.search);
-        const demo = params.get("demo") ?? "HelloWorld";
-        document.getElementById("demo").innerText   = demo;
-        document.title                              = `[app] ${demo}`;
         
         // --- Run C# WASM App
         function onAppStarted(appId) {
@@ -80,13 +80,14 @@
           document.getElementById("webrtc-grid").href   = `demo-grid.html?app=${appId}&rows=2&cols=2`;
           document.getElementById("state").innerText    = `app started`;
           document.getElementById("appId").innerText    = appId;
-          document.title                                = `[app] ${appId}`;
+          document.title                                = `❯ ${appId}`;
         }
         function onSessionsChanged(sessionCount) {
             document.getElementById("sessions").innerText = sessionCount;
         }
         Object.defineProperty(globalThis, "onAppStarted",      { set: onAppStarted,      configurable: true });
         Object.defineProperty(globalThis, "onSessionsChanged", { set: onSessionsChanged, configurable: true });
+
 
 
         await runtime.runMain("Wasm.dll", [demo]); // HelloWorld | BasicGui | BasicDraw
