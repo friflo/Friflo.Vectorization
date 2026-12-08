@@ -9,7 +9,7 @@ namespace Demos.Utils;
 
 public class FrameStats
 {
-    public  TimeSpan    FrameTime => frameTime;
+    public  TimeSpan        FrameTime => frameTime;
     
     private const float     FpsWindowMs     = 1000;
     private const int       MaxFrameSamples = 10_000;
@@ -68,16 +68,18 @@ public class FrameStats
                 var fps = windowMs > 0 && historyCount > 0
                     ? historyCount * 1000.0 / windowMs
                     : 1000.0 / FrameTime.TotalMilliseconds;
-                sb.Append($"fps: ");
+                sb.Append("fps: ");
                 sb.Append((int)fps);
             } else {
-                sb.Append($"frame: ");
+                sb.Append("frame: ");
                 sb.Append(CultureInfo.InvariantCulture, $"{FrameTime.TotalMilliseconds,5:F1} ms");
             }
         } else {
             sb.Append("fps: ---");
         }
-        sb.Append($"  alloc: {memDiff,3}");
+        sb.Append("  alloc: ");
+        sb.Append(memDiff);
+        // sb.Append($"  alloc: {memDiff,3}");   allocate 48 bytes in Wasm AOT
         return sb.Span();
     }
 }
