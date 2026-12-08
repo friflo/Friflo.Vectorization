@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <title>SmGui Demos</title>
@@ -23,17 +23,25 @@
         body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
             background: var(--bg); color: var(--text); }
         a    { text-decoration: none; color: var(--link); }
+        .demos { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; margin: 12px 0; }
     </style>
     <!-- <link rel="manifest" href="manifest.webmanifest"> --> <!-- uncomment to run as PWA -->
 </head>
 <body>
 <h2>SmGui Demos</h2>
 
-<p> <a target="_blank" href="demo.html?demo=HelloWorld">Hello World</a></p>
-<p> <a target="_blank" href="demo.html?demo=BasicGui">Basic Gui</a></p>
-<p> <a target="_blank" href="demo.html?demo=BasicDraw">Basic Draw</a></p>
+<p>
+    Client-side C# SmGui demos running in the browser via .NET 10 WebAssembly.<br>
+    Each demo runs a headless SmGui app that multiple browser tabs can connect to over WebRTC.
+</p>
 
-GitHub: <a target="_blank" href="https://github.com/friflo/Friflo.Vectorization/tree/main/src/Demos/Wasm">README</a>
+<div class="demos">
+    <a target="all-demos" href="demo.html?demo=HelloWorld">Hello World</a>
+    <a target="all-demos" href="demo.html?demo=BasicGui">Basic Gui</a>
+    <a target="all-demos" href="demo.html?demo=BasicDraw">Basic Draw</a>
+</div>
+
+GitHub: <a href="https://github.com/friflo/Friflo.Vectorization/tree/main/src/Demos/Wasm">README</a>
 
 </body>
 </html>
