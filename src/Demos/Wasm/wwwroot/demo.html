@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <title>SmGui Demo</title>
+    <link rel="icon" href="./favicon.ico" sizes="any">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
     <style>
@@ -31,16 +32,16 @@
 <body>
     <h2>SmGui Demo</h2>
     <div class="status">
-    <span>demo</span>       <span id="demo">_</span>
+    <span>demo</span>       <span id="demo"></span>
     <span>status</span>     <span id="state">.NET starting ...</span>
-    <span>app</span>        <span id="appId">_</span>
+    <span>app</span>        <span id="appId"></span>
     <span>sessions</span>   <span id="sessions">0</span>
     <span>build</span>      <span>.NET 10 Wasm AOT, Release + Trimming</span>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin:10px 0;">
       <a id="webrtc-client" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Client</a>
-      <a id="frameset"      target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Frameset 2x2</a>
+      <a id="webrtc-grid"   target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Grid 2x2</a>
     </div>
 
     <p>
@@ -70,7 +71,7 @@
         // --- Run C# WASM App
         function onAppStarted(appId) {
           document.getElementById("webrtc-client").href = `https://smgui.runasp.net/?app=${appId}`;
-          document.getElementById("frameset").href      = `demo-frameset.html?app=${appId}&rows=2&cols=2`;
+          document.getElementById("webrtc-grid").href   = `demo-grid.html?app=${appId}&rows=2&cols=2`;
           document.getElementById("state").innerText    = `app started`;
           document.getElementById("appId").innerText    = appId;
           document.title                                = `[app] ${appId}`;

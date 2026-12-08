@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Demo Grid</title>
+  <title>[Grid] Demo</title>
+  <link rel="icon" href="./favicon.ico" sizes="any">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; }
@@ -30,18 +31,19 @@
     }
 
     const params = new URLSearchParams(location.search);
-    const rows = parseCount(params.get('rows'), 2);
-    const cols = parseCount(params.get('cols'), 2);
-    const appParam = params.get('app');
+    const rows  = parseCount(params.get('rows'), 2);
+    const cols  = parseCount(params.get('cols'), 2);
+    const app   = params.get('app');
 
     // Build target iframe URL with optional "app" query parameter
     const targetUrl = new URL('https://smgui.runasp.net/');
-    if (appParam !== null) {
-      targetUrl.searchParams.set('app', appParam);
+    if (app !== null) {
+      targetUrl.searchParams.set('app', app);
     }
 
     const grid = document.getElementById('grid');
-    grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+    document.title = `[Grid] ${app}`;
+    grid.style.gridTemplateRows    = `repeat(${rows}, 1fr)`;
     grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
 
     // Create rows * cols iframes dynamically
@@ -49,7 +51,7 @@
     const fragment = document.createDocumentFragment();
     for (let i = 1; i <= total; i++) {
       const frame = document.createElement('iframe');
-      frame.src = targetUrl.toString();
+      frame.src   = targetUrl.toString();
       frame.title = `Demo ${i}`;
       fragment.appendChild(frame);
     }
