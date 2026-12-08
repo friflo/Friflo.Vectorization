@@ -6,7 +6,7 @@
   <title>[grid] Demo</title>
   <link rel="icon" href="./favicon.ico" sizes="any">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+- { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; }
     .grid {
       display: grid;
@@ -27,13 +27,24 @@
     // Parse positive integer query params with fallback default
     function parseCount(value, fallback) {
       const n = Number.parseInt(value ?? '', 10);
-      return Number.isInteger(n) && n > 0 ? Math.min(n, 10) : fallback;
+      return Number.isInteger(n) && n > 0 ? Math.min(n, 7) : fallback;
     }
 
     const params = new URLSearchParams(location.search);
     const rows  = parseCount(params.get('rows'), 2);
     const cols  = parseCount(params.get('cols'), 2);
     const app   = params.get('app');
+
+    // Sync clamped params in URL without reload
+    const url = new URL(location.href);
+    let dirty = false;
+    for (const [k, v] of [['rows', rows], ['cols', cols]]) {
+      if (url.searchParams.has(k) && url.searchParams.get(k) !== String(v)) {
+        url.searchParams.set(k, String(v));
+        dirty = true;
+      }
+    }
+    if (dirty) history.replaceState(null, '', url);
 
     // Build target iframe URL with optional "app" query parameter
     const targetUrl = new URL('https://smgui.runasp.net/');
