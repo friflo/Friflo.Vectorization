@@ -41,13 +41,16 @@
 
     <p style="margin:10px 0 6px;">
         This static web app runs headless.<br>
-        Multiple browsers can connect to the app via WebRTC over the internet, each rendering individual or shared state.<br>
-        These browser instances are marked with 🔀 in their title.
+        Multiple browser tabs can connect to it via WebRTC over the internet, each rendering individual or shared state.<br>
+        Those browser tabs are marked with 🔀 in their title.
     </p>
     <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin:10px 0;">
-      <a id="webrtc-client" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Client</a>
+      <a id="webrtc-client" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Tab</a>
       <a id="webrtc-grid"   target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Grid 2x2</a>
     </div>
+    <p style="margin:10px 0 6px;">
+        The WebRTC tabs 🔀 render their GUI from a draw list stream sent by this tab.
+    </p>
 
     <p>
         <a target="_blank" href="index.html">All Demos</a> • 
