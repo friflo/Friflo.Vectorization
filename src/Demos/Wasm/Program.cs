@@ -26,7 +26,7 @@ internal static class Program
         var loop = app.SessionLoop;
         
         var config = new AppConfig(loop);
-        await SmSignalingClient.ConnectAsync(config, new Uri(SignalingServer.Url), AppIdType.Auto);
+        await SmSignalingClient.ConnectAsync(config, new Uri($"https://smgui.runasp.net/?app={demo}"), AppIdType.Auto);
         
         JSHost.GlobalThis.SetProperty("onAppStarted", loop.Config.AppId);
         loop.SessionsChanged += _ =>  JSHost.GlobalThis.SetProperty("onSessionsChanged", loop.SessionCount);
