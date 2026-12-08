@@ -3,7 +3,7 @@
 
 ### GitHub Pages Demo
 
-Demo: https://friflo.github.io/Friflo.Vectorization/
+Demos: https://friflo.github.io/Friflo.Vectorization/
 
 GitHub Actions: [deploy-wasm.yml](https://github.com/friflo/Friflo.Vectorization/blob/main/.github/workflows/deploy-wasm.yml)
 

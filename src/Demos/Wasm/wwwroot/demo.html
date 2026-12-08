@@ -40,8 +40,9 @@
     </div>
 
     <p style="margin:10px 0 6px;">
-        Static web app runs headless.<br>
-        Multiple browsers can connect to the app via WebRTC over the internet, each rendering individual or shared state.
+        This static web app runs headless.<br>
+        Multiple browsers can connect to the app via WebRTC over the internet, each rendering individual or shared state.<br>
+        These browser instances are marked with 🔀 in their title.
     </p>
     <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin:10px 0;">
       <a id="webrtc-client" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Client</a>
@@ -71,7 +72,7 @@
         const params = new URLSearchParams(window.location.search);
         const demo = params.get("demo") ?? "HelloWorld";
         document.getElementById("demo").innerText   = demo;
-        document.title                              = demo;
+        document.title                              = `[app] ${demo}`;
         
         // --- Run C# WASM App
         function onAppStarted(appId) {
@@ -79,7 +80,7 @@
           document.getElementById("webrtc-grid").href   = `demo-grid.html?app=${appId}&rows=2&cols=2`;
           document.getElementById("state").innerText    = `app started`;
           document.getElementById("appId").innerText    = appId;
-          document.title                                = appId;
+          document.title                                = `[app] ${appId}`;
         }
         function onSessionsChanged(sessionCount) {
             document.getElementById("sessions").innerText = sessionCount;
