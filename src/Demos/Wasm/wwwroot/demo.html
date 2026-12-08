@@ -46,11 +46,20 @@
     </p>
     <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin:10px 0;">
       <a id="webrtc-client" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Tab</a>
-      <a id="webrtc-grid"   target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Grid 2x2</a>
+      <div><a id="webrtc-grid"   target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:none;font-weight:700;">WebRTC Grid 2x2</a> - opens 4 WebRTC sessions in a 2x2 grid in one view.</div>
     </div>
     <p style="margin:10px 0 6px;">
         The WebRTC tabs 🔀 render their GUI from a draw list stream directly sent by this tab.
     </p>
+
+    <p style="margin:14px 0 4px;"><strong>Use cases:</strong></p>
+    <ul style="margin:0 0 10px;padding-left:20px;">
+        <li>Remote debug UIs &amp; live inspection for headless servers or games</li>
+        <li>Multi-user / collaborative tools with per-client or shared UI state</li>
+        <li>Thin-client web frontends without duplicating UI logic on the client</li>
+        <li>Embedded device / IoT dashboards streamed over WebRTC</li>
+        <li>Publish prototypes directly from any device (even a smartphone)<br>no server, open ports, reverse proxy, or cloud hosting required</li>
+    </ul>
 
     <p>
         <a target="_blank" href="index.html">All Demos</a> • 
