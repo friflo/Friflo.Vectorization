@@ -104,7 +104,7 @@ public partial class SmSessionLoop
                     break;
                 case LoopEventType.WebsocketConnected: {
                     var client = (SmClient)evt.state!;
-                    CreateGuiSession(client, (ConnectType)evt.data, out var _);
+                    CreateGuiSession(client, (ConnectType)evt.data);
                     break;
                 }
                 case LoopEventType.TerminalConnected: {

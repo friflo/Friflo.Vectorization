@@ -153,26 +153,14 @@ public sealed partial class SmSessionLoop : IDisposable
     }
     
 #region internal methods
-    private static string[] GetArgs(ReadOnlySpan<byte> payload)
-    {
-        // Convert initial payload to string (e.g. "--view logs --user 42")
-        var commandLine = Encoding.UTF8.GetString(payload).TrimEnd('\r', '\n', '\0');
-        
-        if (string.IsNullOrWhiteSpace(commandLine)) {
-            return [];
-        }
-        return commandLine.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-    }
-    
     private TuiSession CreateTuiSession(SmClient client, Payload payload, out Memory<byte> firstPayload)
     {
         var firstLine       = payload.Span.IndexOf((byte)'\n');
-        var args            = firstLine == -1 ? [] : GetArgs(payload.Span.Slice(0, firstLine));
 
         var sessionTimer    = new SessionTimer(appTimer, client.SessionId);
         var keys            = new SessionKeys(client.SessionId, default);
         var session         = new TuiSession(client, keys, this, sessionTimer, TuiColorMode.RGB24);
-        var viewSession     = new ViewSession(this, session, args, client, session.Backend, sessionTimer);
+        var viewSession     = new ViewSession(this, session, client, session.Backend, sessionTimer);
         ViewFactory(viewSession);
         session.viewSession = viewSession;
         
@@ -185,20 +173,18 @@ public sealed partial class SmSessionLoop : IDisposable
         return session;
     }
 
-    private GuiSession CreateGuiSession(SmClient client, ConnectType connectType, out Memory<byte> firstPayload)
+    private GuiSession CreateGuiSession(SmClient client, ConnectType connectType)
     {
         var sessionId       = client.SessionId;
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
         var sessionGuid     = useSecureSessionGuids ? new SessionGuid(Guid.NewGuid()) : new SessionGuid(sessionId.id);
         var keys            = new SessionKeys(sessionId, sessionGuid);
         var session         = new GuiSession(client, keys, this, sessionTimer);
-        var viewSession     = new ViewSession(this, session, [], client, session.Backend, sessionTimer);
+        var viewSession     = new ViewSession(this, session, client, session.Backend, sessionTimer);
         ViewFactory(viewSession);
         session.viewSession = viewSession;
         
         AddSession(client.SessionId, session);
-        
-        firstPayload    = default;
         
         if (connectType == ConnectType.ReuseClient) {
             client.SendCommand(new SmSendCommand("init-gui"));
@@ -218,7 +204,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var sessionGuid     = useSecureSessionGuids ? new SessionGuid(Guid.NewGuid()) : new SessionGuid(sessionId.id);
         var keys            = new SessionKeys(sessionId, sessionGuid);
         var session         = new LocalSession(client, keys);
-        var viewSession     = new ViewSession(this, session, [], client, localBackend, sessionTimer);
+        var viewSession     = new ViewSession(this, session, client, localBackend, sessionTimer);
         session.viewSession = viewSession;
         
         AddSession(client.SessionId, session);

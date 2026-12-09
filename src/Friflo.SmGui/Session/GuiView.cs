@@ -118,8 +118,6 @@ public sealed class ViewSession
     /// <summary> The internal session id (<c>int</c>) for this session. </summary>
     public readonly SessionId       SessionId;
     
-    public readonly string[]        args;
-
     /// <summary> The UI execution mode for this session. </summary>
     public readonly UiType          UiType;
 
@@ -148,10 +146,9 @@ public sealed class ViewSession
         return new InvalidOperationException($"Session has already been terminated. sessionId: {SessionId}");
     }
 
-    internal ViewSession(SmSessionLoop loop, SmSession session, string[] args, SmClient client, SmGuiBackend backend, SessionTimer timer)
+    internal ViewSession(SmSessionLoop loop, SmSession session, SmClient client, SmGuiBackend backend, SessionTimer timer)
     {
         this.loop       = loop;
-        this.args       = args;
         this.backend    = backend;
         sessionTimer    = timer;
         this.session    = session;
