@@ -2,6 +2,7 @@
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
+        <IsPublishable>false</IsPublishable>
         <Nullable>enable</Nullable>
         <RootNamespace>Demos</RootNamespace>
     </PropertyGroup>

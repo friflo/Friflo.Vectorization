@@ -1,5 +1,7 @@
+using System;
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
+using System.Threading.Tasks;
 using Demos.BasicDraw;
 using Demos.BasicGui;
 using Demos.HelloWorld;

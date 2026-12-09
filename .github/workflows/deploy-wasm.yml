@@ -41,7 +41,7 @@ jobs:
         run: dotnet restore src/Demos/Wasm/Wasm.csproj
 
       - name: Publish Wasm project
-        run: dotnet publish src/Demos/Wasm/Wasm.csproj -f net10.0-browser -c Release -o ./publish
+        run: dotnet publish src/Demos/Wasm/Wasm.csproj -c Release -o ./publish
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

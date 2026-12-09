@@ -22,7 +22,7 @@ delete folders: `bin` and `obj`
 ```shell
 cd src/Demos/Wasm
 dotnet restore
-dotnet publish -f net10.0-browser -c Release
+dotnet publish -c Release
 ```
 
 Host static WASM-AOT build locally 
