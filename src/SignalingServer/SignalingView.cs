@@ -29,6 +29,9 @@ public class SignalingView : GuiView
         using (gui.BeginWindow("Web clients", new Vector2(700, 50), new Vector2(600, 400), traits: 0, TuiBorder.Rounded)) { // (500, 450) (1000, 850)
             Clients(gui);
         }
+        using (gui.BeginWindow("Project Info", new Vector2(50, 500), new Vector2(600, 250), traits: 0, TuiBorder.Rounded)) {
+            ProjectInfo(gui);
+        }
     }
     
     private void Apps(Gui gui)
@@ -67,6 +70,22 @@ public class SignalingView : GuiView
         foreach (var client in clients)
         {
             gui.Label(client.connection);
+        }
+    }
+    
+    private static void ProjectInfo(Gui gui)
+    {
+        using (gui.BeginHorizontal()) {
+            gui.Label("Source");
+            if (gui.Button("GitHub")) {
+                gui.Action.OpenUrl("https://github.com/friflo/Friflo.Vectorization/tree/main/src/Demos/Wasm");
+            }
+        }
+        using (gui.BeginHorizontal()) {
+            gui.Label("Demo");
+            if (gui.Button("github.io")) {
+                gui.Action.OpenUrl("https://friflo.github.io/Friflo.Vectorization/demo.html");
+            }
         }
     }
 }
