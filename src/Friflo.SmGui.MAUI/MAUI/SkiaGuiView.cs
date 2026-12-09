@@ -109,7 +109,7 @@ public sealed class SkiaGuiView : ContentView
             return;
 
         if (guiBackend != null && batch != null) {
-            using var alloc = new FrameAlloc(batch);
+            using var stats = new FrameStatsScope(batch);
             guiBackend.NewFrame();
             app?.RenderApp(batch, width, height);
             batch.DrawCommandList(canvas, 0, 0, width, height);
