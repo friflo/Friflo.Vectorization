@@ -13,7 +13,7 @@ public class BasicDrawView : GuiView
     private             float           rotation;
     private readonly    Stopwatch       stopwatch = Stopwatch.StartNew();
     private             float           lastTime;
-    private  readonly   FrameStats      frameStats = new();
+    private  readonly   MyFrameStats    frameStats = new();
 
     public BasicDrawView(DemoResources resources, ViewSession session) : base(session)
     {

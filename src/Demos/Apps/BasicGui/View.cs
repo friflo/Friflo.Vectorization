@@ -18,7 +18,7 @@ public sealed class BasicGuiView : GuiView
     private             bool            fullScreen;
     private             int             helloCounter;
     private             float           volume = 0.8f;
-    private readonly    FrameStats      frameStats = new();
+    private readonly    MyFrameStats    frameStats = new();
     private readonly    List<string>    scrollAreaButtons = [];
     private readonly    Color32[]       textColors = [0x0000FFFF, 0xFF0000FF, 0x009900FF, 0xFF00FFFF, 0xCC6600FF, 0x000000ff];
     

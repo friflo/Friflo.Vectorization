@@ -7,7 +7,7 @@ using Friflo.SmGui;
 namespace Demos.Utils;
 
 
-public class FrameStats
+public class MyFrameStats
 {
     public  TimeSpan        FrameTime => frameTime;
     
@@ -78,7 +78,7 @@ public class FrameStats
             sb.Append("fps: ---");
         }
         sb.Append("  alloc: ");
-        sb.Append(batch.LastFrameAlloc);
+        sb.Append(batch.LastFrameStats.Allocations);
         // sb.Append(memDiff);
         // sb.Append($"  alloc: {memDiff,3}");   allocate 48 bytes in Wasm AOT
         return sb.Span();

@@ -49,7 +49,7 @@ public sealed class WgpuRenderer : IWgpuRenderer
     
     public void OnFrame(in RenderTarget target)
     {
-        using var alloc = new FrameAlloc(batch);
+        using var stats = new FrameStatsScope(batch);
         perfLog.Trace(10000);
         
         app?.RenderApp(batch, target.Width, target.Height);

@@ -1,7 +1,6 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,7 +15,6 @@ using Friflo.SmGui.Session;
 using Friflo.SmGui.TUI;
 using Hide = System.Diagnostics.DebuggerHiddenAttribute;
 
-// ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable InlineTemporaryVariable
 // ReSharper disable InvertIf
 // ReSharper disable ConvertIfStatementToReturnStatement
@@ -24,6 +22,7 @@ using Hide = System.Diagnostics.DebuggerHiddenAttribute;
 // ReSharper disable PrivateFieldCanBeConvertedToLocalVariable
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui;
+
 
 /// <summary>
 /// Provides <see cref="SmDraw"/> for low-level geometry drawing and <see cref="Gui"/> for high-level widgets and interaction.<br/>
@@ -70,7 +69,7 @@ public abstract class SmBatch : IDisposable
     /// The first line of the method that calls <c>batch.DrawCommandList(device, 0, 0, width, height)</c> <br/>
     /// should be  <c> using var alloc = new FrameAlloc(batch);</c>
     /// </remarks>
-    public          long                        LastFrameAlloc => frameAlloc;
+    public          FrameStats                  LastFrameStats => frameStats;
     //     readonly SmGuiBackend                backend;    - intentionally no back reference to its backend. Prevents calling NewFrame() within a Gui scope.
     
     public override string                      ToString()  => UiType.ToString();
@@ -96,7 +95,7 @@ public abstract class SmBatch : IDisposable
     internal  readonly  GuiState            guiState            = new();
     internal            SmSession?          session;
     private   readonly  int                 uiThreadId;
-    internal            long                frameAlloc          = -1;
+    internal            FrameStats          frameStats          = new();
     
     internal  readonly  SessionTimer        sessionTimer;
 
@@ -412,20 +411,4 @@ public abstract class SmBatch : IDisposable
         segments.Sort(static (a, b) => (a.zIndex, a.sequence).CompareTo((b.zIndex, b.sequence)));
     }
 #endregion
-}
-
-public readonly ref struct FrameAlloc
-{
-    private readonly    SmBatch?    batch;
-    private readonly    long        startMem;
-
-    public FrameAlloc(SmBatch? batch)
-    {
-        this.batch  = batch;
-        startMem    = GC.GetAllocatedBytesForCurrentThread();
-    }
-
-    public void Dispose() {
-        batch?.frameAlloc = GC.GetAllocatedBytesForCurrentThread() - startMem;
-    }
 }

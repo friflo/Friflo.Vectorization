@@ -19,7 +19,7 @@ public class BasicTuiView : GuiView
     private readonly    SmTexture       myTexture;      // texture available only for this session
     private readonly    SmTexture       canvasTexture;  // canvas only required for TUI. GUI draws to GPU surface
     private             bool            fullScreen;
-    private  readonly   FrameStats      frameStats = new();
+    private  readonly   MyFrameStats    frameStats = new();
     private             float           time;
     private             bool            mouseCircle;
     private readonly    DrawDiagram     diagram = new ();

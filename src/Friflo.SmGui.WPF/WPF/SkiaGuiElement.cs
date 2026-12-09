@@ -77,7 +77,7 @@ public sealed class SkiaGuiElement : SKGLElement
             return;
         }
         // EnsureBitmaps(pixelWidth, pixelHeight);
-        using var alloc = new FrameAlloc(batch);
+        using var stats = new FrameStatsScope(batch);
         
         var color = GetClearColor();
         var skCanvas = e.Surface.Canvas;
