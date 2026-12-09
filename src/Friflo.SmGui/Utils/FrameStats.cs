@@ -14,7 +14,7 @@ public struct FrameStats
     public long     Allocations   = -1;
     public TimeSpan Time;
 
-    public override string ToString() =>  $"Time: {Time}  Allocations: {Allocations}";
+    public override string ToString() =>  $"Time: {Time.TotalMicroseconds}  Allocations: {Allocations}";
 
     public FrameStats() { }
 }

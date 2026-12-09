@@ -79,6 +79,10 @@ public class MyFrameStats
         }
         sb.Append("  alloc: ");
         sb.Append(batch.LastFrameStats.Allocations);
+        sb.Append(" (");
+        sb.Append(memDiff);
+        sb.Append(')');
+        
         // sb.Append(memDiff);
         // sb.Append($"  alloc: {memDiff,3}");   allocate 48 bytes in Wasm AOT
         return sb.Span();
