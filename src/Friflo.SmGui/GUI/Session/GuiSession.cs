@@ -65,6 +65,7 @@ internal sealed partial class GuiSession : SmSession
 
     internal override SmSendMessage ProcessUI(in AssetResources resources)
     {
+        using var alloc = new FrameAlloc(guiBatch);
         var view = guiView;
         if (view == null) {
             return default;

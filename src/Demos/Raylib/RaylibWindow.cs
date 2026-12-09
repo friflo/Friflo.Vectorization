@@ -53,6 +53,7 @@ public class RaylibWindow : IDisposable
 
     private void Draw()
     {
+        using var alloc = new FrameAlloc(batch);
         Rl.BeginDrawing();
         var color = app?.ClearValue ?? 0xBA64D2ff; // 0xACACACFF / 0xE4B9F1FF
         Rl.ClearBackground(color.AsRaylibColor());

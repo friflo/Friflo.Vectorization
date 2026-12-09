@@ -82,6 +82,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
                                          Math.Max(1, Math.Round(Bounds.Height  * canvasScale)));
         
         var batch = skiaBatch;
+        using var alloc = new FrameAlloc(batch);
         if (guiBackend != null && batch != null) {
             guiBackend.NewFrame();
             lock (batchLock) {

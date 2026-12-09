@@ -16,6 +16,7 @@ using Friflo.SmGui.Session;
 using Friflo.SmGui.TUI;
 using Hide = System.Diagnostics.DebuggerHiddenAttribute;
 
+// ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable InlineTemporaryVariable
 // ReSharper disable InvertIf
 // ReSharper disable ConvertIfStatementToReturnStatement
@@ -64,6 +65,7 @@ public abstract class SmBatch : IDisposable
     public          UiType                      UiType      { get; init; }
     public readonly SessionId                   SessionId;
     public          long                        DebugMem;
+    public          long                        LastFrameAlloc => frameAlloc;
     //     readonly SmGuiBackend                backend;    - intentionally no back reference to its backend. Prevents calling NewFrame() within a Gui scope.
     
     public override string                      ToString()  => UiType.ToString();
@@ -89,6 +91,7 @@ public abstract class SmBatch : IDisposable
     internal  readonly  GuiState            guiState            = new();
     internal            SmSession?          session;
     private   readonly  int                 uiThreadId;
+    internal            long                frameAlloc;
     
     internal  readonly  SessionTimer        sessionTimer;
 
@@ -406,3 +409,18 @@ public abstract class SmBatch : IDisposable
 #endregion
 }
 
+public readonly ref struct FrameAlloc
+{
+    private readonly    SmBatch?    batch;
+    private readonly    long        startMem;
+
+    public FrameAlloc(SmBatch? batch)
+    {
+        this.batch  = batch;
+        startMem    = GC.GetAllocatedBytesForCurrentThread();
+    }
+
+    public void Dispose() {
+        batch?.frameAlloc = GC.GetAllocatedBytesForCurrentThread() - startMem;
+    }
+}

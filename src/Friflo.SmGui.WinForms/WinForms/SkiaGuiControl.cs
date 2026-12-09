@@ -79,6 +79,7 @@ public class SkiaGuiControl : SKGLControl
         skCanvas.DrawRect(clearRect, clearPaint);
         
         if (guiBackend != null && batch != null) {
+            using var alloc = new FrameAlloc(batch);
             guiBackend.NewFrame();
             app?.RenderApp(batch, width, height);
             inputMouse?.SetMouseCursor();

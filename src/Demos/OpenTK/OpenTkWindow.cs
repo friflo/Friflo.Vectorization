@@ -95,6 +95,7 @@ class OpenTkWindow : GameWindow
 
     protected override void OnRenderFrame(FrameEventArgs args)
     {
+        using var alloc = new FrameAlloc(batch);
         base.OnRenderFrame(args);
         var color = app?.ClearValue ?? 0x356AA7FF; // color from OpenTK icon
         GL.ClearColor(color.AsGlColor());

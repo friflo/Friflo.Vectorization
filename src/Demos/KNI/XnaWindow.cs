@@ -58,6 +58,7 @@ public class XnaWindow : Game
 
     protected override void Draw(GameTime gameTime)
     {
+        using var alloc = new FrameAlloc(batch);
         var device = GraphicsDevice;
         var color = app?.ClearValue ?? 0x775f08ff;   // original Color: 0xffcc10ff
         device.Clear(color.AsXnaColor());
