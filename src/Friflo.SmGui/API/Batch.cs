@@ -64,7 +64,6 @@ public abstract class SmBatch : IDisposable
     public          SessionTimer                Timer       => sessionTimer;
     public          UiType                      UiType      { get; init; }
     public readonly SessionId                   SessionId;
-    public          long                        DebugMem;
     public          long                        LastFrameAlloc => frameAlloc;
     //     readonly SmGuiBackend                backend;    - intentionally no back reference to its backend. Prevents calling NewFrame() within a Gui scope.
     
