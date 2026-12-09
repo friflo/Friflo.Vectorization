@@ -98,6 +98,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         if (pixelWidth <= 0 || pixelHeight <= 0) {
             return;
         }
+        using var alloc = new FrameAlloc(batch);
 
         var skCanvas = e.Surface.Canvas;
         var color    = GetClearColor().AsSkColor();

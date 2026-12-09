@@ -12,8 +12,10 @@ namespace Friflo.SmGui.Godot;
 
 public static class GodotInput
 {
-    public static void UpdateInput(SmGuiBackend backend, InputEvent ev)
+    public static void UpdateInput(SmGuiBackend? backend, InputEvent ev)
     {
+        if (backend == null) return;
+        
         // --- mouse events
         if (ev is InputEventMouseMotion mouseMotion) {
             backend.AddMousePositionState(mouseMotion.Position.X, mouseMotion.Position.Y);
@@ -43,8 +45,9 @@ public static class GodotInput
         return buttonIndex is MouseButton.Left or MouseButton.Right or MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2;
     }
     
-    public static void SetMouseCursor(SmGuiBackend backend)
+    public static void SetMouseCursor(SmGuiBackend? backend)
     {
+        if (backend == null) return;
         var cursor = backend.input.CurrentCursor;
             
         var shape = cursor switch  {

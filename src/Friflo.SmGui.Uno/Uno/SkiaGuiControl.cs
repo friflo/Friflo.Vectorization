@@ -91,6 +91,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
         if (area.Width <= 0 || area.Height <= 0) {
             return;
         }
+        using var alloc = new FrameAlloc(batch);
 
         double scale       = XamlRoot?.RasterizationScale ?? 1.0;
         int pixelWidth     = Math.Max(1, (int)Math.Ceiling(area.Width * scale));

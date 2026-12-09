@@ -1,4 +1,3 @@
-using Demos.BasicDraw;
 using Demos.BasicGui;
 using Godot;
 using Friflo.SmGui;
@@ -24,6 +23,8 @@ public partial class SmGuiNode2d : Node2D
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
+		using var alloc = new FrameAlloc(batch);
+		
         // Get the current viewport size dynamically
         var viewportSize = GetViewportRect().Size;
         var width  = (int)viewportSize.X;
