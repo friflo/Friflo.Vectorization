@@ -64,6 +64,12 @@ public abstract class SmBatch : IDisposable
     public          SessionTimer                Timer       => sessionTimer;
     public          UiType                      UiType      { get; init; }
     public readonly SessionId                   SessionId;
+    /// <summary> Return the memory allocated in the last frame </summary>
+    /// <remarks>
+    /// returns -1 if allocation measurement is not set up by the backend.<br/>
+    /// The first line of the method that calls <c>batch.DrawCommandList(device, 0, 0, width, height)</c> <br/>
+    /// should be  <c> using var alloc = new FrameAlloc(batch);</c>
+    /// </remarks>
     public          long                        LastFrameAlloc => frameAlloc;
     //     readonly SmGuiBackend                backend;    - intentionally no back reference to its backend. Prevents calling NewFrame() within a Gui scope.
     
@@ -90,7 +96,7 @@ public abstract class SmBatch : IDisposable
     internal  readonly  GuiState            guiState            = new();
     internal            SmSession?          session;
     private   readonly  int                 uiThreadId;
-    internal            long                frameAlloc;
+    internal            long                frameAlloc          = -1;
     
     internal  readonly  SessionTimer        sessionTimer;
 
