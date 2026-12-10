@@ -40,7 +40,7 @@ internal enum DataChannelPayloadProtocols
 
 
 /// <see cref="SIPSorcery.Net.OnDataChannelMessageDelegate"/>
-internal delegate void OnDataChannelMessage(DataChannel dc, DataChannelPayloadProtocols protocol, byte[] data);
+internal delegate void OnDataChannelMessage(DataChannel dc, DataChannelPayloadProtocols protocol, ReadOnlySpan<byte> data);
 
 
 
@@ -61,7 +61,7 @@ internal abstract class DataChannel
     internal abstract   DataChannelState        readyState { get; }
     internal abstract   bool                    ordered    { get; }
 
-    protected void RaiseMessage(DataChannelPayloadProtocols protocol, byte[] data)  => onmessage?.Invoke(this, protocol, data);
+    protected void RaiseMessage(DataChannelPayloadProtocols protocol, ReadOnlySpan<byte> data)  => onmessage?.Invoke(this, protocol, data);
     protected void RaiseClose()                                                     => onclose?.Invoke();
     protected void RaiseOpen()                                                      => onopen?.Invoke();
 

@@ -34,7 +34,7 @@ internal sealed class WebRtcChannel
         // Console.WriteLine($"RTCDataChannel closed");
     }
     
-    private void OnMessage (DataChannel dc, DataChannelPayloadProtocols protocol, byte[] data)
+    private void OnMessage (DataChannel dc, DataChannelPayloadProtocols protocol, ReadOnlySpan<byte> data)
     {
         // var request = System.Text.Encoding.UTF8.GetString(data);
         // Console.WriteLine($"Received from client: {debugMsg}");

@@ -25,6 +25,10 @@ let WasmRuntime         = null;
 </body>
  * ```
  */
+
+let receiveSize    = 4 * 1024;
+let receivePointer = null;
+
 export async function initializeSmGuiWebRTC(dotnetRuntime) {
     try {
         const exports = await dotnetRuntime.getAssemblyExports("Friflo.SmGui.WebRTC.dll");
@@ -37,6 +41,8 @@ export async function initializeSmGuiWebRTC(dotnetRuntime) {
         WasmRuntime             = exports.Friflo.SmGui.WebRTC.WasmRuntime;
         
         Module = dotnetRuntime.Module;
+
+        receivePointer = WasmDataChannel.AllocBuffer(receiveSize);
         
         await WasmRtcFactory.InitializeAsync();
         
@@ -133,6 +139,32 @@ export function sendBinary(channel, data, offset, length) {
     return false;
 }
 
+function dispatchToWasm(instanceId, protocol, byteArray)
+{
+    // Re-create view from current linear memory so a memory.grow never leaves a detached buffer
+    const memoryBuffer = Module?.HEAPU8?.buffer;
+    if (!receivePointer || receiveSize <= 0 || !memoryBuffer) {
+        return null;
+    }
+    const receiveBuffer = new Uint8Array(memoryBuffer, receivePointer, receiveSize);
+    if (!receiveBuffer || byteArray.length > receiveBuffer.length) {
+        console.error("Receive buffer too small");
+        return;
+    }
+    // Copy data directly into the preallocated WASM memory
+    receiveBuffer.set(byteArray);
+
+    // Notify C# that new data is available
+    WasmDataChannel.HandleMessageCallback(
+        instanceId,
+        protocol,
+        receivePointer,
+        byteArray.length
+    ).catch(err => console.error("HandleMessageCallback failed", err));
+}
+
+const textEncoder = new TextEncoder();
+
 export function registerDataChannelCallbacks(instanceId, channel) {
     channel.onopen = () => {
         WasmDataChannel.HandleStateChangeCallback(instanceId, channel.readyState)
@@ -144,32 +176,28 @@ export function registerDataChannelCallbacks(instanceId, channel) {
     };
     channel.onmessage = (event) => {
         const data = event.data;
-        
+
         // Check if data is binary (ArrayBuffer or Blob) or a string
         if (typeof data === 'string') {
-            // If your protocol supports string messages or text payload, 
+            // If your protocol supports string messages or text payload,
             // map it appropriately (assuming protocol 0 or similar for text, adjust as needed)
-            const encoder = new TextEncoder();
-            const byteArray = encoder.encode(data);
-            WasmDataChannel.HandleMessageCallback(instanceId, /* protocol for text */ 0, byteArray)
-                .catch(err => console.error("HandleMessageCallback failed", err));
-        } else {
-            // Binary data (ArrayBuffer) -> convert to Uint8Array so .NET marshals it as byte[]
-            const buffer = data instanceof ArrayBuffer ? data : data.arrayBuffer();
-            
-            // If arrayBuffer() is a Promise (in case of Blob), handle it asynchronously:
-            if (buffer instanceof Promise) {
-                buffer.then(ab => {
-                    const byteArray = new Uint8Array(ab);
-                    WasmDataChannel.HandleMessageCallback(instanceId, /* binary protocol enum value */ 1, byteArray)
-                        .catch(err => console.error("HandleMessageCallback failed", err));
-                });
-            } else {
-                const byteArray = new Uint8Array(buffer);
-                WasmDataChannel.HandleMessageCallback(instanceId, /* binary protocol enum value */ 1, byteArray)
-                    .catch(err => console.error("HandleMessageCallback failed", err));
-            }
+            const byteArray = textEncoder.encode(data);
+            dispatchToWasm(instanceId, 0, byteArray);
+            return;
         }
+
+        if (data instanceof ArrayBuffer) {
+            // Binary data (ArrayBuffer) -> convert to Uint8Array
+            const byteArray = new Uint8Array(data);
+            dispatchToWasm(instanceId, 1, byteArray);
+            return;
+        }
+
+        // Fallback for Blob -> convert to Uint8Array asynchronously
+        data.arrayBuffer().then((buffer) => {
+            const byteArray = new Uint8Array(buffer);
+            dispatchToWasm(instanceId, 1, byteArray);
+        });
     };
 }
 

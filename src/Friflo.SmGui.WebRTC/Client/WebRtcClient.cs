@@ -155,13 +155,13 @@ internal sealed class WebRtcClient : SmClient
         // Console.WriteLine($"RTCDataChannel closed");
     }
     
-    private void OnMessage (DataChannel dc, DataChannelPayloadProtocols protocol, byte[] data)
+    private void OnMessage (DataChannel dc, DataChannelPayloadProtocols protocol, ReadOnlySpan<byte> data)
     {
         // var debugMsg = System.Text.Encoding.UTF8.GetString(data);
         // Console.WriteLine($"Received from client: {debugMsg}");
         
         byte[] buffer = ArrayPool<byte>.Shared.Rent(256);
-        Array.Copy(data, 0, buffer, 0, data.Length);
+        data.CopyTo(buffer);
         var payload = new Payload(buffer, data.Length);
         
         TryEnqueueSessionEvent(LoopEventType.WebsocketInput, payload);

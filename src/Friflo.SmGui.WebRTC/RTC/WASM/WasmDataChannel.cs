@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
 using System.Threading;
@@ -78,13 +79,14 @@ internal sealed partial class WasmDataChannel : DataChannel, IDisposable
     }
 
     [JSExport]
-    private static Task HandleMessageCallback(int instanceId, int protocol, byte[] data)
+    private static unsafe Task HandleMessageCallback(int instanceId, int protocol, IntPtr data, int length)
     {
         if (Instances.TryGetValue(instanceId, out var channel))
         {
             // TODO: Optimize incoming data marshalling to avoid heap allocations per message 
             // (e.g., by utilizing shared memory buffers or zero-copy memory views if available).
-            channel.RaiseMessage((DataChannelPayloadProtocols)protocol, data);
+            Span<byte> span = new Span<byte>((void*)data, length);
+            channel.RaiseMessage((DataChannelPayloadProtocols)protocol, span);
         }
         return Task.CompletedTask;
     }
@@ -117,6 +119,12 @@ internal sealed partial class WasmDataChannel : DataChannel, IDisposable
             SendBinary(native, (nint)ptr, offset, length);
         } */
         SendBinary(native, data, offset, length);
+    }
+    
+    [JSExport]
+    private static unsafe IntPtr AllocBuffer(int length)
+    {
+        return (IntPtr)NativeMemory.Alloc((nuint)length);
     }
 }
 
