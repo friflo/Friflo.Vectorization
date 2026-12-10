@@ -4,7 +4,6 @@ namespace Demos.HelloWorld;
 
 public sealed class HelloGuiView : GuiView
 {
-    private             bool        enabled;
     private             float       sessionSlider = 80;
     private readonly    HelloGuiApp app;
     
@@ -15,13 +14,19 @@ public sealed class HelloGuiView : GuiView
     public override void RenderView(SmBatch batch, int width, int height)
     {
         var gui = batch.BeginGui(width, height);
-        using (gui.BeginWindow("Hello World", new(100, 100), new(600, 500)))
+        using (gui.BeginWindow("Hello World", new(100, 100), new(600, 450)))
         {
-            gui.Label("Try links below", Color32.Teal);
-            gui.Checkbox("Check", ref enabled);
-            
-            gui.Slider("Session",     ref sessionSlider,    0, 100);
-            if (gui.Slider("Shared",  ref app.sharedSlider, 0, 100)) Session.SetAppDirty();
+            gui.Label("Drag sliders in two sessions", Color32.Teal);
+            gui.Spacer();
+            using (gui.BeginHorizontal()) {
+                gui.SetNextDefaultFocus();
+                gui.Slider("Session",     ref sessionSlider,    0, 100);
+                gui.Label("session state");
+            }
+            using (gui.BeginHorizontal()) {
+                if (gui.Slider("Shared",  ref app.sharedSlider, 0, 100)) Session.SetAppDirty();
+                gui.Label("shared state");
+            }
             gui.Spacer();
             using (gui.BeginHorizontal()) {
                 gui.Label("Source");
