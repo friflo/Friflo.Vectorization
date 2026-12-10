@@ -20,12 +20,12 @@ public sealed class HelloGuiView : GuiView
             gui.Spacer();
             using (gui.BeginHorizontal()) {
                 gui.SetNextDefaultFocus();
-                gui.Slider("Session",     ref sessionSlider,    0, 100);
-                gui.Label("session state");
-            }
-            using (gui.BeginHorizontal()) {
                 if (gui.Slider("Shared",  ref app.sharedSlider, 0, 100)) Session.SetAppDirty();
                 gui.Label("shared state");
+            }
+            using (gui.BeginHorizontal()) {
+                gui.Slider("Session",     ref sessionSlider,    0, 100);
+                gui.Label("session state");
             }
             gui.Spacer();
             using (gui.BeginHorizontal()) {
