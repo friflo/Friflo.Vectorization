@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>▦ Demo</title>
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <style>
+    :root { color-scheme: light dark; --line: #e0e0e0; }
+    @media (prefers-color-scheme: dark) { :root { --line: #202020; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    .grid {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      gap: 1px;
+      background: var(--line);
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+<div id="grid" class="grid"></div>
+
+<script>
+  // Parse positive integer query params with fallback default
+  function parseCount(value, fallback) {
+    const n = Number.parseInt(value ?? '', 10);
+    return Number.isInteger(n) && n > 0 ? Math.min(n, 7) : fallback;
+  }
+
+  const params = new URLSearchParams(location.search);
+  const rows  = parseCount(params.get('rows'), 2);
+  const cols  = parseCount(params.get('cols'), 2);
+  const app   = params.get('app');
+
+  // Sync clamped params in URL without reload
+  const url = new URL(location.href);
+  let dirty = false;
+  for (const [k, v] of [['rows', rows], ['cols', cols]]) {
+    if (url.searchParams.has(k) && url.searchParams.get(k) !== String(v)) {
+      url.searchParams.set(k, String(v));
+      dirty = true;
+    }
+  }
+  if (dirty) history.replaceState(null, '', url);
+
+  // Build target iframe URL with optional "app" query parameter
+  const targetUrl = new URL("index.html", window.location.href)
+  if (app !== null) {
+    targetUrl.searchParams.set('app', app);
+  }
+
+  const grid = document.getElementById('grid');
+  document.title = `▦ ${app} 🔀`;
+  grid.style.gridTemplateRows    = `repeat(${rows}, 1fr)`;
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+  // Create rows * cols iframes dynamically
+  const total = rows * cols;
+  const fragment = document.createDocumentFragment();
+  for (let i = 1; i <= total; i++) {
+    const frame = document.createElement('iframe');
+    frame.src   = targetUrl.toString();
+    frame.title = `Demo ${i}`;
+    fragment.appendChild(frame);
+  }
+  grid.replaceChildren(fragment);
+</script>
+</body>
+</html>
