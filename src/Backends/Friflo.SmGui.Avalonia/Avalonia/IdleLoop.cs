@@ -2,31 +2,11 @@
 // See LICENSE file in the project root for full license information.
 
 using System;
-using Avalonia.Controls;
-using Avalonia.Threading;
-using Friflo.SmGui.Runtime;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Avalonia;
 
-internal sealed class AvaloniaEventHandler : SmRuntimeEventHandler
-{
-    private readonly SkiaGuiControl control;
-    
-    internal AvaloniaEventHandler(SkiaGuiControl control) {
-        this.control = control;
-        
-    }
-        
-    protected override void OnNotifyEventReady() {
-        var window = TopLevel.GetTopLevel(control) as Window;
-        if (window == null) {
-            return;
-        }
-        Dispatcher.UIThread.Post(ProcessEvents);
-    }
-}
 
 internal sealed class AvaloniaIdleLoop : IDisposable
 {

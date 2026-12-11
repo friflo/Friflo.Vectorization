@@ -59,7 +59,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
             throw new InvalidOperationException("GuiApp already attached");
         }
         guiBackend  = new SkiaSharpGuiBackend(assets) {
-            RuntimeEventHandler = new AvaloniaEventHandler(this)
+            RuntimeEventHandler = new AvaloniaEventHandler()
         };
         lock (batchLock) {
             skiaBatch = guiBackend.CreateBatch();
