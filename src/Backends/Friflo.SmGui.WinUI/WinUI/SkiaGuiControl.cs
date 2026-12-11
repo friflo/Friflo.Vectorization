@@ -48,7 +48,9 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend = new SkiaSharpGuiBackend(assets);
+        guiBackend = new SkiaSharpGuiBackend(assets) {
+            RuntimeEventHandler = new WinUiEventHandler(this)
+        };
         batch      = guiBackend.CreateBatch();
         app        = createGuiApp(guiBackend);
         
@@ -56,39 +58,29 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         inputKeys  = new WinUiInputKeys(this, guiBackend);
         inputMouse = new WinUiInputMouse(this, guiBackend);
 
-        InvalidateCanvas();
+        InvalidateGui();
     }
     
-    private void InvalidateCanvas() {
-        // Call Invalidate() or InvalidateSurface() depending on SkiaSharp.Views.WinUI version.
-        Invalidate();
-    }
-
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        CompositionTarget.Rendering += OnRendering;
-        InvalidateCanvas();
+        InvalidateGui();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        CompositionTarget.Rendering -= OnRendering;
         Dispose();
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (e.NewSize.Width > 0 && e.NewSize.Height > 0) {
-            InvalidateCanvas();
+            InvalidateGui();
         }
     }
-
-    private void OnRendering(object? sender, object e)
-    {
-        // Ensure XamlRoot is attached before scheduling continuous redraws.
-        if (XamlRoot != null && ActualWidth > 0 && ActualHeight > 0) {
-            InvalidateCanvas();
-        }
+    
+    internal void InvalidateGui() {
+        // Call Invalidate() or InvalidateSurface() depending on SkiaSharp.Views.WinUI version.
+        Invalidate();
     }
 
     private void PaintGuiSurface(object? sender, SKPaintGLSurfaceEventArgs  e)

@@ -1,7 +1,6 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
 
@@ -35,6 +34,7 @@ public class WinUiInputKeys
         if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = true };
             backend.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
+            control.InvalidateGui();
         }
     }
 
@@ -43,6 +43,7 @@ public class WinUiInputKeys
         if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = false };
             backend.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
+            control.InvalidateGui();
         }
     }
 

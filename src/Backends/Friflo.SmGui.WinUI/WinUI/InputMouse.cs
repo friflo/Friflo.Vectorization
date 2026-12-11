@@ -42,6 +42,7 @@ public sealed class WinUiInputMouse
         var point   = e.GetCurrentPoint(element);
         var pos     = GetPosition(point);
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+        element.InvalidateGui();
     }
 
     private void HandlePointerPressed(object sender, PointerRoutedEventArgs e)
@@ -50,6 +51,7 @@ public sealed class WinUiInputMouse
         var pos     = GetPosition(point);
         var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+        element.InvalidateGui();
     }
 
     private void HandlePointerReleased(object sender, PointerRoutedEventArgs e)
@@ -58,6 +60,7 @@ public sealed class WinUiInputMouse
         var pos     = GetPosition(point);
         var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+        element.InvalidateGui();
     }
 
     private void HandlePointerWheelChanged(object sender, PointerRoutedEventArgs e)
@@ -67,6 +70,7 @@ public sealed class WinUiInputMouse
         float wheelX = props.IsHorizontalMouseWheel  ? props.MouseWheelDelta / 120f : 0f;
         float wheelY = !props.IsHorizontalMouseWheel ? props.MouseWheelDelta / 120f : 0f;
         backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(wheelX, wheelY) });
+        element.InvalidateGui();
     }
 
     private Vector2 GetPosition(PointerPoint point)
