@@ -1,7 +1,6 @@
 ﻿using System;
 using Friflo.SmGui.SkiaSharp;
 using Microsoft.Maui.Controls;
-using Microsoft.Maui.Dispatching;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
 
@@ -18,11 +17,10 @@ internal sealed class PublicAttribute : Attribute;
 [Public]
 public sealed class SkiaGuiView : ContentView
 {
-    private readonly    SKCanvasView            canvasView;
+    internal readonly   SKCanvasView            canvasView;
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         batch;
     private             SmGuiApp?               app;
-    private             IDispatcherTimer?       renderTimer;
     
     public SkiaGuiView()
     {
@@ -30,7 +28,6 @@ public sealed class SkiaGuiView : ContentView
         canvasView.PaintSurface += OnCanvasViewPaintSurface;
         Content = canvasView;
 
-        HandlerChanged  += OnHandlerChanged;
         Unloaded        += OnUnloaded;
     }
     
@@ -39,12 +36,14 @@ public sealed class SkiaGuiView : ContentView
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend  = new SkiaSharpGuiBackend(assets);
+        guiBackend  = new SkiaSharpGuiBackend(assets) {
+            RuntimeEventHandler = new MauiEventHandler(this)
+        };
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         
         guiBackend.SetClientActions(new MauiClientAction(this));
-        MauiInput.AttachPointerGestures(canvasView, guiBackend);
+        MauiInput.AttachPointerGestures(this, guiBackend);
     }
     
     internal bool RaiseKey(HostKeyEventArgs e)
@@ -52,48 +51,16 @@ public sealed class SkiaGuiView : ContentView
         // Console.WriteLine($"Key: {e.Key} Character: `{e.Character}` {e.IsDown} ");
         var keyEvent = new KeyEvent { code = e.Key, isDown = e.IsDown };
         guiBackend?.AddEvent(new SmEvent(e.IsDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
+        InvalidateGui();
         return e.Handled;
     }
-
-    private void StartRenderLoop(double fps)
-    {
-        var dispatcher = Dispatcher ?? Application.Current?.Dispatcher;
-        if (dispatcher is null)
-            return;
-
-        renderTimer ??= dispatcher.CreateTimer();
-        renderTimer.Interval = TimeSpan.FromSeconds(1.0 / fps);
-        renderTimer.Tick -= OnRenderTimerTick;
-        renderTimer.Tick += OnRenderTimerTick;
-
-        if (!renderTimer.IsRunning)
-            renderTimer.Start();
-    }
-
-    private void StopRenderLoop()
-    {
-        if (renderTimer is not null && renderTimer.IsRunning) {
-            renderTimer.Stop();
-        }
-    }
-
-    private void OnRenderTimerTick(object? sender, EventArgs e)
-    {
-        canvasView.InvalidateSurface();
-    }
-
-    private void OnHandlerChanged(object? sender, EventArgs e)
-    {
-        if (Handler is not null) {
-            StartRenderLoop(200.0);
-        } else {
-            StopRenderLoop();
-        }
-    }
-
+    
     private void OnUnloaded(object? sender, EventArgs e) {
-        StopRenderLoop();
         Dispose();
+    }
+    
+    internal void InvalidateGui() {
+        canvasView.InvalidateSurface();
     }
 
     private void OnCanvasViewPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
@@ -117,7 +84,7 @@ public sealed class SkiaGuiView : ContentView
         }
     }
     
-    public void Dispose()
+    private void Dispose()
     {
         app?.Shutdown();
         app = null;
@@ -125,7 +92,7 @@ public sealed class SkiaGuiView : ContentView
         batch = null;
         guiBackend?.Dispose();
         guiBackend = null;
-        renderTimer?.Stop();
-        renderTimer = null;
+        // renderTimer?.Stop();
+        // renderTimer = null;
     }
 }

@@ -25,26 +25,29 @@ public static class MauiInput
     }
 
     [Public]
-    public static void AttachPointerGestures(SKCanvasView targetView, SmGuiBackend backend)
+    public static void AttachPointerGestures(SkiaGuiView targetView, SmGuiBackend backend)
     {
         // Attach pointer gestures to the MAUI view to feed SmGui mouse state.
         var pointerGesture = new PointerGestureRecognizer();
 
         pointerGesture.PointerMoved += (_, e) => {
-            var pos = GetPosition(targetView, e);
+            var pos = GetPosition(targetView.canvasView, e);
             backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+            targetView.InvalidateGui();
         };
 
         pointerGesture.PointerPressed += (_, e) => {
-            var pos     = GetPosition(targetView, e);
+            var pos     = GetPosition(targetView.canvasView, e);
             var button  = MapPointerButton(e);
             backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+            targetView.InvalidateGui();
         };
 
         pointerGesture.PointerReleased += (_, e) => {
-            var pos     = GetPosition(targetView, e);
+            var pos     = GetPosition(targetView.canvasView, e);
             var button  = MapPointerButton(e);
             backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+            targetView.InvalidateGui();
         };
 
         targetView.GestureRecognizers.Add(pointerGesture);
