@@ -58,7 +58,9 @@ public sealed class SkiaGuiControl : Control, IDisposable
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend  = new SkiaSharpGuiBackend(assets);
+        guiBackend  = new SkiaSharpGuiBackend(assets) {
+            RuntimeEventHandler = new AvaloniaEventHandler(this)
+        };
         lock (batchLock) {
             skiaBatch = guiBackend.CreateBatch();
         }
@@ -68,6 +70,10 @@ public sealed class SkiaGuiControl : Control, IDisposable
         inputKeys   = new AvaloniaInputKeys(this, guiBackend);
 
         guiBackend.SetClientActions(new AvaloniaClientAction(this));
+    }
+    
+    internal void InvalidateGui() {
+        InvalidateVisual();
     }
 
     public override void Render(DrawingContext context)

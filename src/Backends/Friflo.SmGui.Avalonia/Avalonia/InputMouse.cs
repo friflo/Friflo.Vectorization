@@ -41,6 +41,7 @@ public sealed class AvaloniaInputMouse: IDisposable
         var point   = e.GetCurrentPoint(control);
         var pos     = GetScaledPosition(point);
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+        control.InvalidateGui();
     }
 
     private void HandlePointerPressed(object? sender, PointerPressedEventArgs e)
@@ -49,6 +50,7 @@ public sealed class AvaloniaInputMouse: IDisposable
         var pos     = GetScaledPosition(point);
         var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+        control.InvalidateGui();
     }
 
     private void HandlePointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -57,6 +59,7 @@ public sealed class AvaloniaInputMouse: IDisposable
         var pos     = GetScaledPosition(point);
         var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+        control.InvalidateGui();
     }
 
     private void HandlePointerWheelChanged(object? sender, PointerWheelEventArgs e)
