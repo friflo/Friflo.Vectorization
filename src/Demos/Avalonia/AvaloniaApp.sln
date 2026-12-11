@@ -2,13 +2,13 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AvaloniaApp", "AvaloniaApp.csproj", "{211D7453-9F06-47AA-B243-2D89AB7CF77E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Avalonia", "..\..\Friflo.SmGui.Avalonia\Friflo.SmGui.Avalonia.csproj", "{6F433735-837D-4F34-827A-4D9616A15B15}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Avalonia", "..\..\Backends\Friflo.SmGui.Avalonia\Friflo.SmGui.Avalonia.csproj", "{6F433735-837D-4F34-827A-4D9616A15B15}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui", "..\..\Friflo.SmGui\Friflo.SmGui.csproj", "{66839559-59AE-4910-AB1A-C17D7D55EB31}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Assets", "..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj", "{E079906B-317F-4C11-8346-D5C080E15DA9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.SkiaSharp", "..\..\Friflo.SmGui.SkiaSharp\Friflo.SmGui.SkiaSharp.csproj", "{6614E846-B123-469E-9F23-DD902311E131}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.SkiaSharp", "..\..\Backends\Friflo.SmGui.SkiaSharp\Friflo.SmGui.SkiaSharp.csproj", "{6614E846-B123-469E-9F23-DD902311E131}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\..\Apps\Apps.csproj", "{7D7E2610-D038-434A-A548-C6E9EEADEE23}"
 EndProject

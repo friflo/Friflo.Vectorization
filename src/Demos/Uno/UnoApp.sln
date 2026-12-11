@@ -21,9 +21,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui", "..\..\Frifl
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Assets", "..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj", "{C222AABB-F8DF-4929-B08B-CD9B35FCE07A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Uno", "..\..\Friflo.SmGui.Uno\Friflo.SmGui.Uno.csproj", "{65FD2A6B-40CD-4647-A050-224389B0EE35}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Uno", "..\..\Backends\Friflo.SmGui.Uno\Friflo.SmGui.Uno.csproj", "{65FD2A6B-40CD-4647-A050-224389B0EE35}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.SkiaSharp", "..\..\Friflo.SmGui.SkiaSharp\Friflo.SmGui.SkiaSharp.csproj", "{0BAFB19B-ED8C-4159-B4E4-41DB0EBCEF86}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.SkiaSharp", "..\..\Backends\Friflo.SmGui.SkiaSharp\Friflo.SmGui.SkiaSharp.csproj", "{0BAFB19B-ED8C-4159-B4E4-41DB0EBCEF86}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\..\Apps\Apps.csproj", "{9D9F2D28-6C67-4152-982B-CE01ED7722EB}"
 EndProject

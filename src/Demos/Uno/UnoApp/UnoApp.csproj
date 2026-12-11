@@ -43,7 +43,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj" />
-      <ProjectReference Include="..\..\..\Friflo.SmGui.Uno\Friflo.SmGui.Uno.csproj" />
+      <ProjectReference Include="..\..\..\Backends\Friflo.SmGui.Uno\Friflo.SmGui.Uno.csproj" />
       <ProjectReference Include="..\..\..\Friflo.SmGui.WebRTC\Friflo.SmGui.WebRTC.csproj" />
       <ProjectReference Include="..\..\..\Apps\Apps.csproj" />
     </ItemGroup>

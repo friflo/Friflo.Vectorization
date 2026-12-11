@@ -75,7 +75,7 @@
       <ProjectReference Include="..\..\Friflo.SmGui.WebRTC\Friflo.SmGui.WebRTC.csproj" />
       <ProjectReference Include="..\..\Apps\Apps.csproj" />
       <ProjectReference Include="..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj" />
-      <ProjectReference Include="..\..\Friflo.SmGui.MAUI\Friflo.SmGui.MAUI.csproj" />
+      <ProjectReference Include="..\..\Backends\Friflo.SmGui.MAUI\Friflo.SmGui.MAUI.csproj" />
     </ItemGroup>
 
 </Project>

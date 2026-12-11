@@ -5,7 +5,7 @@ VisualStudioVersion = 18.12.12412.261 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinUIApp", "WinUIApp.csproj", "{16A599EA-7CBA-C017-6BCA-0421F4661006}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.WinUI", "..\..\Friflo.SmGui.WinUI\Friflo.SmGui.WinUI.csproj", "{97FF4E22-E9BE-4F7F-A988-C762BFFA5C1F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.WinUI", "..\..\Backends\Friflo.SmGui.WinUI\Friflo.SmGui.WinUI.csproj", "{97FF4E22-E9BE-4F7F-A988-C762BFFA5C1F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\..\Apps\Apps.csproj", "{B9646B90-4292-41B3-BC26-4A00A031592F}"
 EndProject
@@ -13,7 +13,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui", "..\..\Frifl
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Assets", "..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj", "{D19C8D6B-6DCA-4984-9DA3-370C01B4682E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.SkiaSharp", "..\..\Friflo.SmGui.SkiaSharp\Friflo.SmGui.SkiaSharp.csproj", "{49208FE6-E09D-4C86-ACAC-B8B1995715AB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.SkiaSharp", "..\..\Backends\Friflo.SmGui.SkiaSharp\Friflo.SmGui.SkiaSharp.csproj", "{49208FE6-E09D-4C86-ACAC-B8B1995715AB}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.WebRTC", "..\..\Friflo.SmGui.WebRTC\Friflo.SmGui.WebRTC.csproj", "{BAC2F368-D1AC-4113-9255-A8BDA0FC186F}"
 EndProject
