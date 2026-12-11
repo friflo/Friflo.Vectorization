@@ -10,14 +10,12 @@ namespace Friflo.SmGui.WinForms;
 
 public sealed class WinFormsIdleLoop : IDisposable
 {
-    private readonly    Control control;
-    private readonly    Action  stepFrame;
-    private             bool    isAttached;
+    private readonly    SkiaGuiControl  control;
+    private             bool            isAttached;
 
-    public WinFormsIdleLoop(Control control, Action stepFrame)
+    public WinFormsIdleLoop(SkiaGuiControl control)
     {
-        this.control    = control;
-        this.stepFrame  = stepFrame;
+        this.control = control;
     }
 
     public void Attach()
@@ -47,8 +45,8 @@ public sealed class WinFormsIdleLoop : IDisposable
     private void OnApplicationIdle(object? sender, EventArgs e)
     {
         // Yield as soon as new Windows messages arrive so UI input stays responsive
-        while (isAttached && control.IsHandleCreated && control.Visible && !control.IsDisposed && AppStillIdle()) {
-            stepFrame();
+        while (isAttached && control.IsHandleCreated && !control.IsDisposed && AppStillIdle()) {
+            control.OnIdle();
         }
     }
 

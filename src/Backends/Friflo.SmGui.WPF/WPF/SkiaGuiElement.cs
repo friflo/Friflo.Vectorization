@@ -7,7 +7,6 @@ using Friflo.SmGui.SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using SkiaSharp.Views.WPF;
 
-// ReSharper disable UnusedMember.Local
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WPF;
 
@@ -29,7 +28,7 @@ public sealed class SkiaGuiElement : SKGLElement
 
     public SkiaGuiElement() {
         Focusable   = true; // support getting key events
-        idleLoop    = new WpfIdleLoop(this, StepFrame);
+        idleLoop    = new WpfIdleLoop(this);
         idleLoop.Attach();
         Loaded      += OnLoaded;
         Unloaded    += OnUnloaded;
@@ -58,12 +57,10 @@ public sealed class SkiaGuiElement : SKGLElement
         guiBackend.SetClientActions(new WpfClientAction(this));
     }
 
-    private void StepFrame()
+    internal void OnIdle()
     {
-        if (guiBackend == null || app == null) {
-            return;
-        }
-        InvalidateVisual();
+        app?.SessionLoop.IterateSessions();
+        InvalidateVisual(); // renders with max FPS      TODO comment but keep WebRTC client smooth
     }
     
     internal void InvalidateGui() {

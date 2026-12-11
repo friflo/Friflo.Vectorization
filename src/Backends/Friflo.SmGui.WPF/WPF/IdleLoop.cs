@@ -10,14 +10,12 @@ namespace Friflo.SmGui.WPF;
 
 public sealed class WpfIdleLoop : IDisposable
 {
-    private readonly    FrameworkElement    element;
-    private readonly    Action              stepFrame;
-    private             bool                isAttached;
+    private readonly    SkiaGuiElement  element;
+    private             bool            isAttached;
 
-    public WpfIdleLoop(FrameworkElement element, Action stepFrame)
+    public WpfIdleLoop(SkiaGuiElement element)
     {
         this.element = element;
-        this.stepFrame = stepFrame;
     }
 
     public void Attach()
@@ -48,7 +46,7 @@ public sealed class WpfIdleLoop : IDisposable
     {
         // Yield immediately when new Win32/WPF messages arrive so input stays responsive
         while (isAttached && element.IsLoaded && element.IsVisible && element.ActualWidth > 0 && element.ActualHeight > 0 && AppStillIdle()) {
-            stepFrame();
+            element.OnIdle();
         }
     }
     
