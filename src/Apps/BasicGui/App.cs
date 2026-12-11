@@ -5,15 +5,16 @@ namespace Demos.BasicGui;
 
 public sealed class BasicGuiApp : SmGuiApp
 {
-    private readonly    BasicGuiView    localView;
-    private readonly    DemoResources   resources;
+    private  readonly   BasicGuiView    localView;
+    internal readonly   DemoResources   resources;
+    internal            float           sharedSlider = 0.8f;
 
     public BasicGuiApp(SmGuiBackend backend) : base(backend)
     {
         resources   = new DemoResources(backend);
         // assign view factory for remote session
-        ViewFactory = session => new BasicGuiView(resources, session);
-        localView   = new BasicGuiView(resources, SessionLoop.CreateLocalSession());
+        ViewFactory = session => new BasicGuiView(this, session);
+        localView   = new BasicGuiView(this, SessionLoop.CreateLocalSession());
     }
 
     public override void Dispose() {

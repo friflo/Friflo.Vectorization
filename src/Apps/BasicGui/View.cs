@@ -13,19 +13,20 @@ namespace Demos.BasicGui;
 public sealed class BasicGuiView : GuiView
 {
     private readonly    DemoResources   resources;
+    private readonly    BasicGuiApp     app;
     private             bool            mouseCircle;
     private             bool            monocraft;
     private             bool            fullScreen;
     private             int             helloCounter;
-    private             float           volume = 0.8f;
     private readonly    MyFrameStats    frameStats = new();
     private readonly    List<string>    scrollAreaButtons = [];
     private readonly    Color32[]       textColors = [0x0000FFFF, 0xFF0000FF, 0x009900FF, 0xFF00FFFF, 0xCC6600FF, 0x000000ff];
     
     
-    public BasicGuiView(DemoResources resources, ViewSession session) : base(session)
+    public BasicGuiView(BasicGuiApp app, ViewSession session) : base(session)
     {
-        this.resources  = resources;
+        resources   = app.resources;
+        this.app    = app;
         
         if (session.UiType.IsWeb()) {
             // session.Action.SetWindowTitle(session.UiType == UiType.WebGui ? "Web" : "WebRTC");
@@ -112,7 +113,7 @@ public sealed class BasicGuiView : GuiView
             }
         }
         gui.Spacer();
-        if (gui.Slider("Volume", ref volume, 0f, 1f, 300)) Console.WriteLine($"Volume: changed");
+        if (gui.Slider("Volume", ref app.sharedSlider, 0f, 1f, 300)) Session.SetAppDirty();
         gui.Spacer();
         
         gui.BeginHorizontal();
