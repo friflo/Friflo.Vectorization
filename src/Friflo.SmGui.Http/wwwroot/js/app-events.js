@@ -123,7 +123,7 @@ export function initGuiEventListeners(canvas) {
         canvas.setPointerCapture(e.pointerId);
 
         const { x, y } = getCanvasCoords(e);
-        socket.send(`evt=mousedown;button=${e.button};mouseX=${x};mouseY=${y};`);
+        socket.send(`evt=mousedown;button=${e.button + 1};mouseX=${x};mouseY=${y};`);
     });
 
     canvas.addEventListener('pointerup', (e) => {
@@ -134,7 +134,7 @@ export function initGuiEventListeners(canvas) {
         }
 
         const { x, y } = getCanvasCoords(e);
-        socket.send(`evt=mouseup;button=${e.button};mouseX=${x};mouseY=${y};`);
+        socket.send(`evt=mouseup;button=${e.button + 1};mouseX=${x};mouseY=${y};`);
     });
     
     window.addEventListener('wheel', (e) => {

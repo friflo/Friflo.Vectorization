@@ -13,18 +13,18 @@ namespace Friflo.SmGui.Session;
 
 internal sealed partial class GuiSession
 {
-    private Vector2     pendingMousePos;
-    private bool        isMouseMoveEvent;
-    private bool        isMouseDownEvent;
-    private bool        isMouseUpEvent;
-    private bool        isWheelEvent;
-    private Vector2     wheel;
-    private bool        isKeyDownEvent;
-    private bool        isKeyUpEvent;
-    private KeyCode     keyCode;
-    private int         button;
+    private Vector2         pendingMousePos;
+    private bool            isMouseMoveEvent;
+    private bool            isMouseDownEvent;
+    private bool            isMouseUpEvent;
+    private bool            isWheelEvent;
+    private Vector2         wheel;
+    private bool            isKeyDownEvent;
+    private bool            isKeyUpEvent;
+    private KeyCode         keyCode;
+    private SmMouseButton   mouseButton;
     /// RTT start time in nanoseconds
-    private ulong       rttStart;
+    private ulong           rttStart;
     
     
     internal override void ProcessInput(ReadOnlySpan<byte> utf8Bytes)
@@ -64,10 +64,10 @@ internal sealed partial class GuiSession
             backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pendingMousePos));
         }
         if (isMouseDownEvent) {
-            backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, pendingMousePos));
+            backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, mouseButton, pendingMousePos));
         }
         if (isMouseUpEvent) {
-            backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, pendingMousePos));
+            backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, mouseButton, pendingMousePos));
         }
         if (isKeyDownEvent) {
             backend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code =  keyCode, isDown = true }));
@@ -103,7 +103,8 @@ internal sealed partial class GuiSession
         }
         else if (key is "mouseY" && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out pendingMousePos.Y)) {
         }
-        else if (key is "button" && int.TryParse(value, out button)) {
+        else if (key is "button" && int.TryParse(value, out int button)) {
+            mouseButton = (SmMouseButton)button;
         }
         else if (key is "deltaX" && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out wheel.X)) {
             wheel.X *= -0.01f;
