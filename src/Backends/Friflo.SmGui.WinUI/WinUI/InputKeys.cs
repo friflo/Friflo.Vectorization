@@ -14,20 +14,20 @@ namespace Friflo.SmGui.WinUI;
 public class WinUiInputKeys
 {
     private readonly SmGuiBackend   backend;
-    private readonly UIElement      element;
+    private readonly SkiaGuiControl control;
 
-    internal WinUiInputKeys(UIElement element, SmGuiBackend backend)
+    internal WinUiInputKeys(SkiaGuiControl control, SmGuiBackend backend)
     {
         this.backend = backend;
-        this.element = element;
-        element.KeyDown += HandleKeyDown;
-        element.KeyUp   += HandleKeyUp;
+        this.control = control;
+        control.KeyDown += HandleKeyDown;
+        control.KeyUp   += HandleKeyUp;
     }
 
     internal void Dispose()
     {
-        element.KeyDown -= HandleKeyDown;
-        element.KeyUp   -= HandleKeyUp;
+        control.KeyDown -= HandleKeyDown;
+        control.KeyUp   -= HandleKeyUp;
     }
 
     private void HandleKeyDown(object sender, KeyRoutedEventArgs e)
