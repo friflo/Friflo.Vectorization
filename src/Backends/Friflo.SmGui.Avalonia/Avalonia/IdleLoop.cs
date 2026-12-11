@@ -12,15 +12,13 @@ namespace Friflo.SmGui.Avalonia;
 
 internal sealed class AvaloniaIdleLoop : IDisposable
 {
-    private readonly    Control         element;
-    private readonly    Action          stepFrame;
+    private readonly    SkiaGuiControl  control;
     private readonly    DispatcherTimer timer;
     private             bool            isAttached;
 
-    public AvaloniaIdleLoop(Control element, Action stepFrame)
+    public AvaloniaIdleLoop(SkiaGuiControl control)
     {
-        this.element = element;
-        this.stepFrame = stepFrame;
+        this.control = control;
         timer = new DispatcherTimer(
             TimeSpan.FromMilliseconds(1),
             DispatcherPriority.ApplicationIdle,
@@ -53,10 +51,9 @@ internal sealed class AvaloniaIdleLoop : IDisposable
     private void OnTick(object? sender, EventArgs e)
     {
         // Step only while attached to the visual tree, visible, and having non-zero bounds
-        if (!isAttached || !element.IsLoaded || !element.IsVisible || element.Bounds.Width <= 0 || element.Bounds.Height <= 0) {
+        if (!isAttached || !control.IsLoaded || !control.IsVisible || control.Bounds.Width <= 0 || control.Bounds.Height <= 0) {
             return;
         }
-
-        stepFrame();
+        control.OnIdle();
     }
 }

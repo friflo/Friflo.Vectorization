@@ -41,7 +41,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
     
     public SkiaGuiControl() {
         Focusable       = true;
-        idleLoop        = new AvaloniaIdleLoop(this, InvalidateControl);
+        idleLoop        = new AvaloniaIdleLoop(this);
         drawOperation   = new SkiaDrawOperation(this);
         clearPaint      = new SKPaint() { BlendMode = SKBlendMode.Src, IsAntialias = false };
 
@@ -49,7 +49,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         DetachedFromVisualTree  += (_, _) => idleLoop?.Detach();
     }
     
-    private void InvalidateControl() {
+    internal void OnIdle() {
         InvalidateVisual();
     }
     
