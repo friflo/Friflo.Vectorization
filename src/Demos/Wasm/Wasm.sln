@@ -8,7 +8,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Assets", "..\.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.WebRTC", "..\..\Friflo.SmGui.WebRTC\Friflo.SmGui.WebRTC.csproj", "{2F641A29-DC9E-49B3-B8E6-B8B93B4A92C9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\Apps\Apps.csproj", "{E6DDEE59-FB3A-43EC-985A-DE3282441705}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\..\Apps\Apps.csproj", "{E6DDEE59-FB3A-43EC-985A-DE3282441705}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
