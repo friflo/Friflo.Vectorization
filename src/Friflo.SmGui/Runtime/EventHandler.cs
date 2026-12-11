@@ -56,6 +56,9 @@ public abstract class SmRuntimeEventHandler
     
     protected abstract void OnNotifyEventReady();
     
+    /// <summary>
+    /// Must be called on UI thread
+    /// </summary>
     public void ProcessEvents()
     {
         Interlocked.Exchange(ref eventReadyPending, 0);

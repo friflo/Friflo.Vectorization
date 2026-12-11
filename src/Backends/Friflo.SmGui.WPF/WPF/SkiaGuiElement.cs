@@ -48,7 +48,9 @@ public sealed class SkiaGuiElement : SKGLElement
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend  = new SkiaSharpGuiBackend(assets);
+        guiBackend  = new SkiaSharpGuiBackend(assets) {
+            RuntimeEventHandler = new WpfEventHandler(this)
+        };
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
         inputKeys   = new WpfInputKeys(this, guiBackend);
@@ -60,7 +62,7 @@ public sealed class SkiaGuiElement : SKGLElement
     internal void OnIdle()
     {
         app?.SessionLoop.IterateSessions();
-        InvalidateVisual(); // renders with max FPS      TODO comment but keep WebRTC client smooth
+        // InvalidateVisual(); // renders with max FPS
     }
     
     internal void InvalidateGui() {
