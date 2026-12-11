@@ -7,6 +7,7 @@ using Friflo.SmGui.SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using SkiaSharp.Views.WPF;
 
+// ReSharper disable UnusedMember.Local
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WPF;
 
@@ -62,6 +63,10 @@ public sealed class SkiaGuiElement : SKGLElement
         if (guiBackend == null || app == null) {
             return;
         }
+        InvalidateVisual();
+    }
+    
+    internal void InvalidateGui() {
         InvalidateVisual();
     }
     
