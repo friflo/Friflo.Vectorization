@@ -65,6 +65,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
             skiaBatch = guiBackend.CreateBatch();
         }
         app         = createGuiApp(guiBackend);
+        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
         inputMouse  = new AvaloniaInputMouse(this, guiBackend);
         inputKeys   = new AvaloniaInputKeys(this, guiBackend);

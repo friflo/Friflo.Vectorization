@@ -41,6 +41,7 @@ public sealed class SkiaGuiView : ContentView
         };
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
+        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
         guiBackend.SetClientActions(new MauiClientAction(this));
         MauiInput.AttachPointerGestures(this, guiBackend);

@@ -50,6 +50,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
         };
         batch      = guiBackend.CreateBatch();
         app        = createGuiApp(guiBackend);
+        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
         guiBackend.SetClientActions(new UnoClientAction());
         inputKeys  = new UnoInputKeys(this, guiBackend);
