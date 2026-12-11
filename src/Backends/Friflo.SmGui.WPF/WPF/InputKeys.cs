@@ -13,10 +13,10 @@ namespace Friflo.SmGui.WPF;
 [Public]
 public class WpfInputKeys : IDisposable
 {
-    private readonly SmGuiBackend backend;
-    private readonly UIElement element;
+    private readonly SmGuiBackend   backend;
+    private readonly SkiaGuiElement element;
 
-    internal WpfInputKeys(UIElement element, SmGuiBackend backend)
+    internal WpfInputKeys(SkiaGuiElement element, SmGuiBackend backend)
     {
         this.backend = backend;
         this.element = element;

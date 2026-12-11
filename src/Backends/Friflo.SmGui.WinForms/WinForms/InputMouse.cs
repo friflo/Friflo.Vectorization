@@ -13,11 +13,11 @@ namespace Friflo.SmGui.WinForms;
 [Public]
 public class WinFormsInputMouse : IDisposable
 {
-    private readonly    Control         control;
+    private readonly    SkiaGuiControl  control;
     private readonly    SmGuiBackend    backend;
     private             MouseCursor     mouseCursor;
     
-    internal WinFormsInputMouse(Control control, SmGuiBackend backend) {
+    internal WinFormsInputMouse(SkiaGuiControl control, SmGuiBackend backend) {
         this.control = control;
         this.backend = backend;
         control.MouseDown   += MouseDown;

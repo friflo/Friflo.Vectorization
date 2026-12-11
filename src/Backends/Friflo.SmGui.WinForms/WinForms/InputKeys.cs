@@ -12,9 +12,9 @@ namespace Friflo.SmGui.WinForms;
 public class WinFormsInputKeys
 {
     private readonly    SmGuiBackend    backend;
-    private readonly    Control         control;
+    private readonly    SkiaGuiControl  control;
     
-    internal WinFormsInputKeys(Control control, SmGuiBackend backend) {
+    internal WinFormsInputKeys(SkiaGuiControl control, SmGuiBackend backend) {
         this.backend = backend;
         this.control = control;
         control.KeyDown         += HandleKeyDown;

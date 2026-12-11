@@ -16,10 +16,10 @@ namespace Friflo.SmGui.WPF;
 public class WpfInputMouse : IDisposable
 {
     private readonly    SmGuiBackend    backend;
-    private readonly    SKGLElement     element;
+    private readonly    SkiaGuiElement  element;
     private             MouseCursor     mouseCursor;
 
-    internal WpfInputMouse (SKGLElement element, SmGuiBackend backend) {
+    internal WpfInputMouse (SkiaGuiElement element, SmGuiBackend backend) {
         this.backend = backend;
         this.element = element;
         element.MouseDown   += MouseDown;
