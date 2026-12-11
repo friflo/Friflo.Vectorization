@@ -16,7 +16,7 @@ namespace Friflo.SmGui.WebRTC;
 
 
 [SupportedOSPlatform("browser")]
-public sealed partial class WasmTimer : SmTimer, IDisposable
+internal sealed partial class WasmTimer : SmTimer, IDisposable
 {
     private static readonly Dictionary<int, WasmTimer>  Instances = new();
     private static          int                         _nextId;
