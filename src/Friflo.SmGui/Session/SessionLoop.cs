@@ -134,6 +134,7 @@ public sealed partial class SmSessionLoop : IDisposable
             return;
         }
         localSession = null;
+        localClient  = null;
         viewFactory  = null;
         
         config.RemoveSessionLoop();
