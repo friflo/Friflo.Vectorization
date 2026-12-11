@@ -1,7 +1,6 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
 
@@ -14,20 +13,20 @@ namespace Friflo.SmGui.Uno;
 public class UnoInputKeys
 {
     private readonly SmGuiBackend   backend;
-    private readonly UIElement      element;
+    private readonly SkiaGuiControl control;
 
-    internal UnoInputKeys(UIElement element, SmGuiBackend backend)
+    internal UnoInputKeys(SkiaGuiControl control, SmGuiBackend backend)
     {
         this.backend = backend;
-        this.element = element;
-        element.KeyDown += HandleKeyDown;
-        element.KeyUp   += HandleKeyUp;
+        this.control = control;
+        control.KeyDown += HandleKeyDown;
+        control.KeyUp   += HandleKeyUp;
     }
 
     internal void Dispose()
     {
-        element.KeyDown -= HandleKeyDown;
-        element.KeyUp   -= HandleKeyUp;
+        control.KeyDown -= HandleKeyDown;
+        control.KeyUp   -= HandleKeyUp;
     }
 
     private void HandleKeyDown(object sender, KeyRoutedEventArgs e)
@@ -35,6 +34,7 @@ public class UnoInputKeys
         if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = true };
             backend.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
+            control.InvalidateGui();
         }
     }
 
@@ -43,6 +43,7 @@ public class UnoInputKeys
         if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = false };
             backend.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
+            control.InvalidateGui();
         }
     }
 

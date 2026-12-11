@@ -15,62 +15,66 @@ namespace Friflo.SmGui.Uno;
 public sealed class UnoInputMouse
 {
     private readonly    SmGuiBackend    backend;
-    private readonly    SkiaGuiControl  element;
+    private readonly    SkiaGuiControl  control;
     private             MouseCursor     mouseCursor;
 
-    internal UnoInputMouse(SkiaGuiControl element, SmGuiBackend backend)
+    internal UnoInputMouse(SkiaGuiControl control, SmGuiBackend backend)
     {
-        this.element = element;
+        this.control = control;
         this.backend = backend;
-        element.PointerMoved        += HandlePointerMoved;
-        element.PointerPressed      += HandlePointerPressed;
-        element.PointerReleased     += HandlePointerReleased;
-        element.PointerWheelChanged += HandlePointerWheelChanged;
+        control.PointerMoved        += HandlePointerMoved;
+        control.PointerPressed      += HandlePointerPressed;
+        control.PointerReleased     += HandlePointerReleased;
+        control.PointerWheelChanged += HandlePointerWheelChanged;
     }
 
     internal void Dispose()
     {
-        element.PointerMoved        -= HandlePointerMoved;
-        element.PointerPressed      -= HandlePointerPressed;
-        element.PointerReleased     -= HandlePointerReleased;
-        element.PointerWheelChanged -= HandlePointerWheelChanged;
+        control.PointerMoved        -= HandlePointerMoved;
+        control.PointerPressed      -= HandlePointerPressed;
+        control.PointerReleased     -= HandlePointerReleased;
+        control.PointerWheelChanged -= HandlePointerWheelChanged;
     }
 
     private void HandlePointerMoved(object sender, PointerRoutedEventArgs e)
     {
-        var point   = e.GetCurrentPoint(element);
+        var point   = e.GetCurrentPoint(control);
         var pos     = GetPosition(point);
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+        control.InvalidateGui();
     }
 
     private void HandlePointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        var point   = e.GetCurrentPoint(element);
+        var point   = e.GetCurrentPoint(control);
         var pos     = GetPosition(point);
         var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+        control.InvalidateGui();
     }
 
     private void HandlePointerReleased(object sender, PointerRoutedEventArgs e)
     {
-        var point   = e.GetCurrentPoint(element);
+        var point   = e.GetCurrentPoint(control);
         var pos     = GetPosition(point);
         var button  = MapMouseButton(point.Properties.PointerUpdateKind);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+        control.InvalidateGui();
     }
 
     private void HandlePointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
-        var props   = e.GetCurrentPoint(element).Properties;
+        var props   = e.GetCurrentPoint(control).Properties;
         // Normalize wheel delta similar to SDL wheel ticks
         float wheelX = props.IsHorizontalMouseWheel  ? props.MouseWheelDelta / 120f : 0f;
         float wheelY = !props.IsHorizontalMouseWheel ? props.MouseWheelDelta / 120f : 0f;
         backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(wheelX, wheelY) });
+        control.InvalidateGui();
     }
 
     private Vector2 GetPosition(PointerPoint point)
     {
-        var scale = element.XamlRoot?.RasterizationScale ?? 1.0;
+        var scale = control.XamlRoot?.RasterizationScale ?? 1.0;
         return new Vector2((float)(scale * point.Position.X), (float)(scale * point.Position.Y));
     }
 
@@ -110,7 +114,7 @@ public sealed class UnoInputMouse
             MouseCursor.ResizeNE or MouseCursor.ResizeSW    => CursorResizeNESW,
             _                                               => CursorArrow
         };
-        element.Cursor = unoCursor;
+        control.Cursor = unoCursor;
     }
 }
 

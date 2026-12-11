@@ -45,7 +45,9 @@ public sealed class SkiaGuiControl : SKCanvasElement
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend = new SkiaSharpGuiBackend(assets);
+        guiBackend = new SkiaSharpGuiBackend(assets) {
+            RuntimeEventHandler = new UnoEventHandler(this)
+        };
         batch      = guiBackend.CreateBatch();
         app        = createGuiApp(guiBackend);
         
@@ -53,37 +55,28 @@ public sealed class SkiaGuiControl : SKCanvasElement
         inputKeys  = new UnoInputKeys(this, guiBackend);
         inputMouse = new UnoInputMouse(this, guiBackend);
 
-        InvalidateCanvas();
+        InvalidateGui();
     }
     
-    private void InvalidateCanvas() {
-        Invalidate();
-    }
-
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        CompositionTarget.Rendering += OnRendering;
-        InvalidateCanvas();
+        InvalidateGui();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         Dispose();
-        CompositionTarget.Rendering -= OnRendering;
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (e.NewSize.Width > 0 && e.NewSize.Height > 0) {
-            InvalidateCanvas();
+            InvalidateGui();
         }
     }
-
-    private void OnRendering(object? sender, object e)
-    {
-        if (ActualWidth > 0 && ActualHeight > 0) {
-            InvalidateCanvas();
-        }
+    
+    internal void InvalidateGui() {
+        Invalidate();
     }
 
     protected override void RenderOverride(SKCanvas skCanvas, Size area)
