@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinUIApp", "WinUIApp.csproj
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.WinUI", "..\..\Friflo.SmGui.WinUI\Friflo.SmGui.WinUI.csproj", "{97FF4E22-E9BE-4F7F-A988-C762BFFA5C1F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\Apps\Apps.csproj", "{B9646B90-4292-41B3-BC26-4A00A031592F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\..\Apps\Apps.csproj", "{B9646B90-4292-41B3-BC26-4A00A031592F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui", "..\..\Friflo.SmGui\Friflo.SmGui.csproj", "{61595379-A49E-479F-89EF-D51F7F6D34FE}"
 EndProject

@@ -25,7 +25,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Uno", "..\..\F
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.SkiaSharp", "..\..\Friflo.SmGui.SkiaSharp\Friflo.SmGui.SkiaSharp.csproj", "{0BAFB19B-ED8C-4159-B4E4-41DB0EBCEF86}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\Apps\Apps.csproj", "{9D9F2D28-6C67-4152-982B-CE01ED7722EB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apps", "..\..\Apps\Apps.csproj", "{9D9F2D28-6C67-4152-982B-CE01ED7722EB}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Friflo.SmGui.Http", "..\..\Friflo.SmGui.Http\Friflo.SmGui.Http.csproj", "{89FC486D-FB1D-4B93-AAC3-20C5DCD98EF0}"
 EndProject
