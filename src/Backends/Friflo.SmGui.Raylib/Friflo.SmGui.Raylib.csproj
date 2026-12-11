@@ -4,9 +4,9 @@
     <OutputType>library</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
-    <RootNamespace>Friflo.SmGui.WGPU</RootNamespace>
-    <AssemblyName>Friflo.SmGui.WGPU</AssemblyName>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Friflo.SmGui.Raylib</RootNamespace>
+    <AssemblyName>Friflo.SmGui.Raylib</AssemblyName>
     <LangVersion>14.0</LangVersion>
     
     <IsTrimmable>true</IsTrimmable>
@@ -17,9 +17,9 @@
     <AssemblyVersion>0.0.0.0</AssemblyVersion>
     <FileVersion>0.0.0.0</FileVersion>
 
-    <Title>WGPU backend for SmGui</Title>
+    <Title>Raylib backend for SmGui</Title>
     <Authors>Ullrich Praetz</Authors>
-    <Description>WGPU backend for SmGui - https://github.com/friflo/Friflo.Vectorization</Description>
+    <Description>Raylib backend for SmGui - https://github.com/friflo/Friflo.Vectorization</Description>
     <Copyright>Ullrich Praetz</Copyright>
     <PackageProjectUrl>https://github.com/friflo/Friflo.Vectorization</PackageProjectUrl>
     <RepositoryUrl>https://github.com/friflo/Friflo.Vectorization</RepositoryUrl>
@@ -58,8 +58,12 @@
   
   
   <ItemGroup>
-    <ProjectReference Include="..\Friflo.SmGui\Friflo.SmGui.csproj" />
-    <ProjectReference Include="..\Friflo.WGPU\Friflo.WGPU.csproj" />
+    <ProjectReference Include="..\..\Friflo.SmGui\Friflo.SmGui.csproj" />
+    <PackageReference Include="raylib-cs" Version="8.1.0" />
+  </ItemGroup>
+    
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\raylib-cs.png" />
   </ItemGroup>
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
@@ -70,15 +74,11 @@
   </PropertyGroup>
   
   <PropertyGroup>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   
   <ItemGroup>
     <None Remove="*.csproj.lscache" />
-  </ItemGroup>
-  
-  <ItemGroup>
-    <EmbeddedResource Include="shaders\imdraw\draw2d.wgsl" />
-  </ItemGroup>
+  </ItemGroup>  
 
 </Project>

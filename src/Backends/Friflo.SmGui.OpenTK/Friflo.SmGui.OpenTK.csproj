@@ -5,8 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>Friflo.SmGui.Godot</RootNamespace>
-    <AssemblyName>Friflo.SmGui.Godot</AssemblyName>
+    <RootNamespace>Friflo.SmGui.OpenTK</RootNamespace>
+    <AssemblyName>Friflo.SmGui.OpenTK</AssemblyName>
     <LangVersion>14.0</LangVersion>
     
     <IsTrimmable>true</IsTrimmable>
@@ -17,9 +17,9 @@
     <AssemblyVersion>0.0.0.0</AssemblyVersion>
     <FileVersion>0.0.0.0</FileVersion>
 
-    <Title>Godot backend for SmGui</Title>
+    <Title>OpenTK backend for SmGui</Title>
     <Authors>Ullrich Praetz</Authors>
-    <Description>Godot backend for SmGui - https://github.com/friflo/Friflo.Vectorization</Description>
+    <Description>OpenTK backend for SmGui - https://github.com/friflo/Friflo.Vectorization</Description>
     <Copyright>Ullrich Praetz</Copyright>
     <PackageProjectUrl>https://github.com/friflo/Friflo.Vectorization</PackageProjectUrl>
     <RepositoryUrl>https://github.com/friflo/Friflo.Vectorization</RepositoryUrl>
@@ -58,8 +58,13 @@
   
   
   <ItemGroup>
-    <ProjectReference Include="..\Friflo.SmGui\Friflo.SmGui.csproj" />
-    <PackageReference Include="GodotSharp" Version="4.7.2" />
+    <ProjectReference Include="..\..\Friflo.SmGui\Friflo.SmGui.csproj" />
+    <PackageReference Include="OpenTK.Graphics"           Version="4.9.4" />
+    <PackageReference Include="OpenTK.Windowing.Desktop"  Version="4.9.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\opentk-blue-hexagon.png" />
   </ItemGroup>
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
@@ -75,6 +80,6 @@
   
   <ItemGroup>
     <None Remove="*.csproj.lscache" />
-  </ItemGroup>  
+  </ItemGroup>
 
 </Project>

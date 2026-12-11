@@ -5,8 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>Friflo.SmGui.MonoGame</RootNamespace>
-    <AssemblyName>Friflo.SmGui.MonoGame</AssemblyName>
+    <RootNamespace>Friflo.SmGui.SkiaSharp</RootNamespace>
+    <AssemblyName>Friflo.SmGui.SkiaSharp</AssemblyName>
     <LangVersion>14.0</LangVersion>
     
     <IsTrimmable>true</IsTrimmable>
@@ -17,9 +17,9 @@
     <AssemblyVersion>0.0.0.0</AssemblyVersion>
     <FileVersion>0.0.0.0</FileVersion>
 
-    <Title>MonoGame backend for SmGui</Title>
+    <Title>SkiaSharp backend for SmGui</Title>
     <Authors>Ullrich Praetz</Authors>
-    <Description>MonoGame backend for SmGui - https://github.com/friflo/Friflo.Vectorization</Description>
+    <Description>SkiaSharp backend for SmGui - https://github.com/friflo/Friflo.Vectorization</Description>
     <Copyright>Ullrich Praetz</Copyright>
     <PackageProjectUrl>https://github.com/friflo/Friflo.Vectorization</PackageProjectUrl>
     <RepositoryUrl>https://github.com/friflo/Friflo.Vectorization</RepositoryUrl>
@@ -58,8 +58,8 @@
   
   
   <ItemGroup>
-    <ProjectReference Include="..\Friflo.SmGui\Friflo.SmGui.csproj" />
-    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+    <ProjectReference Include="..\..\Friflo.SmGui\Friflo.SmGui.csproj" />
+    <PackageReference Include="SkiaSharp" Version="[4.148.0, 5.0.0)" />
   </ItemGroup>
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
@@ -70,7 +70,7 @@
   </PropertyGroup>
   
   <PropertyGroup>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   
   <ItemGroup>
