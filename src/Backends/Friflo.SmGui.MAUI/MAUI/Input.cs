@@ -14,14 +14,14 @@ namespace Friflo.SmGui.MAUI;
 [Public]
 public static class MauiInput
 {
-    private static Vector2? GetPosition(SKCanvasView targetView, PointerEventArgs pointerArgs)
+    private static Vector2 GetPosition(SKCanvasView targetView, PointerEventArgs pointerArgs)
     {
         Point? pos = pointerArgs.GetPosition(targetView);
         if (pos is { } p) {
             return new Vector2((float)(p.X * targetView.CanvasSize.Width  / targetView.Width),
                                (float)(p.Y * targetView.CanvasSize.Height / targetView.Height));
         }
-        return null;
+        return default;
     }
 
     [Public]
@@ -32,32 +32,24 @@ public static class MauiInput
 
         pointerGesture.PointerMoved += (_, e) => {
             var pos = GetPosition(targetView, e);
-            if (pos is { } p) {
-                backend.AddMousePositionState(p.X, p.Y);
-            }
+            backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
         };
 
         pointerGesture.PointerPressed += (_, e) => {
-            var pos = GetPosition(targetView, e);
-            if (pos is { } p) {
-                backend.AddMousePositionState(p.X, p.Y);
-            }
-            var button = MapPointerButton(e);
-            backend.AddMouseButtonState(button, true);
+            var pos     = GetPosition(targetView, e);
+            var button  = MapPointerButton(e);
+            backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
         };
 
         pointerGesture.PointerReleased += (_, e) => {
-            var pos = GetPosition(targetView, e);
-            if (pos is { } p) {
-                backend.AddMousePositionState(p.X, p.Y);
-            }
-            var button = MapPointerButton(e);
-            backend.AddMouseButtonState(button, false);
+            var pos     = GetPosition(targetView, e);
+            var button  = MapPointerButton(e);
+            backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
         };
 
         targetView.GestureRecognizers.Add(pointerGesture);
     }
-
+    
     private static SmMouseButton MapPointerButton(PointerEventArgs e)
     {
         // Map MAUI pointer button flags to SmGui mouse buttons.
