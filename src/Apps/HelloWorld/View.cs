@@ -31,7 +31,7 @@ public sealed class HelloGuiView : GuiView
             using (gui.BeginHorizontal()) {
                 gui.Label("Source");
                 if (gui.Button("GitHub")) {
-                    gui.Action.OpenUrl("https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/Apps/HelloWorld/View.cs");
+                    gui.Action.OpenUrl("https://github.com/friflo/Friflo.Vectorization/blob/main/src/Apps/HelloWorld/View.cs");
                 }
             }
             using (gui.BeginHorizontal()) {
