@@ -48,7 +48,9 @@ public class SkiaGuiControl : SKGLControl
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend  = new SkiaSharpGuiBackend(assets);
+        guiBackend  = new SkiaSharpGuiBackend(assets) {
+            RuntimeEventHandler = new WinFormsEventHandler(this)
+        };
         guiBackend.SetClientActions(new WinFormsClientAction(this));
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);

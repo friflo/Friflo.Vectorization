@@ -2,11 +2,31 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using Friflo.SmGui.Runtime;
 
 // ReSharper disable MergeIntoPattern
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WinForms;
+
+
+internal sealed class WinFormsEventHandler : SmRuntimeEventHandler
+{
+    private readonly SkiaGuiControl control;
+    
+    internal WinFormsEventHandler(SkiaGuiControl control) {
+        this.control = control;
+    }
+        
+    protected override void OnNotifyEventReady() {
+        var form = control.FindForm();
+        if (form == null) {
+            return;
+        }
+        form.BeginInvoke(ProcessEvents);
+    }
+}
+
 
 public sealed class WinFormsIdleLoop : IDisposable
 {
@@ -44,8 +64,7 @@ public sealed class WinFormsIdleLoop : IDisposable
 
     private void OnApplicationIdle(object? sender, EventArgs e)
     {
-        // Yield as soon as new Windows messages arrive so UI input stays responsive
-        while (isAttached && control.IsHandleCreated && !control.IsDisposed && AppStillIdle()) {
+        if (isAttached && control.IsHandleCreated && !control.IsDisposed) {
             control.OnIdle();
         }
     }
