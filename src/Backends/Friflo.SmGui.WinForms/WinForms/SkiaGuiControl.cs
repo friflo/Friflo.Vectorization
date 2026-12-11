@@ -54,6 +54,7 @@ public class SkiaGuiControl : SKGLControl
         guiBackend.SetClientActions(new WinFormsClientAction(this));
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
+        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
 
         inputKeys   = new WinFormsInputKeys(this, guiBackend);
         inputMouse  = new WinFormsInputMouse(this, guiBackend);

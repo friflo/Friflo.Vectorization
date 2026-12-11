@@ -55,7 +55,7 @@ public sealed class SkiaGuiElement : SKGLElement
         app         = createGuiApp(guiBackend);
         inputKeys   = new WpfInputKeys(this, guiBackend);
         inputMouse  = new WpfInputMouse(this, guiBackend);
-        
+        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         guiBackend.SetClientActions(new WpfClientAction(this));
     }
 
