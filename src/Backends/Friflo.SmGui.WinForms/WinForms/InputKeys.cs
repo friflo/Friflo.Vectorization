@@ -40,6 +40,7 @@ public class WinFormsInputKeys
         if (TryMapKey(e.KeyCode, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = true };
             backend.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
+            control.InvalidateGui();
         }
     }
     
@@ -48,6 +49,7 @@ public class WinFormsInputKeys
         if (TryMapKey(e.KeyCode, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = false };
             backend.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
+            control.InvalidateGui();
         }
     }
     

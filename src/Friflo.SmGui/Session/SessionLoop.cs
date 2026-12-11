@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Text;
 using Friflo.SmGui.Headless;
 using Friflo.SmGui.TUI;
 using Friflo.SmGui.TUI.Session;
@@ -173,7 +172,7 @@ public sealed partial class SmSessionLoop : IDisposable
         return session;
     }
 
-    private GuiSession CreateGuiSession(SmClient client, ConnectType connectType)
+    private void CreateGuiSession(SmClient client, ConnectType connectType)
     {
         var sessionId       = client.SessionId;
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
@@ -190,7 +189,6 @@ public sealed partial class SmSessionLoop : IDisposable
             client.SendCommand(new SmSendCommand("init-gui"));
         }
         SessionsChanged?.Invoke(new SessionsChangedArgs(client.SessionId, SessionsChangedType.Added));
-        return session;
     }
     
     public ViewSession CreateLocalSession()

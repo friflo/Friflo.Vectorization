@@ -35,18 +35,21 @@ public class WinFormsInputMouse : IDisposable
         var loc     = e.Location;
         var button = GetButton(e.Button);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, new Vector2(loc.X, loc.Y)));
+        control.InvalidateGui();
     }
     
     private void MouseUp(object? sender, MouseEventArgs e) {
         var loc     = e.Location;
         var button  = GetButton(e.Button);
         backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, new Vector2(loc.X, loc.Y)));
+        control.InvalidateGui();
     }
     
     private void MouseMove(object? sender, MouseEventArgs e) {
         
         var loc = e.Location;
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, new Vector2(loc.X, loc.Y)));
+        control.InvalidateGui();
     }
     
     private static SmMouseButton GetButton(MouseButtons buttons)

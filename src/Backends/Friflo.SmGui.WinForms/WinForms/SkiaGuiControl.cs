@@ -4,6 +4,7 @@ using Friflo.SmGui.SkiaSharp;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 
+// ReSharper disable UnusedMember.Local
 // ReSharper disable RedundantJumpStatement
 // ReSharper disable MergeIntoPattern
 // ReSharper disable CheckNamespace
@@ -28,7 +29,7 @@ public class SkiaGuiControl : SKGLControl
     private readonly bool           isInDesignMode = LicenseManager.UsageMode == LicenseUsageMode.Designtime;
 
     public SkiaGuiControl() {
-        idleLoop = new WinFormsIdleLoop(this, StepFrame);
+        // idleLoop = new WinFormsIdleLoop(this, StepFrame);
     }
     
     protected override void OnCreateControl()
@@ -55,6 +56,10 @@ public class SkiaGuiControl : SKGLControl
 
         inputKeys   = new WinFormsInputKeys(this, guiBackend);
         inputMouse  = new WinFormsInputMouse(this, guiBackend);
+    }
+    
+    internal void InvalidateGui() {
+        Invalidate();
     }
     
     private  SKPaint? clearPaint; // create on demand, otherwise Forms Designer fails to open with an exception
