@@ -147,20 +147,14 @@ function dispatchToWasm(instanceId, protocol, byteArray)
         return null;
     }
     const receiveBuffer = new Uint8Array(memoryBuffer, receivePointer, receiveSize);
-    if (!receiveBuffer || byteArray.length > receiveBuffer.length) {
+    if (byteArray.length > receiveBuffer.length) {
         console.error("Receive buffer too small");
         return;
     }
-    // Copy data directly into the preallocated WASM memory
     receiveBuffer.set(byteArray);
 
-    // Notify C# that new data is available
-    WasmDataChannel.HandleMessageCallback(
-        instanceId,
-        protocol,
-        receivePointer,
-        byteArray.length
-    ).catch(err => console.error("HandleMessageCallback failed", err));
+    WasmDataChannel.HandleMessageCallback(instanceId, protocol, receivePointer, byteArray.length)
+        .catch(err => console.error("HandleMessageCallback failed", err));
 }
 
 const textEncoder = new TextEncoder();
@@ -185,14 +179,12 @@ export function registerDataChannelCallbacks(instanceId, channel) {
             dispatchToWasm(instanceId, 0, byteArray);
             return;
         }
-
         if (data instanceof ArrayBuffer) {
             // Binary data (ArrayBuffer) -> convert to Uint8Array
             const byteArray = new Uint8Array(data);
             dispatchToWasm(instanceId, 1, byteArray);
             return;
         }
-
         // Fallback for Blob -> convert to Uint8Array asynchronously
         data.arrayBuffer().then((buffer) => {
             const byteArray = new Uint8Array(buffer);
