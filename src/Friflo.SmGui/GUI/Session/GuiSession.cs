@@ -42,6 +42,7 @@ internal sealed partial class GuiSession : SmSession
     private             int                 canvasWidth         = 500;
     private             int                 canvasHeight        = 300;
     private             int                 processCount;
+    private             long                sentPingTime;
     // --- changes
     private readonly    List<int>           clientQuadList      = [];
     private             bool                sendDiffs           = true;
@@ -133,6 +134,12 @@ internal sealed partial class GuiSession : SmSession
         Span<byte> span = shared.sendBuffer;
         int bytesWritten = 0;
         
+        var framePing = Stopwatch.GetTimestamp();
+        int flags = 0;
+        if (Stopwatch.GetElapsedTime(sentPingTime, framePing).TotalMilliseconds > 500) {
+            flags |= 0x01;
+            sentPingTime = framePing;
+        }
         // 1. Write header
 
         // message size placeholder - is set below
@@ -148,12 +155,11 @@ internal sealed partial class GuiSession : SmSession
         bytesWritten += sizeof(int);
         
         // frame ping time
-        var framePing = Stopwatch.GetTimestamp();
         MemoryMarshal.Write(span[bytesWritten..], framePing);
         bytesWritten += sizeof(long);
         
-        // flags - 0x01: want RTT pong 
-        MemoryMarshal.Write(span[bytesWritten..], 0x01);
+        // flags - 0x01: want RTT pong
+        MemoryMarshal.Write(span[bytesWritten..], flags);
         bytesWritten += sizeof(int);
         
         // RTT start time & send time (2 x double)

@@ -128,7 +128,6 @@ internal sealed partial class GuiSession
         else if (key is "code") {
             keyCode = GetCodeValue(value);
         }
-        // else if (key is "frameSeq" && int.TryParse(value, out int frameSeq)) { }
         else if (key is "framePing" && long.TryParse(value, out pongFramePing)) {
         }
         else if (key is "rttStart" && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double start)) {

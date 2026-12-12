@@ -300,7 +300,7 @@ function processDrawList(message)
     offset += SIZEOF_INT;
 
     if (flags & 0x01) {
-        socket.send(`evt=frame-pong;frameSeq=${frameSeq};framePing=${framePing};`);
+        socket.send(`evt=frame-pong;framePing=${framePing};`);
     }
     
     // rttStart is send() via websocket at pointermove (mousemove) event in app-events.js
