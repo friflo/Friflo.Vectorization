@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using Friflo.SmGui.Session;
 
+// ReSharper disable InconsistentNaming
 // ReSharper disable ConvertIfStatementToConditionalTernaryExpression
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
@@ -13,10 +14,25 @@ namespace Friflo.SmGui;
 
 public interface IAppConfig
 {
-    public  string      WebAppUrl       { get; }
-    public  string?     AppId           { get; }
-    public  string      WebRtcAppUrl    { get; }
+    public  string?     AppId       { get; }
+    public  SmWebApp    WebApp      { get; }
+    public  SmWebApp    WebRtcApp   { get; }
 }
+
+
+public struct SmWebApp
+{
+    public  string  Url     { get; private set; }
+    public  bool    Enabled;
+
+    public override string ToString() => Url;
+
+    internal SmWebApp(string url) {
+        Url     = url;
+        Enabled = true;
+    }
+}
+
 
 /// <summary>
 /// <see cref="AppConfig"/> provides the configuration for browser clients using an HTTP server or a signaling client.
@@ -39,9 +55,9 @@ public interface IAppConfig
 // Note: not a sealed class. Maybe useful to be extended by user
 public class AppConfig : IAppConfig
 {
-    public  string                  WebAppUrl       { get; private set; }
-    public  string?                 AppId           { get; private set; }
-    public  string                  WebRtcAppUrl    { get; private set; }
+    public  string?     AppId       { get; private set; }
+    public  SmWebApp    WebApp      { get; private set; }
+    public  SmWebApp    WebRtcApp   { get; private set; }
 
 #region private fields
     internal readonly   List<ClientRegistry>    list = [];
@@ -53,21 +69,21 @@ public class AppConfig : IAppConfig
     public AppConfig(SmSessionLoop? sessionLoop = null) {
         this.sessionLoop = sessionLoop;
         sessionLoop?.config = this;
-        WebAppUrl       = "error: HTTP server not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs";
-        WebRtcAppUrl    = "error: Signaling client not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs";
+        WebApp      = new SmWebApp("error: HTTP server not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs");
+        WebRtcApp   = new SmWebApp("error: Signaling client not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs");
     }
     
     public void SetWebAppUrl(Uri uri)
     {
-        WebAppUrl = $"{uri.Scheme}://{uri.Host}:{uri.Port}";
+        WebApp = new SmWebApp($"{uri.Scheme}://{uri.Host}:{uri.Port}");
     }
     
     public void SetWebRtcUrl(Uri uri, string? appId) {
         AppId           = appId;
         if (appId == null) {
-            WebRtcAppUrl = uri.ToString();
+            WebRtcApp = new SmWebApp(uri.ToString());
         } else {
-            WebRtcAppUrl = $"{uri.Scheme}://{uri.Host}:{uri.Port}/?app={appId}";
+            WebRtcApp = new SmWebApp($"{uri.Scheme}://{uri.Host}:{uri.Port}/?app={appId}");
         }
     }
     

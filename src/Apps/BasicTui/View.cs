@@ -76,10 +76,10 @@ public class BasicTuiView : GuiView
     {
         using (gui.BeginHorizontal()) {
             if (gui.Button("Web")) {
-                gui.Action.OpenUrl(Session.Config.WebAppUrl, "web");
+                gui.Action.OpenUrl(Session.Config.WebApp.Url, "web");
             }
             if (gui.Button("WebRTC")) {
-                gui.Action.OpenUrl(Session.Config.WebRtcAppUrl, "webrtc");
+                gui.Action.OpenUrl(Session.Config.WebRtcApp.Url, "webrtc");
             }
             if (gui.Checkbox("fullScreen", ref fullScreen)) {
                 Session.SetAppDirty();

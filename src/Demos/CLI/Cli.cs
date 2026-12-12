@@ -27,8 +27,8 @@ public class Cli : IDisposable
         app         = createGuiApp(guiBackend);
         loop        = app.SessionLoop;
         Cout.WriteLine($"{title} started");
-        Cout.WriteLine($"Web:    {loop.Config.WebAppUrl}");
-        Cout.WriteLine($"WebRTC: {loop.Config.WebRtcAppUrl}");
+        Cout.WriteLine($"Web:    {loop.Config.WebApp}");
+        Cout.WriteLine($"WebRTC: {loop.Config.WebRtcApp}");
     }
     
     public void Dispose()

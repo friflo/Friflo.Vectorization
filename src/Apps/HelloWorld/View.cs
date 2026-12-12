@@ -36,8 +36,8 @@ public sealed class HelloGuiView : GuiView
             }
             using (gui.BeginHorizontal()) {
                 gui.Label("Remote");
-                if (gui.Button("Web"))    gui.Action.OpenUrl(Session.Config.WebAppUrl);
-                if (gui.Button("WebRTC")) gui.Action.OpenUrl(Session.Config.WebRtcAppUrl);
+                if (gui.Button("Web"))    gui.Action.OpenUrl(Session.Config.WebApp.Url);
+                if (gui.Button("WebRTC")) gui.Action.OpenUrl(Session.Config.WebRtcApp.Url);
             }
         }
     }
