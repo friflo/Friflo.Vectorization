@@ -42,7 +42,7 @@ public readonly ref struct FrameStatsScope
         if (batch == null) return;
         batch.frameStats.RenderAlloc    = GC.GetAllocatedBytesForCurrentThread() - startMem;
         batch.frameStats.RenderTime     = Stopwatch.GetElapsedTime(startTime);
-        batch.frameStats.DrawCalls      = batch.DrawList.Length;
+        batch.frameStats.DrawCalls      = batch.DrawListCount;
         batch.frameStats.QuadCount      = batch.vertexCount / 4;
     }
 }

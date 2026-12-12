@@ -57,11 +57,12 @@ namespace Friflo.SmGui;
 public abstract class SmBatch : IDisposable
 {
 #region public
-    public          ReadOnlySpan<DrawCommand>   DrawList    => new(drawList, 0, drawCommands.Count);
-    public          Span<Vertex2D>              Vertices    => vertexBuffer.Span.Slice(0, vertexCount);
-    public          ClientAction                Action      => host.clientAction;
-    public          SessionTimer                Timer       => sessionTimer;
-    public          UiType                      UiType      { get; init; }
+    public          ReadOnlySpan<DrawCommand>   DrawList        => new(drawList, 0, drawCommands.Count);
+    public          int                         DrawListCount   => drawCommands.Count;
+    public          Span<Vertex2D>              Vertices        => vertexBuffer.Span.Slice(0, vertexCount);
+    public          ClientAction                Action          => host.clientAction;
+    public          SessionTimer                Timer           => sessionTimer;
+    public          UiType                      UiType          { get; init; }
     public readonly SessionId                   SessionId;
     /// <summary> Return the memory allocated in the last frame </summary>
     /// <remarks>
