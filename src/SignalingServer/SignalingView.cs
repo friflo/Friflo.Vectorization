@@ -13,10 +13,12 @@ public class SignalingView : GuiView
     private readonly    SmSignaling         signaling;
     private readonly    List<SmSignalApp>   apps    = [];
     private readonly    List<SmSignalPeer>  clients = [];
+    private readonly    FramePerf           perf;
     
     public SignalingView(SmSignaling signaling, ViewSession session) : base(session)
     {
         this.signaling = signaling;
+        perf = new FramePerf(true);
         session.Action.SetWindowTitle("Signaling Server");
     }
     
@@ -31,6 +33,9 @@ public class SignalingView : GuiView
         }
         using (gui.BeginWindow("Project Info", new Vector2(50, 500), new Vector2(600, 250), traits: 0, TuiBorder.Rounded)) {
             ProjectInfo(gui);
+        }
+        using (gui.BeginWindow("Performance", new(1350, 50), new(400, 800))) {
+            perf.Render(gui);
         }
     }
     
