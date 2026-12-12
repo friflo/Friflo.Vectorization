@@ -8,7 +8,7 @@ import {
     invokeAction,
     clearLight, clearDark,
 } from './app-events.js';
-import {initWebSocket, initWebRTC, addLog, updateInfo} from "./socket.js";
+import {initWebSocket, initWebRTC, addLog, updateInfo, socket} from "./socket.js";
 
 
 // Check WebGPU availability in current browser environment
@@ -47,7 +47,8 @@ const textures = new Map();
 const utf8Decoder = new TextDecoder('utf-8');
 
 // Sizes matching C# Unsafe.SizeOf<T>() in bytes
-const SIZEOF_INT = 4;
+const SIZEOF_INT    = 4;
+const SIZEOF_LONG   = 8;
 const SIZEOF_DOUBLE = 8;
 const SIZEOF_WS_DRAW_COMMAND = 92; // 64 (projection) + 16 (scissor) + 8 (vertexView) + 4 (texture id)
 const SIZEOF_MATRIX = 64;
@@ -269,7 +270,7 @@ export function processMessage(data) {
 // - Always process incoming messages
 // - Render frames only at requestAnimationFrame() - The monitor refresh rate
 /** @param {Uint8Array} message         - The incoming binary WebSocket message.
- * @returns {int} number of read bytes
+ * @returns {number} number of read bytes
  */
 function processDrawList(message)
 {
@@ -277,9 +278,30 @@ function processDrawList(message)
     const view      = new DataView(uint8Data.buffer, message.byteOffset, message.byteLength);
     let offset      = 0;
     
-    // 0. Read rttStart time & host send time (double)
+    // 1. Read header
+
+    // message length
     const messageLength = view.getInt32(offset, true);
     offset += SIZEOF_INT;
+
+    // expect 0x01
+    const messageId = view.getInt32(offset, true);
+    offset += SIZEOF_INT;
+
+    const frameSeq = view.getInt32(offset, true);
+    offset += SIZEOF_INT;
+
+    // frame ping time
+    const framePing = view.getBigInt64(offset, true);
+    offset += SIZEOF_LONG;
+
+    // flags - 0x01: want RTT pong 
+    const flags = view.getInt32(offset, true);
+    offset += SIZEOF_INT;
+
+    if (flags & 0x01) {
+        socket.send(`evt=frame-pong;frameSeq=${frameSeq};framePing=${framePing};`);
+    }
     
     // rttStart is send() via websocket at pointermove (mousemove) event in app-events.js
     const rttStartTime = view.getFloat64(offset, true);
@@ -288,26 +310,27 @@ function processDrawList(message)
     const hostTime = view.getFloat64(offset, true);
     offset += SIZEOF_DOUBLE;
 
-    // 1. Read drawCommands.Count (int)
+    // drawCommands.Count (int)
     const drawCommandCount = view.getInt32(offset, true);
     offset += SIZEOF_INT;
 
-    // 2. Read vertices.Length (int)
+    // vertices.Length (int)
     const vertexCount = view.getInt32(offset, true);
     offset += SIZEOF_INT;
     
-    // 3. Reach change count (int)
+    // change count (int)
     const changeCount = view.getInt32(offset, true);
     offset += SIZEOF_INT;
     
     const diffVertexCount = view.getInt32(offset, true);
     offset += SIZEOF_INT;
     
-    // 4. Read MouseCursor
+    // MouseCursor
     const mouseCursor = view.getInt32(offset, true);
     offset += SIZEOF_INT;
     
-    // 5. Read used Textures (Count + ID/Name pairs)
+
+    // 2. Read used Textures (Count + ID/Name pairs)
     const newTexturesCount = view.getInt32(offset, true);
     offset += SIZEOF_INT;    
     for (let i = 0; i < newTexturesCount; i++) {
@@ -328,17 +351,17 @@ function processDrawList(message)
     // Note! Important for subsequent index calculations: Align bytesWritten to the next multiple of 4
     offset = (offset + 3) & ~3;
 
-    // 6. View on WsDrawCommand array
+    // 3. View on WsDrawCommand array
     const drawCommandsByteLength = drawCommandCount * SIZEOF_WS_DRAW_COMMAND;
     const drawCommandsOffset = offset;
     offset += drawCommandsByteLength;
 
-    // 7. View on Vertex2D array
+    // 4. View on Vertex2D array
     const verticesByteLength = vertexCount * 20;
     const verticesOffset = offset;
     offset += verticesByteLength;
     
-    // 8. View on change array
+    // 5. View on change array
     const changeOffset = offset;
     offset += 8 * changeCount;    
 

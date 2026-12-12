@@ -97,6 +97,7 @@ internal sealed partial class GuiSession
                 case "wheel":       isWheelEvent        = true;     break;
                 case "keydown":     isKeyDownEvent      = true;     break;
                 case "keyup":       isKeyUpEvent        = true;     break;
+                case "frame-pong":                                  break;
             }
         }
         else if (key is "mouseX" && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out pendingMousePos.X)) {

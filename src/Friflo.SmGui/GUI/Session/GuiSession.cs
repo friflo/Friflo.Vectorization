@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -122,7 +123,7 @@ internal sealed partial class GuiSession : SmSession
         }
         var changes = CollectionsMarshal.AsSpan(shared.changeList);
         
-        var sendLength = 4 + 8 + 8 + 4 + 4 + 4 + 4 + 4 +
+        var sendLength = 4 + 4 + 8 + 4 + 4 + 8 + 8 + 4 + 4 + 4 + 4 + 4 +
                          drawCommands.Length    * Unsafe.SizeOf<WsDrawCommand>() +
                          vertices.Length        * Unsafe.SizeOf<Vertex2D>() +
                          changes.Length         * Unsafe.SizeOf<SeqChange>();
@@ -132,10 +133,30 @@ internal sealed partial class GuiSession : SmSession
         Span<byte> span = shared.sendBuffer;
         int bytesWritten = 0;
         
-        // 0. Write RTT start time & send time (2 x double)
+        // 1. Write header
+
+        // message size placeholder - is set below
         MemoryMarshal.Write(span[bytesWritten..], -1);
         bytesWritten += sizeof(int);
         
+        // message id
+        MemoryMarshal.Write(span[bytesWritten..], 0x01);
+        bytesWritten += sizeof(int);
+        
+        // frame seq
+        MemoryMarshal.Write(span[bytesWritten..], processCount);
+        bytesWritten += sizeof(int);
+        
+        // frame ping time
+        var framePing = Stopwatch.GetTimestamp();
+        MemoryMarshal.Write(span[bytesWritten..], framePing);
+        bytesWritten += sizeof(long);
+        
+        // flags - 0x01: want RTT pong 
+        MemoryMarshal.Write(span[bytesWritten..], 0x01);
+        bytesWritten += sizeof(int);
+        
+        // RTT start time & send time (2 x double)
         MemoryMarshal.Write(span[bytesWritten..], (double)rttStart);
         bytesWritten += sizeof(double);
         rttStart = 0;
@@ -144,15 +165,15 @@ internal sealed partial class GuiSession : SmSession
         MemoryMarshal.Write(span[bytesWritten..], sendTime);
         bytesWritten += sizeof(double);
 
-        // 1. Write drawCommands.Count (int)
+        // drawCommands.Count (int)
         MemoryMarshal.Write(span[bytesWritten..], drawCommands.Length);
         bytesWritten += sizeof(int);
         
-        // 2. Write vertices.Length (int)
+        // vertices.Length (int)
         MemoryMarshal.Write(span[bytesWritten..], vertices.Length);
         bytesWritten += sizeof(int);
         
-        // 3. Write change count (int)
+        // change count (int)
         MemoryMarshal.Write(span[bytesWritten..], changes.Length);
         bytesWritten += sizeof(int);
         
@@ -161,11 +182,12 @@ internal sealed partial class GuiSession : SmSession
         
         int hashStart = bytesWritten;
         
-        // 4. Write current mouse cursor shape (int)
+        // current mouse cursor shape (int)
         MemoryMarshal.Write(span[bytesWritten..], guiBackend.input.CurrentCursor);
         bytesWritten += sizeof(int);
         
-        // 5. Write used textures
+        
+        // 2. Write used textures
         var texturesStart = bytesWritten;
         var images = resources.images;
         MemoryMarshal.Write(span[bytesWritten..], newTextures.Count);
@@ -187,18 +209,18 @@ internal sealed partial class GuiSession : SmSession
 
         var texturesLength = bytesWritten - texturesStart;
 
-        // 6. Write wsDrawList elements
+        // 3. Write wsDrawList elements
         var drawListBytes = MemoryMarshal.AsBytes(wsDrawList);
         drawListBytes.CopyTo(span[bytesWritten..]);
         bytesWritten += drawListBytes.Length;
 
-        // 7. Write vertices elements
+        // 4. Write vertices elements
         int vertexStart = bytesWritten;
         var vertexBytes = MemoryMarshal.AsBytes(vertices);
         vertexBytes.CopyTo(span[bytesWritten..]);
         bytesWritten += vertexBytes.Length;
         
-        // 8. Write change elements
+        // 5. Write change elements
         var changesBytes = MemoryMarshal.AsBytes(changes);
         changesBytes.CopyTo(span[bytesWritten..]);
         bytesWritten += changesBytes.Length;
