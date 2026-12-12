@@ -11,11 +11,11 @@ namespace Friflo.SmGui;
 
 public struct FrameStats
 {
-    public long     Allocations   = -1;
+    public long     RenderAlloc   = -1;
     public TimeSpan RenderTime;
     public TimeSpan RoundTripTime;
 
-    public override string ToString() =>  $"RenderTime: {RenderTime.TotalMicroseconds}  Allocations: {Allocations}";
+    public override string ToString() =>  $"RenderTime: {RenderTime.TotalMicroseconds}  Allocations: {RenderAlloc}";
 
     public FrameStats() { }
 }
@@ -36,7 +36,7 @@ public readonly ref struct FrameStatsScope
     }
 
     public void Dispose() {
-        batch?.frameStats.Allocations   = GC.GetAllocatedBytesForCurrentThread() - startMem;
+        batch?.frameStats.RenderAlloc   = GC.GetAllocatedBytesForCurrentThread() - startMem;
         batch?.frameStats.RenderTime    = Stopwatch.GetElapsedTime(startTime);
     }
 }

@@ -102,7 +102,7 @@ public class FramePerf
     {
         var sb = batch.StringBuilder();
         sb.Append("alloc  ");
-        sb.Append(batch.LastFrameStats.Allocations);
+        sb.Append(batch.LastFrameStats.RenderAlloc);
         sb.Append(" (");
         sb.Append(memDiff);
         sb.Append(')');
