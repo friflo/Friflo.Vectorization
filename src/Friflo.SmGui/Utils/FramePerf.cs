@@ -55,12 +55,12 @@ public class FramePerf
         gui.Label(LongSpan(batch, "  render  ",     batch.LastFrameStats.RenderAlloc));
         gui.Label(LongSpan(batch, "  total      ",  memTotalDiff));
         
-        gui.Label(RenderSpan(batch));
+        gui.Label(DoubleSpan(batch, "render ms  ",  batch.LastFrameStats.RenderTime.TotalMilliseconds, "F3"));
         
         if (!gui.UiType.IsWeb()) {
             return;
         }
-        gui.Label(PingSpan(batch));
+        gui.Label(DoubleSpan(batch, "ping     ms  ",batch.LastFrameStats.RoundTripTime.TotalMilliseconds, "F3"));
         gui.Label("raw traffic");
         gui.Label(LongSpan(batch, "  in    ",   batch.LastFrameStats.TrafficIn));
         gui.Label(LongSpan(batch, "  out  ",    batch.LastFrameStats.TrafficOut));
@@ -120,19 +120,12 @@ public class FramePerf
         return sb.Span();
     }
     
-    public ReadOnlySpan<char> RenderSpan(SmBatch batch)
+    public static ReadOnlySpan<char> DoubleSpan(SmBatch batch, ReadOnlySpan<char> label, double value, ReadOnlySpan<char> format)
     {
         var sb = batch.StringBuilder();
-        sb.Append("render ms  ");
-        sb.Append(CultureInfo.InvariantCulture, $"{batch.LastFrameStats.RenderTime.TotalMilliseconds:F3}");
-        return sb.Span();
-    }
-    
-    public ReadOnlySpan<char> PingSpan(SmBatch batch)
-    {
-        var sb = batch.StringBuilder();
-        sb.Append("ping     ms  ");
-        sb.Append(CultureInfo.InvariantCulture, $"{batch.LastFrameStats.RoundTripTime.TotalMilliseconds:F3}");
+        sb.Append(label);
+        sb.AppendDouble(value, format, CultureInfo.InvariantCulture);
+        // sb.Append(CultureInfo.InvariantCulture, $"{value:F3}"); // allocates in Wasm AOT
         return sb.Span();
     }
 }
