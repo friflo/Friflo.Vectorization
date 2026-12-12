@@ -48,22 +48,22 @@ public class FramePerf
         var batch = gui.Batch;
         gui.Label(FpsSpan(batch));
         
-        gui.Label(LongSpan(batch, "draws  ", batch.LastFrameStats.DrawCalls));
-        gui.Label(LongSpan(batch, "quads  ", batch.LastFrameStats.QuadCount));
+        gui.Label(LongSpan(batch, "draws  ",        batch.LastFrameStats.DrawCalls));
+        gui.Label(LongSpan(batch, "quads  ",        batch.LastFrameStats.QuadCount));
         
         gui.Label("allocated bytes");
         gui.Label(LongSpan(batch, "  render  ",     batch.LastFrameStats.RenderAlloc));
         gui.Label(LongSpan(batch, "  total      ",  memTotalDiff));
         
-        gui.Label(DoubleSpan(batch, "render ms  ",  batch.LastFrameStats.RenderTime.TotalMilliseconds, "F3"));
+        gui.Label(FloatSpan(batch, "render ms  ",   (float)batch.LastFrameStats.RenderTime.TotalMilliseconds, "F3"));
         
         if (!gui.UiType.IsWeb()) {
             return;
         }
-        gui.Label(DoubleSpan(batch, "ping     ms  ",batch.LastFrameStats.RoundTripTime.TotalMilliseconds, "F3"));
+        gui.Label(FloatSpan(batch, "ping     ms  ", (float)batch.LastFrameStats.RoundTripTime.TotalMilliseconds, "F3"));
         gui.Label("raw traffic");
-        gui.Label(LongSpan(batch, "  in    ",   batch.LastFrameStats.TrafficIn));
-        gui.Label(LongSpan(batch, "  out  ",    batch.LastFrameStats.TrafficOut));
+        gui.Label(LongSpan(batch, "  in    ",       batch.LastFrameStats.TrafficIn));
+        gui.Label(LongSpan(batch, "  out  ",        batch.LastFrameStats.TrafficOut));
         gui.Label("  wire ~20% raw");
     }
     
@@ -120,11 +120,11 @@ public class FramePerf
         return sb.Span();
     }
     
-    public static ReadOnlySpan<char> DoubleSpan(SmBatch batch, ReadOnlySpan<char> label, double value, ReadOnlySpan<char> format)
+    public static ReadOnlySpan<char> FloatSpan(SmBatch batch, ReadOnlySpan<char> label, float value, ReadOnlySpan<char> format)
     {
         var sb = batch.StringBuilder();
         sb.Append(label);
-        sb.AppendDouble(value, format, CultureInfo.InvariantCulture);
+        sb.AppendFloat(value, format, CultureInfo.InvariantCulture);
         // sb.Append(CultureInfo.InvariantCulture, $"{value:F3}"); // allocates in Wasm AOT
         return sb.Span();
     }
