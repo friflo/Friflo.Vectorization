@@ -9,24 +9,24 @@ namespace Friflo.SmGui;
 
 public class FramePerf
 {
-    public  TimeSpan        FrameTime => frameTime;
-    public  bool            Display { get => display; set => display = value; }
+    public  TimeSpan            FrameTime => frameTime;
+    public  bool                Show { get => show; set => show = value; }
     
-    private const float     FpsWindowMs     = 1000;
-    private const int       MaxFrameSamples = 10_000;
+    private const float         FpsWindowMs     = 1000;
+    private const int           MaxFrameSamples = 10_000;
 
-    private bool            display;
-    private long            frameStart = Stopwatch.GetTimestamp();
-    private TimeSpan        frameTime;
-    private long            memStart;
-    private long            memTotalDiff;
-    private readonly float[] frameMsHistory = new float[MaxFrameSamples];
-    private int             historyHead;
-    private int             historyCount;
-    private double          windowMs;
+    private bool                show;
+    private long                frameStart = Stopwatch.GetTimestamp();
+    private TimeSpan            frameTime;
+    private long                memStart;
+    private long                memTotalDiff;
+    private readonly float[]    frameMsHistory = new float[MaxFrameSamples];
+    private int                 historyHead;
+    private int                 historyCount;
+    private double              windowMs;
 
-    public FramePerf(bool display = false) {
-        this.display = display;
+    public FramePerf(bool show = false) {
+        this.show = show;
     } 
 
     public void Render(Gui gui)
@@ -41,8 +41,8 @@ public class FramePerf
         memTotalDiff    = mem - memStart;
         memStart        = mem;
         
-        gui.Checkbox("Display", ref display);
-        if (!Display) {
+        gui.Checkbox("Show", ref show);
+        if (!Show) {
             return;
         }
         var batch = gui.Batch;
