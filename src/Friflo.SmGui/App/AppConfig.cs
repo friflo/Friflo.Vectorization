@@ -27,9 +27,9 @@ public struct SmWebApp
 
     public override string ToString() => Url;
 
-    internal SmWebApp(string url) {
+    internal SmWebApp(string url, bool enabled) {
         Url     = url;
-        Enabled = true;
+        Enabled = enabled;
     }
 }
 
@@ -69,22 +69,18 @@ public class AppConfig : IAppConfig
     public AppConfig(SmSessionLoop? sessionLoop = null) {
         this.sessionLoop = sessionLoop;
         sessionLoop?.config = this;
-        WebApp      = new SmWebApp("error: HTTP server not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs");
-        WebRtcApp   = new SmWebApp("error: Signaling client not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs");
+        WebApp      = new SmWebApp("error: HTTP server not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs", false);
+        WebRtcApp   = new SmWebApp("error: Signaling client not configured.\r\nCheck example at: https://github.com/friflo/Friflo.Vectorization/blob/main/src/Demos/MonoGame/Program.cs", false);
     }
     
     public void SetWebAppUrl(Uri uri)
     {
-        WebApp = new SmWebApp($"{uri.Scheme}://{uri.Host}:{uri.Port}");
+        WebApp = new SmWebApp($"{uri.Scheme}://{uri.Host}:{uri.Port}", true);
     }
     
     public void SetWebRtcUrl(Uri uri, string? appId) {
-        AppId           = appId;
-        if (appId == null) {
-            WebRtcApp = new SmWebApp(uri.ToString());
-        } else {
-            WebRtcApp = new SmWebApp($"{uri.Scheme}://{uri.Host}:{uri.Port}/?app={appId}");
-        }
+        AppId       = appId;
+        WebRtcApp   = new SmWebApp($"{uri.Scheme}://{uri.Host}:{uri.Port}/?app={appId}", true);
     }
     
     internal void Add(ClientRegistry clientRegistry)

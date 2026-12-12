@@ -92,10 +92,10 @@ public sealed partial class SmSignalingClient : ClientRegistry
     public static SmSignalingClient Connect(AppConfig config, Uri uri, AppIdType appIdType, CancellationToken cancellationToken = default)
     {
         if (OperatingSystem.IsBrowser()) throw new PlatformNotSupportedException($"Browser requires: {nameof(ConnectAsync)}");
-        config.SetWebRtcUrl(uri, null);
+        var app = GetQueryValue(uri, "app")!;
+        config.SetWebRtcUrl(uri, app);
         var wsUri = GetSignalingWebSocketUri(uri);
         var signalingClient = new SmSignalingClient(config.sessionLoop);
-        var app = GetQueryValue(uri, "app")!;
         var finalAppId = signalingClient.ConnectAsync(wsUri, app, appIdType, cancellationToken).GetAwaiter().GetResult(); // stay on main thread
         
         signalingClient.AddToConfig(config);
@@ -107,10 +107,10 @@ public sealed partial class SmSignalingClient : ClientRegistry
     
     public static async Task<SmSignalingClient> ConnectAsync(AppConfig config, Uri uri, AppIdType appIdType, CancellationToken cancellationToken = default)
     {
-        config.SetWebRtcUrl(uri, null);
+        var app = GetQueryValue(uri, "app")!;
+        config.SetWebRtcUrl(uri, app);
         var signalingClient =  new SmSignalingClient(config.sessionLoop);
         var wsUri = GetSignalingWebSocketUri(uri);
-        var app = GetQueryValue(uri, "app")!;
         var finalAppId = await signalingClient.ConnectAsync(wsUri, app, appIdType, cancellationToken);
         
         signalingClient.AddToConfig(config);
