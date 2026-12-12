@@ -36,7 +36,7 @@ public class BasicTuiView : GuiView
         var uiType          = session.UiType;
         var pixels          = new byte[CanvasWidth * CanvasHeight * 4];
         canvasTexture       = uiType.IsTui() ? backend.CreateTexture("canvas", CanvasWidth, CanvasHeight, pixels) : default;
-        perf                = new FramePerf(!session.UiType.IsWeb());
+        perf                = new FramePerf(true);
         var appId           = session.Config.AppId;
         session.Timer.Enabled    = uiType.IsGui();
         session.Action.SetWindowTitle(uiType == UiType.WebRtcGui ? $"{appId} 🔀" : appId ?? "App");

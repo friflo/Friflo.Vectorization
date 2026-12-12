@@ -11,11 +11,13 @@ namespace Friflo.SmGui;
 
 public struct FrameStats
 {
-    public long     RenderAlloc   = -1;
-    public TimeSpan RenderTime;
-    public TimeSpan RoundTripTime;
-    public int      DrawCalls;
-    public int      QuadCount;
+    public long     RenderAlloc   = -1; //  bytes 8
+    public TimeSpan RenderTime;         //  bytes 8
+    public TimeSpan RoundTripTime;      //  bytes 8
+    public int      DrawCalls;          //  bytes 4
+    public int      QuadCount;          //  bytes 4
+    public int      TrafficIn;          //  bytes 4
+    public int      TrafficOut;         //  bytes 4
 
     public override string ToString() =>  $"RenderTime: {RenderTime.TotalMicroseconds}  Allocations: {RenderAlloc}";
 

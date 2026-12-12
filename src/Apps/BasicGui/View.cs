@@ -26,7 +26,7 @@ public sealed class BasicGuiView : GuiView
     {
         resources   = app.resources;
         this.app    = app;
-        perf        = new FramePerf(!session.UiType.IsWeb());
+        perf        = new FramePerf(true);
         
         if (session.UiType.IsWeb()) {
             // session.Action.SetWindowTitle(session.UiType == UiType.WebGui ? "Web" : "WebRTC");

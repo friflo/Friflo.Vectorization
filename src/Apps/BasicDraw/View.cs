@@ -18,7 +18,7 @@ public class BasicDrawView : GuiView
     public BasicDrawView(DemoResources resources, ViewSession session) : base(session)
     {
         this.resources = resources;
-        perf = new FramePerf(!session.UiType.IsWeb());
+        perf = new FramePerf(true);
     }
 
     public override void RenderView(SmBatch batch, int width, int height) {

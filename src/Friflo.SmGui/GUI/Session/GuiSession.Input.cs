@@ -25,6 +25,7 @@ internal sealed partial class GuiSession
     private bool            isFramePong;
     private KeyCode         keyCode;
     private long            pongFramePing;
+    private int             trafficIn;
     private SmMouseButton   mouseButton;
     /// RTT start time in nanoseconds
     private ulong           rttStart;
@@ -32,6 +33,7 @@ internal sealed partial class GuiSession
     
     internal override void ProcessInput(ReadOnlySpan<byte> utf8Bytes)
     {
+        trafficIn += utf8Bytes.Length;
         Span<char> chars = stackalloc char[utf8Bytes.Length];
         int charCount = Encoding.UTF8.GetChars(utf8Bytes, chars);
         ReadOnlySpan<char> span = chars.Slice(0, charCount);

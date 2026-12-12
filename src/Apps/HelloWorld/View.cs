@@ -12,7 +12,7 @@ public sealed class HelloGuiView : GuiView
     
     public HelloGuiView(HelloGuiApp app, ViewSession session) : base(session) {
         this.app = app;
-        perf = new FramePerf(!session.UiType.IsWeb());
+        perf = new FramePerf(true);
     }
     
     public override void RenderView(SmBatch batch, int width, int height)

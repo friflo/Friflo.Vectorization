@@ -57,9 +57,14 @@ public class FramePerf
         
         gui.Label(RenderSpan(batch));
         
-        if (gui.UiType.IsWeb()) {
-            gui.Label(PingSpan(batch));
+        if (!gui.UiType.IsWeb()) {
+            return;
         }
+        gui.Label(PingSpan(batch));
+        gui.Label("raw traffic");
+        gui.Label(LongSpan(batch, "  in    ",   batch.LastFrameStats.TrafficIn));
+        gui.Label(LongSpan(batch, "  out  ",    batch.LastFrameStats.TrafficOut));
+        gui.Label("  wire ~20% raw");
     }
     
     private void RecordFrameTime(float dtMs)

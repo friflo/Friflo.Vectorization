@@ -242,6 +242,9 @@ internal sealed partial class GuiSession : SmSession
             var sendDiff = lastSendBufferHash != sendHash || changes.Length > 0;
             lastSendBufferHash = sendHash;
             if (sendDiff) {
+                guiBatch.frameStats.TrafficOut  = bytesWritten;
+                guiBatch.frameStats.TrafficIn   = trafficIn;
+                trafficIn = 0;
                 return new SmSendMessage(memory, sendMode);
             }
             return default;
@@ -250,6 +253,9 @@ internal sealed partial class GuiSession : SmSession
             if (lastSendBufferHash == sendHash) {
                 return default;
             }
+            guiBatch.frameStats.TrafficOut  = bytesWritten;
+            guiBatch.frameStats.TrafficIn   = trafficIn;
+            trafficIn = 0;
             lastSendBufferHash = sendHash;
             return new SmSendMessage(memory, sendMode);
         }
