@@ -57,11 +57,13 @@ public class FramePerf
         
         gui.Label(FloatSpan(batch, "render ms  ",   (float)batch.LastFrameStats.RenderTime.TotalMilliseconds, "F3"));
         
-        if (!gui.UiType.IsWeb()) {
+        var uiType = gui.UiType;
+        if (!uiType.IsWeb()) {
             return;
         }
         gui.Label(FloatSpan(batch, "ping     ms  ", (float)batch.LastFrameStats.RoundTripTime.TotalMilliseconds, "F3"));
-        gui.Label("raw traffic");
+        
+        gui.Label(uiType == UiType.WebGui ? "WebSocket raw" : "WebRTC raw");
         gui.Label(LongSpan(batch, "  in    ",       batch.LastFrameStats.TrafficIn));
         gui.Label(LongSpan(batch, "  out  ",        batch.LastFrameStats.TrafficOut));
         gui.Label("  wire ~20% raw");
