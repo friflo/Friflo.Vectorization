@@ -42,7 +42,7 @@ public class BasicDrawView : GuiView
         DrawText(draw);
         
         var gui = draw.Gui();
-        using (gui.BeginWindow("Performance", new(800, 450), new(400, 450))) {
+        using (gui.BeginWindow("Performance", new(800, 450), new(400, 500))) {
             perf.Render(gui);
         }
     }

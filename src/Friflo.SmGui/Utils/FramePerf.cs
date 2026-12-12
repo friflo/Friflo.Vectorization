@@ -19,7 +19,7 @@ public class FramePerf
     private long            frameStart = Stopwatch.GetTimestamp();
     private TimeSpan        frameTime;
     private long            memStart;
-    private long            memDiff;
+    private long            memTotalDiff;
     private readonly float[] frameMsHistory = new float[MaxFrameSamples];
     private int             historyHead;
     private int             historyCount;
@@ -37,9 +37,9 @@ public class FramePerf
 
         RecordFrameTime((float)frameTime.TotalMilliseconds);
         
-        var mem     = GC.GetAllocatedBytesForCurrentThread();
-        memDiff     = mem - memStart;
-        memStart    = mem;
+        var mem         = GC.GetAllocatedBytesForCurrentThread();
+        memTotalDiff    = mem - memStart;
+        memStart        = mem;
         
         gui.Checkbox("Display", ref display);
         if (!Display) {
@@ -47,7 +47,9 @@ public class FramePerf
         }
         var batch = gui.Batch;
         gui.Label(FpsSpan(batch));
-        gui.Label(AllocSpan(batch));
+        gui.Label("allocated bytes");
+        gui.Label(AllocSpan(batch, "  render  ", batch.LastFrameStats.RenderAlloc));
+        gui.Label(AllocSpan(batch, "  total      ", memTotalDiff));
         gui.Label(RenderSpan(batch));
         
         if (gui.UiType.IsWeb()) {
@@ -98,15 +100,11 @@ public class FramePerf
         return sb.Span();
     }
     
-    public ReadOnlySpan<char> AllocSpan(SmBatch batch)
+    public ReadOnlySpan<char> AllocSpan(SmBatch batch, ReadOnlySpan<char> label, long bytes)
     {
         var sb = batch.StringBuilder();
-        sb.Append("alloc  ");
-        sb.Append(batch.LastFrameStats.RenderAlloc);
-        sb.Append(" (");
-        sb.Append(memDiff);
-        sb.Append(')');
-        
+        sb.Append(label);
+        sb.Append(bytes);
         // sb.Append(memDiff);
         // sb.Append($"  alloc: {memDiff,3}");   allocate 48 bytes in Wasm AOT
         return sb.Span();

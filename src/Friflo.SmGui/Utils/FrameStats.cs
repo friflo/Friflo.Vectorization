@@ -32,7 +32,6 @@ public readonly ref struct FrameStatsScope
         this.batch  = batch;
         startMem    = GC.GetAllocatedBytesForCurrentThread();
         startTime   = Stopwatch.GetTimestamp();
-        
     }
 
     public void Dispose() {

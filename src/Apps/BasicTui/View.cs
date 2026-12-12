@@ -64,7 +64,7 @@ public class BasicTuiView : GuiView
         using (gui.BeginWindow("Window 2", new(1800, 50), new(500, 900))) {
             Window2(gui);
         }
-        using (gui.BeginWindow("Performance", new(1300, 150), new(400, 450))) {
+        using (gui.BeginWindow("Performance", new(1300, 150), new(400, 500))) {
             perf.Render(gui);
         }
         if (mouseCircle) {
