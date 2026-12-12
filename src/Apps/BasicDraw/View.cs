@@ -1,9 +1,9 @@
 using System;
 using System.Diagnostics;
 using System.Numerics;
-using Demos.Utils;
 using Friflo.SmGui;
 
+// ReSharper disable ConvertToPrimaryConstructor
 namespace Demos.BasicDraw;
 
 
@@ -13,12 +13,12 @@ public class BasicDrawView : GuiView
     private             float           rotation;
     private readonly    Stopwatch       stopwatch = Stopwatch.StartNew();
     private             float           lastTime;
-    private  readonly   MyFrameStats    frameStats = new();
-    private readonly    FramePerf       perf = new(true);
+    private readonly    FramePerf       perf;
 
     public BasicDrawView(DemoResources resources, ViewSession session) : base(session)
     {
         this.resources = resources;
+        perf = new FramePerf(!session.UiType.IsWeb());
     }
 
     public override void RenderView(SmBatch batch, int width, int height) {
@@ -27,7 +27,6 @@ public class BasicDrawView : GuiView
     
     internal void RenderGui(SmBatch batch, int width, int height)
     {
-        frameStats.Update();
         var currentTime = (float)stopwatch.Elapsed.TotalSeconds;
         var deltaTime   = currentTime - lastTime;
         lastTime        = currentTime;
@@ -151,8 +150,6 @@ public class BasicDrawView : GuiView
             draw.FillRectRounded(btnPos, btnSize, 14, Color32.DarkGray);
             draw.DrawTextInRect("OK", btnPos, btnSize, TextAlignment.Center, VerticalAlignment.Middle, Color32.White, scale: 2);
         }
-        var span = frameStats.AsSpan(draw.Batch);
-        draw.DrawText(span, new Vector2(700, 400), Color32.White);
         
         var font = draw.Font;
         Debug.Assert(font.name == "Inter-Regular");

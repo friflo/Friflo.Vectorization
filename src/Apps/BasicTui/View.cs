@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Demos.BasicTui.Draw;
-using Demos.Utils;
 using Friflo.SmGui;
 using Friflo.SmGui.TUI;
 
@@ -19,7 +18,7 @@ public class BasicTuiView : GuiView
     private readonly    SmTexture       myTexture;      // texture available only for this session
     private readonly    SmTexture       canvasTexture;  // canvas only required for TUI. GUI draws to GPU surface
     private             bool            fullScreen;
-    private  readonly   MyFrameStats    frameStats = new();
+    private  readonly   FramePerf       perf;
     private             float           time;
     private             bool            mouseCircle;
     private readonly    DrawDiagram     diagram = new ();
@@ -37,6 +36,7 @@ public class BasicTuiView : GuiView
         var uiType          = session.UiType;
         var pixels          = new byte[CanvasWidth * CanvasHeight * 4];
         canvasTexture       = uiType.IsTui() ? backend.CreateTexture("canvas", CanvasWidth, CanvasHeight, pixels) : default;
+        perf                = new FramePerf(!session.UiType.IsWeb());
         var appId           = session.Config.AppId;
         session.Timer.Enabled    = uiType.IsGui();
         session.Action.SetWindowTitle(uiType == UiType.WebRtcGui ? $"{appId} 🔀" : appId ?? "App");
@@ -53,8 +53,7 @@ public class BasicTuiView : GuiView
 
         Static.Noop();
         
-        frameStats.Update();
-        if (batch.Timer.Enabled) time += (float)frameStats.FrameTime.TotalMilliseconds * appState.speed * 2f * 0.001f;
+        if (batch.Timer.Enabled) time += (float)perf.FrameTime.TotalMilliseconds * appState.speed * 2f * 0.001f;
 
         batch.EnableStepRendering = true;
         
@@ -64,6 +63,9 @@ public class BasicTuiView : GuiView
         }
         using (gui.BeginWindow("Window 2", new(1800, 50), new(500, 900))) {
             Window2(gui);
+        }
+        using (gui.BeginWindow("Performance", new(1300, 150), new(400, 450))) {
+            perf.Render(gui);
         }
         if (mouseCircle) {
             using (gui.Draw.PushZIndex(10)) {
@@ -94,9 +96,6 @@ public class BasicTuiView : GuiView
         }
         gui.Spacer();
 
-        var span = frameStats.AsSpan(gui.Batch);
-        gui.Label(span, Color32.Teal);
-        
         using (gui.BeginHorizontal()) {
             ref var drawType = ref appState.drawType;
             var currentType = drawType;

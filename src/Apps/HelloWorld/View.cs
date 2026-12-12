@@ -1,5 +1,6 @@
 using Friflo.SmGui;
 
+// ReSharper disable ConvertToPrimaryConstructor
 namespace Demos.HelloWorld;
 
 

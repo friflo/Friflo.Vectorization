@@ -51,7 +51,7 @@ public class FramePerf
         gui.Label(RenderSpan(batch));
         
         if (gui.UiType.IsWeb()) {
-            gui.Label(RttSpan(batch));
+            gui.Label(PingSpan(batch));
         }
     }
     
@@ -115,16 +115,16 @@ public class FramePerf
     public ReadOnlySpan<char> RenderSpan(SmBatch batch)
     {
         var sb = batch.StringBuilder();
-        sb.Append("render  ");
-        sb.Append((float)batch.LastFrameStats.RenderTime.TotalMilliseconds);
+        sb.Append("render ms  ");
+        sb.Append(CultureInfo.InvariantCulture, $"{batch.LastFrameStats.RenderTime.TotalMilliseconds:F3}");
         return sb.Span();
     }
     
-    public ReadOnlySpan<char> RttSpan(SmBatch batch)
+    public ReadOnlySpan<char> PingSpan(SmBatch batch)
     {
         var sb = batch.StringBuilder();
-        sb.Append("rtt  ");
-        sb.Append((float)batch.LastFrameStats.RoundTripTime.TotalMilliseconds);
+        sb.Append("ping     ms  ");
+        sb.Append(CultureInfo.InvariantCulture, $"{batch.LastFrameStats.RoundTripTime.TotalMilliseconds:F3}");
         return sb.Span();
     }
 }

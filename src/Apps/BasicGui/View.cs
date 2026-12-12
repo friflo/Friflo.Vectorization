@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Demos.Utils;
 using Demos.Widgets;
 using Friflo.SmGui;
 
@@ -18,7 +17,7 @@ public sealed class BasicGuiView : GuiView
     private             bool            monocraft;
     private             bool            fullScreen;
     private             int             helloCounter;
-    private readonly    MyFrameStats    frameStats = new();
+    private readonly    FramePerf       perf;
     private readonly    List<string>    scrollAreaButtons = [];
     private readonly    Color32[]       textColors = [0x0000FFFF, 0xFF0000FF, 0x009900FF, 0xFF00FFFF, 0xCC6600FF, 0x000000ff];
     
@@ -27,6 +26,7 @@ public sealed class BasicGuiView : GuiView
     {
         resources   = app.resources;
         this.app    = app;
+        perf        = new FramePerf(!session.UiType.IsWeb());
         
         if (session.UiType.IsWeb()) {
             // session.Action.SetWindowTitle(session.UiType == UiType.WebGui ? "Web" : "WebRTC");
@@ -62,7 +62,6 @@ public sealed class BasicGuiView : GuiView
     
     internal void RenderGui(SmBatch batch, int width, int height)
     {
-        frameStats.Update();
         var gui = batch.BeginGui(width, height);
         
         using (gui.BeginWindow("Window 1", new(100, 20), new(400, 950))) {
@@ -70,6 +69,9 @@ public sealed class BasicGuiView : GuiView
         }
         using (var isOpen = gui.BeginWindow("Window 2", new(550, 20), new(500, 900))) {
             Window2(gui);
+        }
+        using (gui.BeginWindow("Performance", new(1100, 150), new(400, 450))) {
+            perf.Render(gui);
         }
         if (mouseCircle) {
             using (gui.Draw.PushZIndex(10)) {
@@ -81,9 +83,6 @@ public sealed class BasicGuiView : GuiView
     private void Window1(Gui gui)
     {
         gui.Button("hello GUI", Dim.Fill_X(0, Fit.Content), color: textColors);
-        
-        var span = frameStats.AsSpan(gui.Batch);
-        gui.Label(span, Color32.Teal);
         
         if (gui.Button("Web client")) {
             gui.Action.OpenUrl(Session.Config.WebApp.Url, "remote-gui");
