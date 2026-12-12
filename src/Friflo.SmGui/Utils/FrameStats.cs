@@ -14,6 +14,8 @@ public struct FrameStats
     public long     RenderAlloc   = -1;
     public TimeSpan RenderTime;
     public TimeSpan RoundTripTime;
+    public int      DrawCalls;
+    public int      QuadCount;
 
     public override string ToString() =>  $"RenderTime: {RenderTime.TotalMicroseconds}  Allocations: {RenderAlloc}";
 
@@ -35,7 +37,10 @@ public readonly ref struct FrameStatsScope
     }
 
     public void Dispose() {
-        batch?.frameStats.RenderAlloc   = GC.GetAllocatedBytesForCurrentThread() - startMem;
-        batch?.frameStats.RenderTime    = Stopwatch.GetElapsedTime(startTime);
+        if (batch == null) return;
+        batch.frameStats.RenderAlloc    = GC.GetAllocatedBytesForCurrentThread() - startMem;
+        batch.frameStats.RenderTime     = Stopwatch.GetElapsedTime(startTime);
+        batch.frameStats.DrawCalls      = batch.DrawList.Length;
+        batch.frameStats.QuadCount      = batch.vertexCount / 4;
     }
 }

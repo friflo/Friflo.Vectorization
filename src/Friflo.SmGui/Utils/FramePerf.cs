@@ -47,9 +47,14 @@ public class FramePerf
         }
         var batch = gui.Batch;
         gui.Label(FpsSpan(batch));
+        
+        gui.Label(LongSpan(batch, "draws  ", batch.LastFrameStats.DrawCalls));
+        gui.Label(LongSpan(batch, "quads  ", batch.LastFrameStats.QuadCount));
+        
         gui.Label("allocated bytes");
-        gui.Label(AllocSpan(batch, "  render  ", batch.LastFrameStats.RenderAlloc));
-        gui.Label(AllocSpan(batch, "  total      ", memTotalDiff));
+        gui.Label(LongSpan(batch, "  render  ",     batch.LastFrameStats.RenderAlloc));
+        gui.Label(LongSpan(batch, "  total      ",  memTotalDiff));
+        
         gui.Label(RenderSpan(batch));
         
         if (gui.UiType.IsWeb()) {
@@ -100,7 +105,7 @@ public class FramePerf
         return sb.Span();
     }
     
-    public ReadOnlySpan<char> AllocSpan(SmBatch batch, ReadOnlySpan<char> label, long bytes)
+    public static ReadOnlySpan<char> LongSpan(SmBatch batch, ReadOnlySpan<char> label, long bytes)
     {
         var sb = batch.StringBuilder();
         sb.Append(label);

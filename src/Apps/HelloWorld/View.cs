@@ -45,7 +45,7 @@ public sealed class HelloGuiView : GuiView
             }
         }
         
-        using (gui.BeginWindow("Performance", new(700, 100), new(400, 500))) {
+        using (gui.BeginWindow("Performance", new(700, 100), new(400, 600))) {
             perf.Render(gui);
         }
     }

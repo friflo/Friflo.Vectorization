@@ -70,7 +70,7 @@ public sealed class BasicGuiView : GuiView
         using (var isOpen = gui.BeginWindow("Window 2", new(550, 20), new(500, 900))) {
             Window2(gui);
         }
-        using (gui.BeginWindow("Performance", new(1100, 150), new(400, 500))) {
+        using (gui.BeginWindow("Performance", new(1100, 150), new(400, 600))) {
             perf.Render(gui);
         }
         if (mouseCircle) {
