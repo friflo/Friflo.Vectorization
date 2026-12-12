@@ -14,6 +14,7 @@ public class BasicDrawView : GuiView
     private readonly    Stopwatch       stopwatch = Stopwatch.StartNew();
     private             float           lastTime;
     private  readonly   MyFrameStats    frameStats = new();
+    private readonly    FramePerf       perf = new(true);
 
     public BasicDrawView(DemoResources resources, ViewSession session) : base(session)
     {
@@ -40,6 +41,11 @@ public class BasicDrawView : GuiView
             DrawSprites(draw, deltaTime);
         }
         DrawText(draw);
+        
+        var gui = draw.Gui();
+        using (gui.BeginWindow("Performance", new(800, 450), new(400, 450))) {
+            perf.Render(gui);
+        }
     }
     
     private static Matrix4x4 CreateAnimatedTransform(int width, int height, float time)

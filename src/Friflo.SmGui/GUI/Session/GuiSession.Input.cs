@@ -2,6 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -21,7 +22,9 @@ internal sealed partial class GuiSession
     private Vector2         wheel;
     private bool            isKeyDownEvent;
     private bool            isKeyUpEvent;
+    private bool            isFramePong;
     private KeyCode         keyCode;
+    private long            pongFramePing;
     private SmMouseButton   mouseButton;
     /// RTT start time in nanoseconds
     private ulong           rttStart;
@@ -43,6 +46,7 @@ internal sealed partial class GuiSession
         isWheelEvent        = false;
         isKeyDownEvent      = false;
         isKeyUpEvent        = false;
+        isFramePong         = false;
         wheel               = default;
 
         for (int i = 0; i < count; i++)
@@ -78,6 +82,10 @@ internal sealed partial class GuiSession
         if (isWheelEvent) {
             backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel });
         }
+        if (isFramePong) {
+            guiBatch.frameStats.RoundTripTime = Stopwatch.GetElapsedTime(pongFramePing);
+            // Console.WriteLine(guiBatch.frameStats.RoundTripTime.TotalMilliseconds);
+        }
     }
 
     private void DispatchParam(ReadOnlySpan<char> key, ReadOnlySpan<char> value)
@@ -97,7 +105,7 @@ internal sealed partial class GuiSession
                 case "wheel":       isWheelEvent        = true;     break;
                 case "keydown":     isKeyDownEvent      = true;     break;
                 case "keyup":       isKeyUpEvent        = true;     break;
-                case "frame-pong":                                  break;
+                case "frame-pong":  isFramePong         = true;     break;
             }
         }
         else if (key is "mouseX" && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out pendingMousePos.X)) {
@@ -117,6 +125,9 @@ internal sealed partial class GuiSession
         }
         else if (key is "code") {
             keyCode = GetCodeValue(value);
+        }
+        // else if (key is "frameSeq" && int.TryParse(value, out int frameSeq)) { }
+        else if (key is "framePing" && long.TryParse(value, out pongFramePing)) {
         }
         else if (key is "rttStart" && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double start)) {
             // rttStart (nanoseconds): const time = (performance.timeOrigin + performance.now()) * 1e6;

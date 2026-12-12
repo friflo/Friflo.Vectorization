@@ -58,6 +58,10 @@ public readonly ref partial struct SmDraw
         this.batch  = batch;
     }
     
+    public Gui Gui() {
+        return new Gui(this, batch);
+    }
+    
 #region scissor
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IntersectsScissor(Vector2 pos, Vector2 size) => batch.paddedScissor.IntersectsRect(pos + batch.layoutOffset, size);

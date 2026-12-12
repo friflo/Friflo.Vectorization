@@ -1,0 +1,130 @@
+using System;
+using System.Diagnostics;
+using System.Globalization;
+
+// ReSharper disable ConvertToPrimaryConstructor
+// ReSharper disable MemberCanBePrivate.Global
+// ReSharper disable once CheckNamespace
+namespace Friflo.SmGui;
+
+public class FramePerf
+{
+    public  TimeSpan        FrameTime => frameTime;
+    public  bool            Display { get => display; set => display = value; }
+    
+    private const float     FpsWindowMs     = 1000;
+    private const int       MaxFrameSamples = 10_000;
+
+    private bool            display;
+    private long            frameStart = Stopwatch.GetTimestamp();
+    private TimeSpan        frameTime;
+    private long            memStart;
+    private long            memDiff;
+    private readonly float[] frameMsHistory = new float[MaxFrameSamples];
+    private int             historyHead;
+    private int             historyCount;
+    private double          windowMs;
+
+    public FramePerf(bool display = false) {
+        this.display = display;
+    } 
+
+    public void Render(Gui gui)
+    {
+        var timestamp   = Stopwatch.GetTimestamp();
+        frameTime       = Stopwatch.GetElapsedTime(frameStart, timestamp);
+        frameStart      = timestamp;
+
+        RecordFrameTime((float)frameTime.TotalMilliseconds);
+        
+        var mem     = GC.GetAllocatedBytesForCurrentThread();
+        memDiff     = mem - memStart;
+        memStart    = mem;
+        
+        gui.Checkbox("Display", ref display);
+        if (!Display) {
+            return;
+        }
+        var batch = gui.Batch;
+        gui.Label(FpsSpan(batch));
+        gui.Label(AllocSpan(batch));
+        gui.Label(RenderSpan(batch));
+        
+        if (gui.UiType.IsWeb()) {
+            gui.Label(RttSpan(batch));
+        }
+    }
+    
+    private void RecordFrameTime(float dtMs)
+    {
+        if (historyCount == MaxFrameSamples) {
+            windowMs -= frameMsHistory[historyHead];
+        } else {
+            historyCount++;
+        }
+
+        frameMsHistory[historyHead] = dtMs;
+        windowMs   += dtMs;
+        historyHead = (historyHead + 1) % MaxFrameSamples;
+
+        while (historyCount > 1 && windowMs > FpsWindowMs) {
+            var oldestIndex = (historyHead - historyCount + MaxFrameSamples) % MaxFrameSamples;
+            var oldestMs = frameMsHistory[oldestIndex];
+            if (windowMs - oldestMs < FpsWindowMs) {
+                break;
+            }
+            windowMs -= oldestMs;
+            historyCount--;
+        }
+    }
+    
+    public ReadOnlySpan<char> FpsSpan(SmBatch batch)
+    {
+        var sb = batch.StringBuilder();
+        if (batch.Timer.Enabled || batch.UiType.IsLocal()) {
+            if (FrameTime.TotalMilliseconds < 200) {
+                var fps = windowMs > 0 && historyCount > 0
+                    ? historyCount * 1000.0 / windowMs
+                    : 1000.0 / FrameTime.TotalMilliseconds;
+                sb.Append("fps  ");
+                sb.Append((int)fps);
+            } else {
+                sb.Append("time ");
+                sb.Append(CultureInfo.InvariantCulture, $"{FrameTime.TotalMilliseconds,5:F1} ms");
+            }
+        } else {
+            sb.Append("fps  ---");
+        }
+        return sb.Span();
+    }
+    
+    public ReadOnlySpan<char> AllocSpan(SmBatch batch)
+    {
+        var sb = batch.StringBuilder();
+        sb.Append("alloc  ");
+        sb.Append(batch.LastFrameStats.Allocations);
+        sb.Append(" (");
+        sb.Append(memDiff);
+        sb.Append(')');
+        
+        // sb.Append(memDiff);
+        // sb.Append($"  alloc: {memDiff,3}");   allocate 48 bytes in Wasm AOT
+        return sb.Span();
+    }
+    
+    public ReadOnlySpan<char> RenderSpan(SmBatch batch)
+    {
+        var sb = batch.StringBuilder();
+        sb.Append("render  ");
+        sb.Append((float)batch.LastFrameStats.RenderTime.TotalMilliseconds);
+        return sb.Span();
+    }
+    
+    public ReadOnlySpan<char> RttSpan(SmBatch batch)
+    {
+        var sb = batch.StringBuilder();
+        sb.Append("rtt  ");
+        sb.Append((float)batch.LastFrameStats.RoundTripTime.TotalMilliseconds);
+        return sb.Span();
+    }
+}
