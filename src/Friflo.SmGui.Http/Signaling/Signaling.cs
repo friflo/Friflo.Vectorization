@@ -96,11 +96,11 @@ public sealed class SmSignaling
         mapsChanged = false;
         apps.Clear();
         clients.Clear();
-        foreach (var app in appsMap) {
-            apps.Add(app.Value);
+        foreach (var app in appsMap.Values) {
+            apps.Add(app);
         }
-        foreach (var app in clientsMap) {
-            clients.Add(app.Value);
+        foreach (var app in clientsMap.Values) {
+            clients.Add(app);
         }
     }
     
