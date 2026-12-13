@@ -10,13 +10,13 @@ namespace Friflo.SmGui;
 
 public abstract partial class SmBatch
 {
-    private readonly char[] charBuffer = new char[32];
+    private readonly char[] charBuffer = new char[64];
     
     internal ReadOnlySpan<char> FloatSpan(ReadOnlySpan<char> label, float value, ReadOnlySpan<char> format)
     {
         var sb = StringBuilder();
         sb.Append(label);
-        sb.AppendFloat(value, format, formatProvider);
+        sb.AppendFloat(value, format.IsEmpty ? "F3" : format, formatProvider);
         return sb.Span();
     }
     
@@ -24,7 +24,7 @@ public abstract partial class SmBatch
     {
         var sb = StringBuilder();
         sb.Append(label);
-        sb.AppendDouble(value, format, formatProvider);
+        sb.AppendDouble(value, format.IsEmpty ? "F3" : format, formatProvider);
         return sb.Span();
     }
     
@@ -33,7 +33,7 @@ public abstract partial class SmBatch
         var sb = StringBuilder();
         sb.Append(label);
         Span<char> buffer = charBuffer;
-        value.TryFormat(buffer, out int charsWritten, format, formatProvider);
+        value.TryFormat(buffer, out int charsWritten, format.IsEmpty ? "D" : format, formatProvider);
         sb.Append(buffer.Slice(0, charsWritten));
         return sb.Span();
     }
@@ -43,7 +43,7 @@ public abstract partial class SmBatch
         var sb = StringBuilder();
         sb.Append(label);
         Span<char> buffer = charBuffer;
-        value.TryFormat(buffer, out int charsWritten, format, formatProvider);
+        value.TryFormat(buffer, out int charsWritten, format.IsEmpty ? "D" : format, formatProvider);
         sb.Append(buffer.Slice(0, charsWritten));
         return sb.Span();
     }

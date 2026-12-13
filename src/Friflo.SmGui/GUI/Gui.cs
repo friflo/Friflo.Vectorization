@@ -72,20 +72,20 @@ public readonly ref struct Gui
     public void Label(ReadOnlySpan<char> name, in TextColor textColor = default)
         => widget.Label(name, textColor);
     
-    /// <remarks> format (E, F, G, N) see: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#fixed-point-format-specifier-f">Standard numeric format strings</a> </remarks>
-    public void LabelFloat (ReadOnlySpan<char> name, float value,  ReadOnlySpan<char> format = "F3", in TextColor textColor = default)
+    /// <remarks> format (E, F, G, N) default <c>"F3"</c> <br/> See: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#fixed-point-format-specifier-f">Standard numeric format strings</a> </remarks>
+    public void LabelFloat (ReadOnlySpan<char> name, float value,  ReadOnlySpan<char> format = default, in TextColor textColor = default)
         => widget.Label(widget.draw.batch.FloatSpan(name, value, format), textColor);
     
-    /// <remarks> format (E, F, G, N) see: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#fixed-point-format-specifier-f">Standard numeric format strings</a> </remarks>
-    public void LabelDouble(ReadOnlySpan<char> name, double value, ReadOnlySpan<char> format = "F3", in TextColor textColor = default)
+    /// <remarks> format (E, F, G, N) default <c>"F3"</c> <br/> See: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#fixed-point-format-specifier-f">Standard numeric format strings</a> </remarks>
+    public void LabelDouble(ReadOnlySpan<char> name, double value, ReadOnlySpan<char> format = default, in TextColor textColor = default)
         => widget.Label(widget.draw.batch.DoubleSpan(name, value, format), textColor);
     
-    /// <remarks> format (D, N, X, G, B - E, F, P, C) see: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#decimal-format-specifier-d">Standard numeric format strings</a> </remarks>
-    public void LabelInt   (ReadOnlySpan<char> name, int value,    ReadOnlySpan<char> format = "D", in TextColor textColor = default)
+    /// <remarks> format (D, N, X, G, B - E, F, P, C) default <c>"D"</c> <br/> See: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#decimal-format-specifier-d">Standard numeric format strings</a> </remarks>
+    public void LabelInt   (ReadOnlySpan<char> name, int value,    ReadOnlySpan<char> format = default, in TextColor textColor = default)
         => widget.Label(widget.draw.batch.IntSpan(name, value, format), textColor);
 
-    /// <remarks> format (D, N, X, G, B - E, F, P, C) see: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#decimal-format-specifier-d">Standard numeric format strings</a> </remarks>
-    public void LabelLong  (ReadOnlySpan<char> name, long value,   ReadOnlySpan<char> format = "D", in TextColor textColor = default)
+    /// <remarks> format (D, N, X, G, B - E, F, P, C) default <c>"D"</c> <br/> See: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#decimal-format-specifier-d">Standard numeric format strings</a> </remarks>
+    public void LabelLong  (ReadOnlySpan<char> name, long value,   ReadOnlySpan<char> format = default, in TextColor textColor = default)
         => widget.Label(widget.draw.batch.LongSpan(name, value, format), textColor);
 
     

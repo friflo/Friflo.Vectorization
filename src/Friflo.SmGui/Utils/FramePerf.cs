@@ -1,11 +1,11 @@
 using System;
 using System.Diagnostics;
-using System.Globalization;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui;
+
 
 public class FramePerf
 {
@@ -46,26 +46,26 @@ public class FramePerf
             return;
         }
         var batch = gui.Batch;
-        gui.Label(FpsSpan(batch));
+        Fps(gui);
         
-        gui.Label(LongSpan(batch, "draws  ",        batch.LastFrameStats.DrawCalls));
-        gui.Label(LongSpan(batch, "quads  ",        batch.LastFrameStats.QuadCount));
+        gui.LabelInt("draws  ",         batch.LastFrameStats.DrawCalls);
+        gui.LabelInt("quads  ",         batch.LastFrameStats.QuadCount);
         
         gui.Label("allocated bytes", Color32.Teal);
-        gui.Label(LongSpan(batch, "  render  ",     batch.LastFrameStats.RenderAlloc));
-        gui.Label(LongSpan(batch, "  total      ",  memTotalDiff));
+        gui.LabelLong("  render  ",     batch.LastFrameStats.RenderAlloc);
+        gui.LabelLong("  total      ",  memTotalDiff);
         
-        gui.Label(FloatSpan(batch, "render ms  ",   (float)batch.LastFrameStats.RenderTime.TotalMilliseconds, "F3"));
+        gui.LabelDouble("render ms  ",  batch.LastFrameStats.RenderTime.TotalMilliseconds);
         
         var uiType = gui.UiType;
         if (!uiType.IsWeb()) {
             return;
         }
-        gui.Label(FloatSpan(batch, "ping     ms  ", (float)batch.LastFrameStats.RoundTripTime.TotalMilliseconds, "F3"));
+        gui.LabelDouble("ping     ms  ",batch.LastFrameStats.RoundTripTime.TotalMilliseconds);
         
         gui.Label(uiType == UiType.WebGui ? "WebSocket raw" : "WebRTC raw", Color32.Teal);
-        gui.Label(LongSpan(batch, "  in    ",       batch.LastFrameStats.TrafficIn));
-        gui.Label(LongSpan(batch, "  out  ",        batch.LastFrameStats.TrafficOut));
+        gui.LabelInt("  in    ",        batch.LastFrameStats.TrafficIn);
+        gui.LabelInt("  out  ",         batch.LastFrameStats.TrafficOut);
         gui.Label("  wire ~20% of raw", Color32.Teal);
     }
     
@@ -92,42 +92,21 @@ public class FramePerf
         }
     }
     
-    public ReadOnlySpan<char> FpsSpan(SmBatch batch)
+    public void Fps(Gui gui)
     {
-        var sb = batch.StringBuilder();
-        if (batch.Timer.Enabled || batch.UiType.IsLocal()) {
+        var batch = gui.Batch;
+        if (batch.Timer.Enabled || batch.UiType.IsLocal())
+        {
             if (FrameTime.TotalMilliseconds < 200) {
                 var fps = windowMs > 0 && historyCount > 0
                     ? historyCount * 1000.0 / windowMs
                     : 1000.0 / FrameTime.TotalMilliseconds;
-                sb.Append("fps  ");
-                sb.Append((int)fps);
+                gui.LabelInt("fps  ", (int)fps);
             } else {
-                sb.Append("time ");
-                sb.Append(CultureInfo.InvariantCulture, $"{FrameTime.TotalMilliseconds,5:F1} ms");
+                gui.LabelDouble("time  ", FrameTime.TotalMilliseconds);        
             }
         } else {
-            sb.Append("fps  ---");
+            gui.Label("fps  ---");
         }
-        return sb.Span();
-    }
-    
-    public static ReadOnlySpan<char> LongSpan(SmBatch batch, ReadOnlySpan<char> label, long bytes)
-    {
-        var sb = batch.StringBuilder();
-        sb.Append(label);
-        sb.Append(bytes);
-        // sb.Append(memDiff);
-        // sb.Append($"  alloc: {memDiff,3}");   allocate 48 bytes in Wasm AOT
-        return sb.Span();
-    }
-    
-    public static ReadOnlySpan<char> FloatSpan(SmBatch batch, ReadOnlySpan<char> label, float value, ReadOnlySpan<char> format)
-    {
-        var sb = batch.StringBuilder();
-        sb.Append(label);
-        sb.AppendFloat(value, format, CultureInfo.InvariantCulture);
-        // sb.Append(CultureInfo.InvariantCulture, $"{value:F3}"); // allocates in Wasm AOT
-        return sb.Span();
     }
 }
