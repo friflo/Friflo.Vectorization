@@ -57,23 +57,18 @@ namespace Friflo.SmGui;
 public abstract partial class SmBatch : IDisposable
 {
 #region public
-    public          ReadOnlySpan<DrawCommand>   DrawList        => new(drawList, 0, drawCommands.Count);
-    public          int                         DrawListCount   => drawCommands.Count;
-    public          Span<Vertex2D>              Vertices        => vertexBuffer.Span.Slice(0, vertexCount);
-    public          ClientAction                Action          => host.clientAction;
-    public          SessionTimer                Timer           => sessionTimer;
-    public          UiType                      UiType          { get; init; }
-    public readonly SessionId                   SessionId;
-    /// <summary> Return the memory allocated in the last frame </summary>
-    /// <remarks>
-    /// returns -1 if allocation measurement is not set up by the backend.<br/>
-    /// The first line of the method that calls <c>batch.DrawCommandList(device, 0, 0, width, height)</c> <br/>
-    /// should be  <c> using var stats = new FrameStatsScope(batch); </c>
-    /// </remarks>
-    public          FrameStats                  LastFrameStats => frameStats;
-    //     readonly SmGuiBackend                backend;    - intentionally no back reference to its backend. Prevents calling NewFrame() within a Gui scope.
+    public              ReadOnlySpan<DrawCommand>   DrawList        => new(drawList, 0, drawCommands.Count);
+    public              int                         DrawListCount   => drawCommands.Count;
+    public              Span<Vertex2D>              Vertices        => vertexBuffer.Span.Slice(0, vertexCount);
+    public              ClientAction                Action          => host.clientAction;
+    public              SessionTimer                Timer           => sessionTimer;
+    public              UiType                      UiType          { get; init; }
+    public     readonly SessionId                   SessionId;
+    public ref readonly FrameStats                  LastFrameStats  => ref frameStats;
     
-    public override string                      ToString()  => UiType.ToString();
+    //     readonly SmGuiBackend                    backend;    - intentionally no back reference to its backend. Prevents calling NewFrame() within a Gui scope.
+    
+    public     override string                      ToString()  => UiType.ToString();
 #endregion
 
 #region protected

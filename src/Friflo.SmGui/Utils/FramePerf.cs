@@ -47,25 +47,26 @@ public class FramePerf
         }
         var batch = gui.Batch;
         Fps(gui);
+        var stats = batch.LastFrameStats;
         
-        gui.LabelInt("draws  ",         batch.LastFrameStats.DrawCalls);
-        gui.LabelInt("quads  ",         batch.LastFrameStats.QuadCount);
+        gui.LabelInt("draws  ",         stats.DrawCalls);
+        gui.LabelInt("quads  ",         stats.QuadCount);
         
         gui.Label("allocated bytes", Color32.Teal);
-        gui.LabelLong("  render  ",     batch.LastFrameStats.RenderAlloc);
+        gui.LabelLong("  render  ",     stats.RenderAlloc);
         gui.LabelLong("  total      ",  memTotalDiff);
         
-        gui.LabelDouble("render ms  ",  batch.LastFrameStats.RenderTime.TotalMilliseconds);
+        gui.LabelDouble("render ms  ",  stats.RenderTime.TotalMilliseconds);
         
         var uiType = gui.UiType;
         if (!uiType.IsWeb()) {
             return;
         }
-        gui.LabelDouble("ping     ms  ",batch.LastFrameStats.RoundTripTime.TotalMilliseconds);
+        gui.LabelDouble("ping     ms  ",stats.RoundTripTime.TotalMilliseconds);
         
         gui.Label(uiType == UiType.WebGui ? "WebSocket raw" : "WebRTC raw", Color32.Teal);
-        gui.LabelInt("  in    ",        batch.LastFrameStats.TrafficIn);
-        gui.LabelInt("  out  ",         batch.LastFrameStats.TrafficOut);
+        gui.LabelInt("  in    ",        stats.TrafficIn);
+        gui.LabelInt("  out  ",         stats.TrafficOut);
         gui.Label("  wire ~20% of raw", Color32.Teal);
     }
     

@@ -11,6 +11,12 @@ namespace Friflo.SmGui;
 
 public struct FrameStats
 {
+    /// <summary> Return the memory allocated in the last frame </summary>
+    /// <remarks>
+    /// returns -1 if allocation measurement is not set up by the backend.<br/>
+    /// The first line of the method that calls <c>batch.DrawCommandList(device, 0, 0, width, height)</c> <br/>
+    /// should be  <c> using var stats = new FrameStatsScope(batch); </c>
+    /// </remarks>
     public long     RenderAlloc   = -1; //  bytes 8
     public TimeSpan RenderTime;         //  bytes 8
     public TimeSpan RoundTripTime;      //  bytes 8
