@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Net.WebSockets;
 using System.Text.Json;
 using System.Threading;
@@ -60,21 +61,47 @@ public sealed class SmSignalApp
 /// <summary> Single <see cref="SmSignaling"/> instance is shared by all sessions. </summary>
 public sealed class SmSignaling
 {
-    public   readonly   ConcurrentDictionary<string, SmSignalApp>   apps    = [];
-    public   readonly   ConcurrentDictionary<string, SmSignalPeer>  clients = [];
-    private             int                                         instanceSeq;
+    public     IReadOnlyList<SmSignalApp>   Apps    { get { UpdateLists(); return apps;    } }
+    public     IReadOnlyList<SmSignalPeer>  Clients { get { UpdateLists(); return clients; } }
     /// <summary>
     /// This action is invoked from arbitrary threads if apps or clients are added or removed. <br/>
     /// If connected to a UI it should call <see cref="SmSessionLoop.SetAppDirty"/>.
     /// </summary>
-    public              Action?                                     StateChanged;
+    public              Action?             StateChanged;
+    
+#region internal fiels
+    private  readonly   List<SmSignalApp>   apps    = [];
+    private  readonly   List<SmSignalPeer>  clients = [];
+    
+    private             int                 instanceSeq;
+    private  volatile   bool                mapsChanged;
 
+    internal readonly   ConcurrentDictionary<string, SmSignalApp>   appsMap     = [];
+    internal readonly   ConcurrentDictionary<string, SmSignalPeer>  clientsMap  = [];
+#endregion
 
     public SmSignaling() { }
     
     internal void SetDirty()
     {
+        mapsChanged = true;
         StateChanged?.Invoke();
+    }
+    
+    private void UpdateLists()
+    {
+        if (!mapsChanged) {
+            return;
+        }
+        mapsChanged = false;
+        apps.Clear();
+        clients.Clear();
+        foreach (var app in appsMap) {
+            apps.Add(app.Value);
+        }
+        foreach (var app in clientsMap) {
+            clients.Add(app.Value);
+        }
     }
     
     private void SetAppSessionCount(SmSignalPeer peer, in SignalMessage message)
@@ -109,7 +136,7 @@ public sealed class SmSignaling
                     var appId = instance == null ? app : $"{app}.{instance}";
                     Console.WriteLine($"Register app: {peer.remoteEndpoint}  -  '{appId}'");
                     var signalApp = peer.app = new SmSignalApp(peer, appId, $"?app={appId}");
-                    apps[appId] = signalApp;
+                    appsMap[appId] = signalApp;
                     SetAppSessionCount(peer, message);
                     SetDirty();
                     
@@ -126,11 +153,11 @@ public sealed class SmSignaling
             case "connect":
                 if (!string.IsNullOrEmpty(message.app)) {
                     string result;
-                    if (apps.TryGetValue(message.app, out var guiApp))
+                    if (appsMap.TryGetValue(message.app, out var guiApp))
                     {
                         peer.connectApp = guiApp;
                         if (guiApp.online) {
-                            clients[peer.connection] = peer;
+                            clientsMap[peer.connection] = peer;
                             SetDirty();
                             result = "found";
                         } else {
@@ -150,7 +177,7 @@ public sealed class SmSignaling
                 SetAppSessionCount(peer, message);
                 
                 if (message.connection != null) {
-                    if (clients.TryRemove(message.connection, out var signalPeer)) {
+                    if (clientsMap.TryRemove(message.connection, out var signalPeer)) {
                         SetDirty();
                         await signalPeer.webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
                     }
@@ -175,7 +202,7 @@ public sealed class SmSignaling
                     SetAppSessionCount(peer, message);
                     
                     if (message.connection != null) {
-                        if (clients.TryGetValue(message.connection, out var signalPeer)) {
+                        if (clientsMap.TryGetValue(message.connection, out var signalPeer)) {
                             await signalPeer.SendAsync(buffer);
                         }
                     }

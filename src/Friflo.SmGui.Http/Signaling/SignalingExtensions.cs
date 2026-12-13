@@ -126,8 +126,8 @@ internal sealed class SignalSocketHandler
         }
         finally
         {
-            var setDirty = signaling.clients.TryRemove(peer.connection, out _);
-            var app = signaling.apps.Values.FirstOrDefault(app => app.peer == peer);
+            var setDirty = signaling.clientsMap.TryRemove(peer.connection, out _);
+            var app = signaling.appsMap.Values.FirstOrDefault(app => app.peer == peer);
             if (app != null) {
                 Console.WriteLine($"App offline:  {peer.remoteEndpoint}  -  '{app.name}'");
                 app.online  = false;
