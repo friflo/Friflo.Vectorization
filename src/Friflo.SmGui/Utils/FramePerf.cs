@@ -51,7 +51,7 @@ public class FramePerf
         gui.Label(LongSpan(batch, "draws  ",        batch.LastFrameStats.DrawCalls));
         gui.Label(LongSpan(batch, "quads  ",        batch.LastFrameStats.QuadCount));
         
-        gui.Label("allocated bytes");
+        gui.Label("allocated bytes", Color32.Teal);
         gui.Label(LongSpan(batch, "  render  ",     batch.LastFrameStats.RenderAlloc));
         gui.Label(LongSpan(batch, "  total      ",  memTotalDiff));
         
@@ -63,10 +63,10 @@ public class FramePerf
         }
         gui.Label(FloatSpan(batch, "ping     ms  ", (float)batch.LastFrameStats.RoundTripTime.TotalMilliseconds, "F3"));
         
-        gui.Label(uiType == UiType.WebGui ? "WebSocket raw" : "WebRTC raw");
+        gui.Label(uiType == UiType.WebGui ? "WebSocket raw" : "WebRTC raw", Color32.Teal);
         gui.Label(LongSpan(batch, "  in    ",       batch.LastFrameStats.TrafficIn));
         gui.Label(LongSpan(batch, "  out  ",        batch.LastFrameStats.TrafficOut));
-        gui.Label("  wire ~20% raw");
+        gui.Label("  wire ~20% raw", Color32.Teal);
     }
     
     private void RecordFrameTime(float dtMs)
