@@ -22,12 +22,17 @@ public readonly ref partial struct GuiWidget
         var window = Window;
         textColor = textColor.IsNone ? Colors.TextColor : textColor;
         
-        var tui = draw.Tui;
+        var tui         = draw.Tui;
+        var pos         = window.Cursor;
+        var vertexStart = draw.batch.vertexCount;
         Vector2 size;
         if (tui != null) {
             size = tui.DrawLabel(name, window.Cursor, textColor);
         } else {
             size = draw.DrawText(name, window.Cursor, textColor);
+        }
+        if (!draw.IntersectsScissor(pos, size)) {
+            draw.batch.vertexCount = vertexStart; // not visible - reset vertexCount 
         }
         MoveCursor(size);
     }
