@@ -68,9 +68,28 @@ public readonly ref struct Gui
     public ChildScope   BeginChild(WidgetID id, Dim size)   => widget.BeginChild(id, size);
     public void         EndChild(in ChildScope scope)       => widget.EndChild(scope);
     
+    // --- labels
     public void Label(ReadOnlySpan<char> name, in TextColor textColor = default)
         => widget.Label(name, textColor);
     
+    /// <remarks> format (E, F, G, N) see: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#fixed-point-format-specifier-f">Standard numeric format strings</a> </remarks>
+    public void LabelFloat (ReadOnlySpan<char> name, float value,  ReadOnlySpan<char> format = "F3", in TextColor textColor = default)
+        => widget.Label(widget.draw.batch.FloatSpan(name, value, format), textColor);
+    
+    /// <remarks> format (E, F, G, N) see: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#fixed-point-format-specifier-f">Standard numeric format strings</a> </remarks>
+    public void LabelDouble(ReadOnlySpan<char> name, double value, ReadOnlySpan<char> format = "F3", in TextColor textColor = default)
+        => widget.Label(widget.draw.batch.DoubleSpan(name, value, format), textColor);
+    
+    /// <remarks> format (D, N, X, G, B - E, F, P, C) see: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#decimal-format-specifier-d">Standard numeric format strings</a> </remarks>
+    public void LabelInt   (ReadOnlySpan<char> name, int value,    ReadOnlySpan<char> format = "D", in TextColor textColor = default)
+        => widget.Label(widget.draw.batch.IntSpan(name, value, format), textColor);
+
+    /// <remarks> format (D, N, X, G, B - E, F, P, C) see: <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#decimal-format-specifier-d">Standard numeric format strings</a> </remarks>
+    public void LabelLong  (ReadOnlySpan<char> name, long value,   ReadOnlySpan<char> format = "D", in TextColor textColor = default)
+        => widget.Label(widget.draw.batch.LongSpan(name, value, format), textColor);
+
+    
+    // --- interactive widgets
     public bool Button(ReadOnlySpan<char> name, Dim size = default, GuiStyle? style = null, WidgetID id = default, in TextColor color = default)
         => widget.Button(name, size, style, id, color);
     
@@ -79,6 +98,7 @@ public readonly ref struct Gui
     
     public bool Slider(ReadOnlySpan<char> name, ref float value, float min, float max, float width = 300, ReadOnlySpan<char> format = default, GuiStyle? style = null, WidgetID id = default)
         => widget.Slider(name, ref value, min, max, width, format, style, id);
+    
     
     /// <summary> Reserves space for custom drawing. Must provide an <paramref name="id"/> if interactive. </summary>
     public SpaceScope       BeginSpace(Vector2 size, WidgetID id = default) => widget.BeginSpace(size, id);

@@ -54,7 +54,7 @@ namespace Friflo.SmGui;
 ///     └───────────────────────────────────┴─────────────────────────────────────────┘
 /// </code>
 /// </remarks>
-public abstract class SmBatch : IDisposable
+public abstract partial class SmBatch : IDisposable
 {
 #region public
     public          ReadOnlySpan<DrawCommand>   DrawList        => new(drawList, 0, drawCommands.Count);
@@ -187,6 +187,7 @@ public abstract class SmBatch : IDisposable
         rasterAssets            = backend.Assets;
     }
     
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public StringBuilder StringBuilder()
     {
         stringBuilder.Clear();
