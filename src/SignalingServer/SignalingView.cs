@@ -44,7 +44,7 @@ public class SignalingView : GuiView
         apps.Clear();
         apps.AddRange(signaling.Apps);
         apps.Sort((app1, app2) => -app1.registered.CompareTo(app2.registered));
-        gui.Label("registered apps");
+        gui.Label("registered apps", Color32.Teal);
         gui.Spacer();
         
         foreach (var guiApp in apps)
@@ -69,7 +69,7 @@ public class SignalingView : GuiView
         clients.Clear();
         clients.AddRange(signaling.Clients);
         clients.Sort((c1, c2) => c1.registered.CompareTo(c2.registered));
-        gui.Label("connecting clients"); // WebRTC uses term: "negotiation"
+        gui.Label("connecting clients", Color32.Teal); // WebRTC uses term: "negotiation"
         gui.Spacer();
         
         foreach (var client in clients)

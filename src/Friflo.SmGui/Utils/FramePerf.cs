@@ -66,7 +66,7 @@ public class FramePerf
         gui.Label(uiType == UiType.WebGui ? "WebSocket raw" : "WebRTC raw", Color32.Teal);
         gui.Label(LongSpan(batch, "  in    ",       batch.LastFrameStats.TrafficIn));
         gui.Label(LongSpan(batch, "  out  ",        batch.LastFrameStats.TrafficOut));
-        gui.Label("  wire ~20% raw", Color32.Teal);
+        gui.Label("  wire ~20% of raw", Color32.Teal);
     }
     
     private void RecordFrameTime(float dtMs)
