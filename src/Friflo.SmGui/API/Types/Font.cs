@@ -62,6 +62,8 @@ public sealed class SmFont : IDisposable
     public   readonly   string                              name;
     public   readonly   int                                 maxY;
     private  readonly   bool                                disposable;
+    private  readonly   GlyphInfo                           missingGlyph;
+    private  readonly   bool                                hasMissingGlyph;
     
     public  override    string                              ToString()  => name;
     
@@ -86,6 +88,7 @@ public sealed class SmFont : IDisposable
         for (int n = 0; n < fastGlyphsMax; n++) {
             this.glyphs.TryGetValue((char)n, out fastGlyphs[n]);
         }
+        hasMissingGlyph = this.glyphs.TryGetValue('?', out missingGlyph);
     }
 
     public void Dispose()
@@ -103,13 +106,23 @@ public sealed class SmFont : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool TryGetGlyph(int rune, out GlyphInfo glyph)
     {
-        if (rune < fastGlyphsMax) {
+        if (rune < fastGlyphsMax)
+        {
             glyph = fastGlyphs[rune];
-            return glyph.isSet;
+            if (glyph.isSet) {
+                return true;
+            }
         }
-        return glyphs.TryGetValue(rune, out glyph);
+        else if (glyphs.TryGetValue(rune, out glyph)) {
+            return true;
+        }
+        if (hasMissingGlyph) {
+            glyph = missingGlyph;
+            return true;
+        }
+        glyph = default;
+        return false;
     }
-
 
 #region BM Font
     /// <summary>

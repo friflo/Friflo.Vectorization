@@ -46,8 +46,7 @@ public readonly ref partial struct SmDraw
                 continue;
             }
             if (!font.TryGetGlyph(runeValue, out var glyph)) {
-                // Fallback for missing characters
-                if (!font.TryGetGlyph('?', out glyph)) continue;
+                continue;
             }
             // Render glyph if it has visible dimensions (skips spaces)
             if (glyph.sourceSize.X > 0f && glyph.sourceSize.Y > 0f) {
@@ -93,7 +92,7 @@ public readonly ref partial struct SmDraw
                 continue;
             }
             if (!font.TryGetGlyph(runeValue, out var glyph)) {
-                if (!font.TryGetGlyph('?', out glyph)) continue;
+                continue;
             }
             currentLineWidth += glyph.advance * scale;
         }
@@ -226,9 +225,9 @@ public readonly ref partial struct SmDraw
             if (count >= visibleLength) break;
 
             // Accumulate advance width for the current rune
-            if (font.TryGetGlyph(rune.Value, out var glyph))
+            if (font.TryGetGlyph(rune.Value, out var glyph)) {
                 ellipsisPos.X += glyph.advance * scale;
-
+            }
             count++;
         }
         DrawText("...", ellipsisPos, color, font, scale);
@@ -239,9 +238,9 @@ public readonly ref partial struct SmDraw
     /// </summary>
     private static int GetVisibleLengthWithEllipsis(ReadOnlySpan<char> text, float maxWidth, SmFont font, float scale = 1.0f)
     {
-        if (!font.TryGetGlyph('.', out var dotGlyph))
+        if (!font.TryGetGlyph('.', out var dotGlyph)) {
             return text.Length;
-
+        }
         float ellipsisWidth = dotGlyph.advance * scale * 3f;
         float currentWidth = ellipsisWidth;
         int visibleLength = 0;
@@ -250,8 +249,9 @@ public readonly ref partial struct SmDraw
         {
             var runeValue = rune.Value;
             if (runeValue == '\r' || runeValue == '\n') break;
-            if (!font.TryGetGlyph(runeValue, out var glyph)) continue;
-
+            if (!font.TryGetGlyph(runeValue, out var glyph)) {
+                continue;
+            }
             float advance = glyph.advance * scale;
             if (currentWidth + advance > maxWidth) break;
 

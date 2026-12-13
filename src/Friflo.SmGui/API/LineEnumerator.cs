@@ -79,13 +79,9 @@ internal ref struct WrappedLineEnumerator
             }
 
             if (lineHeight == 0) {
-                if (!font.TryGetGlyph(runeValue, out var glyph))
-                {
-                    if (!font.TryGetGlyph('?', out glyph)) 
-                    {
-                        index += charLen;
-                        continue;
-                    }
+                if (!font.TryGetGlyph(runeValue, out var glyph)) {
+                    index += charLen;
+                    continue;
                 }
                 scaledAdvance = glyph.advance * scale;
             }
