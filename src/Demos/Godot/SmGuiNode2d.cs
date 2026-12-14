@@ -8,7 +8,7 @@ using Friflo.SmGui.Godot;
 public partial class SmGuiNode2d : Node2D
 {
     private GodotGuiBackend?    guiBackend;
-    private GodotBatch?         batch;
+    private GodotCanvasBatch?	batch;
     private SmGuiApp?           app;
     
 	// Called when the node enters the scene tree for the first time.

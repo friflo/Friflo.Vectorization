@@ -21,8 +21,8 @@ public sealed class GodotGuiBackend : SmGuiBackend
         // samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
     }
     
-    public GodotBatch CreateBatch(int maxVertices = 60_000) {
-        var batch = new GodotBatch(this, maxVertices) { UiType = UiType.NativeGui };
+    public GodotCanvasBatch CreateBatch(int maxVertices = 60_000) {
+        var batch = new GodotCanvasBatch(this, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }

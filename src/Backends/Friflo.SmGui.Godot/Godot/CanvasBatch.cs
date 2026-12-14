@@ -17,9 +17,9 @@ using Vector3   = System.Numerics.Vector3;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Godot;
 
-public sealed class GodotBatch : SmBatch
+public sealed class GodotCanvasBatch : SmBatch
 {
-    internal GodotBatch(GodotGuiBackend backend, int maxVertices)
+    internal GodotCanvasBatch(GodotGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
     {
         // samplerLinear   = backend.samplerLinear;
