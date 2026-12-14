@@ -28,6 +28,7 @@ public readonly ref partial struct SmDraw
         }
         font ??= batch.currentFont;
 
+        var vertexStart = batch.vertexCount; 
         Vector2 currentPos = position;
         int textPos = -1;
 
@@ -56,7 +57,11 @@ public readonly ref partial struct SmDraw
             }
             currentPos.X += glyph.advance * scale;
         }
-        return new Vector2(currentPos.X - position.X, font.lineHeight * scale);
+        var size = new Vector2(currentPos.X - position.X, font.lineHeight * scale);
+        if (!IntersectsScissor(position, size)) {
+            batch.vertexCount = vertexStart; // not visible - reset vertexCount 
+        }
+        return size;
     }
     
     /// <summary>
