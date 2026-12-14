@@ -55,7 +55,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         app        = createGuiApp(guiBackend);
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
-        guiBackend.SetClientActions(new WinUiClientAction(this));
+        guiBackend.SetClientActions(new WinUiClientAction());
         inputKeys  = new WinUiInputKeys(this, guiBackend);
         inputMouse = new WinUiInputMouse(this, guiBackend);
 

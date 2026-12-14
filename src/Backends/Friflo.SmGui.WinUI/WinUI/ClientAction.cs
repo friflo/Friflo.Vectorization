@@ -1,13 +1,12 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-
-
 using System;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 
+// ReSharper disable ConvertConstructorToMemberInitializers
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable ConvertClosureToMethodGroup
 // ReSharper disable UseNullPropagation
@@ -17,47 +16,32 @@ using Microsoft.UI.Xaml;
 namespace Friflo.SmGui.WinUI;
 
 
+/// <summary>
+/// Requires the main <see cref="Window"/> to be set during application startup,
+/// for example by calling <see cref="SetMainWindow"/> inside <see cref="Application.OnLaunched"/>.
+/// </summary>
 // Note: not sealed by intention. Application may extend with custom commands
 public class WinUiClientAction : ClientAction
 {
-    private readonly FrameworkElement element;
-
-    public WinUiClientAction(FrameworkElement element)
-    {
-        this.element = element;        
-    }
+    private static      Window?         _window;
+    private readonly    DispatcherQueue dispatcherQueue;
     
-    /*
-    public Window? GetWindow()
-    {
-        var windows = ApplicationHelper.Windows;
-        var xamlRoot = element.XamlRoot;
-        if (xamlRoot != null) {
-            foreach (var window in windows) {
-                if (window.Content?.XamlRoot == xamlRoot) {
-                    return window;
-                }
-            }
-        }
-        // Fallback if XamlRoot is not attached yet or window content differs.
-        foreach (var window in ApplicationHelper.Windows) {
-            return window;
-        }
-        return null;
-    }
-    
-    public DispatcherQueue? GetDispatcherQueue() {
-        return element.DispatcherQueue ?? DispatcherQueue.GetForCurrentThread();
+    public static void SetMainWindow(Window window) {
+        _window = window;
     }
 
+    public WinUiClientAction()
+    {
+        dispatcherQueue = DispatcherQueue.GetForCurrentThread();        
+    }
+    
     public override void SetDisplayMode(SmDisplayMode mode)
     {
-        var appWindow = GetWindow()?.AppWindow;
+        var appWindow = _window?.AppWindow;
         if (appWindow == null) {
             return;
         }
-        var queue = GetDispatcherQueue();
-        queue?.TryEnqueue(() => ApplyDisplayMode(mode, appWindow));
+        dispatcherQueue.TryEnqueue(() => ApplyDisplayMode(mode, appWindow));
     }
     
     private static void ApplyDisplayMode(SmDisplayMode mode, AppWindow appWindow)
@@ -83,27 +67,19 @@ public class WinUiClientAction : ClientAction
             // Ignore unsupported display mode changes on restricted targets
         }
     }
-    
 
     public override void SetWindowTitle(ReadOnlySpan<char> value)
     {
-        var appWindow = GetWindow()?.AppWindow;
-        if (appWindow == null) {
-            return;
-        }
-        appWindow.Title = value.ToString();
+        _window?.Title = value.ToString();
     }
 
     public override void CloseWindow()
     {
-        var window = GetWindow();
-        if (window == null) {
+        if (_window == null) {
             return;
         }
-        var queue = GetDispatcherQueue();
-        queue?.TryEnqueue(() => window.Close());
+        dispatcherQueue.TryEnqueue(() => _window.Close());
     }
-    */
 }
 
 
