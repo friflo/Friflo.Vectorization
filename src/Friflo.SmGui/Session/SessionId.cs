@@ -26,7 +26,7 @@ namespace Friflo.SmGui;
  */
 public readonly struct SessionId : IEquatable<SessionId>
 {
-    public   readonly   int     id;
+    public   readonly   int     id; //  4 bytes
 
     public   override   string  ToString() => id.ToString();
     
@@ -48,8 +48,8 @@ public readonly struct SessionId : IEquatable<SessionId>
 /// </summary>
 internal readonly struct SessionGuid : IEquatable<SessionGuid>
 {
-    public   readonly   Guid    guid;
-    internal readonly   string? str;
+    public   readonly   Guid    guid;   // 16 bytes
+    internal readonly   string? str;    //  8 bytes
 
     public   override   string  ToString() => str ?? "none";
     

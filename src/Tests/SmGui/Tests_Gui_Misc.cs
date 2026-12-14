@@ -73,6 +73,11 @@ public static class Tests_Gui_Misc
         Assert.AreEqual(  2,  Unsafe.SizeOf<GamepadEvent>());
         
         Assert.AreEqual( 32,  Unsafe.SizeOf<GlyphInfo>());
+        
+        // --- Session types
+        var SessionGuid = assembly.GetType("Friflo.SmGui.SessionGuid")!;
+        Assert.AreEqual( 24,  Marshal.SizeOf(SessionGuid));
+        Assert.AreEqual(  4,  Unsafe.SizeOf<SessionId>());
     }
     
     private class MyTexture : NativeTexture
