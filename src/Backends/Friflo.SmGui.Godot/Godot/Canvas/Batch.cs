@@ -19,7 +19,7 @@ namespace Friflo.SmGui.Godot;
 
 public sealed class GodotCanvasBatch : SmBatch
 {
-    internal GodotCanvasBatch(GodotGuiBackend backend, int maxVertices)
+    internal GodotCanvasBatch(GodotCanvasBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
     {
         // samplerLinear   = backend.samplerLinear;
@@ -50,8 +50,8 @@ public sealed class GodotCanvasBatch : SmBatch
         }
 
         // --- cast indexData and copy vertexData
-        var vertexData  = ((GodotVertexBuffer)gpuVertexBuffer).vertexData;
-        var indexData   = ((GodotIndexBuffer) gpuIndexBuffer).indexData;
+        var vertexData  = ((GodotCanvasVertexBuffer)gpuVertexBuffer).vertexData;
+        var indexData   = ((GodotCanvasIndexBuffer) gpuIndexBuffer).indexData;
         
         ReadOnlySpan<int> indices = MemoryMarshal.Cast<uint, int>(indexData);
         

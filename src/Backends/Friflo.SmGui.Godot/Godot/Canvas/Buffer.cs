@@ -10,13 +10,13 @@ namespace Friflo.SmGui.Godot;
 
 // Godot has no vertex / index buffer API for canvas items.
 // The data stays in CPU memory and is passed to RenderingServer.CanvasItemAddTriangleArray() in GodotBatch.
-internal sealed class GodotVertexBuffer : SmBuffer<Vertex2D>
+internal sealed class GodotCanvasVertexBuffer : SmBuffer<Vertex2D>
 {
     internal readonly Vertex2D[]        vertexData;
     
     public   override Memory<Vertex2D>  Memory => vertexData;
     
-    public GodotVertexBuffer(int vertexCount) {
+    public GodotCanvasVertexBuffer(int vertexCount) {
         vertexData = new Vertex2D[vertexCount];
     }
 
@@ -26,13 +26,13 @@ internal sealed class GodotVertexBuffer : SmBuffer<Vertex2D>
 }
 
 
-internal sealed class GodotIndexBuffer : SmBuffer<uint>
+internal sealed class GodotCanvasIndexBuffer : SmBuffer<uint>
 {
     internal readonly uint[]        indexData;
     
     public   override Memory<uint>  Memory => indexData;
     
-    public GodotIndexBuffer(int indexCount) {
+    public GodotCanvasIndexBuffer(int indexCount) {
         indexData = new uint[indexCount];
     }
 

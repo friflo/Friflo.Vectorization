@@ -11,12 +11,12 @@ using Godot;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Godot;
 
-public sealed class GodotGuiBackend : SmGuiBackend
+public sealed class GodotCanvasBackend : SmGuiBackend
 {
     // internal readonly   GpuSampler      samplerLinear;
     // internal readonly   GpuSampler      samplerNearest;
     
-    public GodotGuiBackend(IGuiAssets assets) : base(assets) {
+    public GodotCanvasBackend(IGuiAssets assets) : base(assets) {
         // samplerLinear   = device.CreateSampler(new GpuSamplerDescriptor { label = "Linear Sampler",  magFilter = FilterMode.Linear,  minFilter = FilterMode.Linear  });
         // samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
     }
@@ -41,12 +41,12 @@ public sealed class GodotGuiBackend : SmGuiBackend
     // So there is no GPU buffer to create.
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
     {
-        return new GodotVertexBuffer(vertexCount);
+        return new GodotCanvasVertexBuffer(vertexCount);
     }
 
     protected override SmBuffer<uint> CreateIndexBuffer(int indexCount)
     {
-        return new GodotIndexBuffer(indexCount);
+        return new GodotCanvasIndexBuffer(indexCount);
     }
     
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)

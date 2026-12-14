@@ -7,14 +7,14 @@ using Friflo.SmGui.Godot;
 // backend:  https://github.com/godotengine/godot
 public partial class SmGuiNode2d : Node2D
 {
-    private GodotGuiBackend?    guiBackend;
+    private GodotCanvasBackend? guiBackend;
     private GodotCanvasBatch?	batch;
     private SmGuiApp?           app;
     
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-        guiBackend  = new GodotGuiBackend(new DefaultGuiAssets());
+        guiBackend  = new GodotCanvasBackend(new DefaultGuiAssets());
         batch       = guiBackend.CreateBatch();
         app         = new BasicGuiApp(guiBackend);
         // app         = new BasicDrawApp(guiBackend);
