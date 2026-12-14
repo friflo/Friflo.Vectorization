@@ -18,6 +18,7 @@ public class BasicDrawView : GuiView
     public BasicDrawView(DemoResources resources, ViewSession session) : base(session)
     {
         this.resources = resources;
+        Session.Timer.Enabled = true; // view has animation so enable 60 Hz timer
         perf = new FramePerf(true);
     }
 

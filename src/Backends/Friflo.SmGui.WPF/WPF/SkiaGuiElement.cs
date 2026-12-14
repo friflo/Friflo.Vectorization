@@ -49,7 +49,7 @@ public sealed class SkiaGuiElement : SKGLElement
             throw new InvalidOperationException("GuiApp already attached");
         }
         guiBackend  = new SkiaSharpGuiBackend(assets) {
-            RuntimeEventHandler = new WpfEventHandler(this)
+            RuntimeEventHandler = new WpfEventHandler()
         };
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);

@@ -1,4 +1,4 @@
-using System.Windows;
+using System.Windows.Threading;
 using Friflo.SmGui.Runtime;
 
 // ReSharper disable ConvertToPrimaryConstructor
@@ -8,13 +8,13 @@ namespace Friflo.SmGui.WPF;
 
 internal sealed class WpfEventHandler : SmRuntimeEventHandler
 {
-    private readonly Window? window;
+    private readonly Dispatcher dispatcher;
     
-    internal WpfEventHandler(SkiaGuiElement element) {
-        window = Window.GetWindow(element);
+    internal WpfEventHandler() {
+        dispatcher = Dispatcher.CurrentDispatcher;
     }
         
     protected override void OnNotifyEventReady() {
-        window?.Dispatcher.BeginInvoke(ProcessEvents);
+        dispatcher.BeginInvoke(ProcessEvents);
     }
 }

@@ -12,10 +12,7 @@ public sealed class BasicDrawApp : SmGuiApp
     {
         resources = new DemoResources(backend);
         // assign view factory for remote session
-        ViewFactory = session => {
-            session.Timer.Enabled = true; // gui view has animation so enable 60 Hz timer
-            return new BasicDrawView(resources, session);
-        };
+        ViewFactory = session => new BasicDrawView(resources, session);
         localView = new BasicDrawView(resources, SessionLoop.CreateLocalSession());
     }
 
