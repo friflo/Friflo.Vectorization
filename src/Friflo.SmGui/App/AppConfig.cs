@@ -20,10 +20,10 @@ public interface IAppConfig
 }
 
 
-public struct SmWebApp
+public readonly struct SmWebApp
 {
-    public  string  Url     { get; private set; }
-    public  bool    Enabled;
+    public  readonly    string  Url;
+    public  readonly    bool    Enabled;
 
     public override string ToString() => Url;
 
