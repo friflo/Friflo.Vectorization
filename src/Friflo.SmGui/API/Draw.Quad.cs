@@ -112,7 +112,10 @@ public readonly ref partial struct SmDraw
     
     /// <summary>
     /// Returns a <see cref="VertexQuad"/> <br/>
-    /// [0] Top-Left   [1] Top-Right   [2] Bottom-Right   [3] Bottom-Left
+    /// [0] Top-Left     <br/>
+    /// [1] Top-Right    <br/>
+    /// [2] Bottom-Right <br/>
+    /// [3] Bottom-Left
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ref VertexQuad AddQuad() {
