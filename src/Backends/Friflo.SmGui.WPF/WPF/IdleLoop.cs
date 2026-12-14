@@ -8,6 +8,7 @@ using System.Windows.Interop;
 namespace Friflo.SmGui.WPF;
 
 
+/// Obsolete - Kept class for reference only
 public sealed class WpfIdleLoop : IDisposable
 {
     private readonly    SkiaGuiElement  element;

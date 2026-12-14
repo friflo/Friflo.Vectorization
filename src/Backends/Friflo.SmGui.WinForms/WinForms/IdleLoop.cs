@@ -9,6 +9,7 @@ using System.Windows.Forms;
 namespace Friflo.SmGui.WinForms;
 
 
+/// Obsolete - Kept class for reference only
 public sealed class WinFormsIdleLoop : IDisposable
 {
     private readonly    SkiaGuiControl  control;
