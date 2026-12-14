@@ -11,7 +11,7 @@ public sealed class BasicDrawApp : SmGuiApp
     public BasicDrawApp(SmGuiBackend backend) : base(backend)
     {
         resources = new DemoResources(backend);
-        // assign view factory for remote session
+        // assign view factory for remote sessions
         ViewFactory = session => new BasicDrawView(resources, session);
         localView = new BasicDrawView(resources, SessionLoop.CreateLocalSession());
     }

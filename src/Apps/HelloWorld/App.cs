@@ -11,7 +11,7 @@ public sealed class HelloGuiApp : SmGuiApp
 
     public HelloGuiApp(SmGuiBackend backend) : base(backend)
     {
-        // assign view factory for remote session
+        // assign view factory for remote sessions
         ViewFactory = session => new HelloGuiView(this, session);
         localView   = new HelloGuiView(this, SessionLoop.CreateLocalSession());
     }

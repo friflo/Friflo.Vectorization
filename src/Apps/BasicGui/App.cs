@@ -12,7 +12,7 @@ public sealed class BasicGuiApp : SmGuiApp
     public BasicGuiApp(SmGuiBackend backend) : base(backend)
     {
         resources   = new DemoResources(backend);
-        // assign view factory for remote session
+        // assign view factory for remote sessions
         ViewFactory = session => new BasicGuiView(this, session);
         localView   = new BasicGuiView(this, SessionLoop.CreateLocalSession());
     }
