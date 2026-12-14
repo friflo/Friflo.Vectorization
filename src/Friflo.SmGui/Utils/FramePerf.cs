@@ -64,10 +64,10 @@ public class FramePerf
         }
         gui.LabelDouble("ping     ms  ",stats.RoundTripTime.TotalMilliseconds);
         
-        gui.Label(uiType == UiType.WebGui ? "WebSocket raw" : "WebRTC raw", Color32.Teal);
+        gui.Label(uiType == UiType.WebGui ? "WebSocket bytes" : "WebRTC bytes", Color32.Teal);
         gui.LabelInt("  in    ",        stats.TrafficIn);
         gui.LabelInt("  out  ",         stats.TrafficOut);
-        gui.Label("  wire ~20% of raw", Color32.Teal);
+        gui.Label("  wire ~20% bytes",  Color32.Teal);
     }
     
     private void RecordFrameTime(float dtMs)
