@@ -116,9 +116,10 @@ public readonly ref partial struct SmDraw
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ref VertexQuad AddQuad() {
-        var start = batch.vertexCount;
-        batch.vertexCount = start + 4;
-        ref var firstVertex = ref MemoryMarshal.GetReference(batch.vertexBuffer.Span.Slice(start));
+        var bat     = batch;
+        var start   = bat.vertexCount;
+        bat.vertexCount = start + 4;
+        ref var firstVertex = ref MemoryMarshal.GetReference(bat.vertexBuffer.Span.Slice(start));
         return ref Unsafe.As<Vertex2D, VertexQuad>(ref firstVertex);
     }
 }
