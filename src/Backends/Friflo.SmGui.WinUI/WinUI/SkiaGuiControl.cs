@@ -1,7 +1,7 @@
-﻿
-
-using System;
+﻿using System;
+using Friflo.SmGui.Session;
 using Friflo.SmGui.SkiaSharp;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
@@ -59,12 +59,12 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         inputKeys  = new WinUiInputKeys(this, guiBackend);
         inputMouse = new WinUiInputMouse(this, guiBackend);
 
-        InvalidateGui();
+        // InvalidateGui();
     }
     
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        InvalidateGui();
+        // InvalidateGui();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -79,9 +79,13 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         }
     }
     
+    /// <summary>
+    /// NOTE! <br/>
+    /// <see cref="AngleSwapChainPanel.Invalidate()"/> renders directly. Not really an invalidation.<br/>
+    /// Must enqueue with low priority. Otherwise, <see cref="SmSessionLoop.LocalViewInvalidated"/> freeze the whole UI.
+    /// </summary> 
     internal void InvalidateGui() {
-        // Call Invalidate() or InvalidateSurface() depending on SkiaSharp.Views.WinUI version.
-        Invalidate();
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, Invalidate);
     }
 
     private void PaintGuiSurface(object? sender, SKPaintGLSurfaceEventArgs  e)
