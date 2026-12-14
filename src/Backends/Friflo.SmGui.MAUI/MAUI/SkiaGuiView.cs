@@ -37,7 +37,7 @@ public sealed class SkiaGuiView : ContentView
             throw new InvalidOperationException("GuiApp already attached");
         }
         guiBackend  = new SkiaSharpGuiBackend(assets) {
-            RuntimeEventHandler = new MauiEventHandler(this)
+            RuntimeEventHandler = new MauiEventHandler()
         };
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);

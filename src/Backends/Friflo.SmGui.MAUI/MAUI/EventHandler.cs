@@ -1,22 +1,23 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-// ReSharper disable CheckNamespace
 
+using System;
 using Friflo.SmGui.Runtime;
+using Microsoft.Maui.Dispatching;
 
+// ReSharper disable CheckNamespace
 namespace Friflo.SmGui.MAUI;
 
 internal sealed class MauiEventHandler : SmRuntimeEventHandler
 {
-    private readonly SkiaGuiView view;
+    private readonly IDispatcher dispatcher;
     
-    internal MauiEventHandler(SkiaGuiView view) {
-        this.view = view;
+    internal MauiEventHandler() {
+        dispatcher = Dispatcher.GetForCurrentThread() ?? throw new NullReferenceException(nameof(dispatcher));
     }
         
     protected override void OnNotifyEventReady() {
-        var window = view.Window;
-        window?.Dispatcher.Dispatch(ProcessEvents);
+        dispatcher.Dispatch(ProcessEvents);
     }
 }

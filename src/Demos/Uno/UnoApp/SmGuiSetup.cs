@@ -10,7 +10,7 @@ public static class SmGuiSetup
     
     /// Creates an SmGui App entry point for the given backend and remote sessions.
     public static SmGuiApp CreateGuiApp(SmGuiBackend backend) {
-        return new BasicGuiApp(backend).WithSessions(Config);
+        return AppFactory.CreateApp(backend).WithSessions(Config);
     }
     
     /// Optionally, configures remote GUI support by starting an HTTP server with WebSocket hosting

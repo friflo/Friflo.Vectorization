@@ -3,6 +3,7 @@
 
 // ReSharper disable CheckNamespace
 
+using System;
 using Friflo.SmGui.Runtime;
 using Microsoft.UI.Dispatching;
 
@@ -10,13 +11,15 @@ namespace Friflo.SmGui.Uno;
 
 internal sealed class UnoEventHandler : SmRuntimeEventHandler
 {
-    private readonly DispatcherQueue? dispatcherQueue;
+    private readonly DispatcherQueue dispatcherQueue;
     
     internal UnoEventHandler(SkiaGuiControl control) {
         dispatcherQueue = control.DispatcherQueue;
     }
         
     protected override void OnNotifyEventReady() {
-        dispatcherQueue?.TryEnqueue(ProcessEvents);
+        if (!dispatcherQueue.TryEnqueue(ProcessEvents)) {
+            throw new InvalidOperationException("failed to enqueue event on DispatcherQueue");
+        }
     }
 }
