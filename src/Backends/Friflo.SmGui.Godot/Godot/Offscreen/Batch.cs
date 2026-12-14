@@ -108,7 +108,7 @@ public sealed class GodotOffscreenBatch : SmBatch
                 rd.DrawListBindUniformSet(drawList, uniformSet, 0);
             }
 
-            var pushConstants = BuildPushConstants(cmd.projection);
+            var pushConstants = BuildPushConstants(cmd.projection, viewportWidth, viewportHeight);
             rd.DrawListSetPushConstant(drawList, pushConstants, (uint)pushConstants.Length);
 
             rd.DrawListDraw(drawList, true, 1, 0);
@@ -150,14 +150,16 @@ public sealed class GodotOffscreenBatch : SmBatch
         return device.UniformSetCreate(uniforms, shader, 0);
     }
 
-    private static ReadOnlySpan<byte> BuildPushConstants(in System.Numerics.Matrix4x4 proj)
+    private static ReadOnlySpan<byte> BuildPushConstants(in System.Numerics.Matrix4x4 proj, int width, int height)
     {
+        // Flip Y by swapping bottom and top in orthographic projection
+        var ortho = System.Numerics.Matrix4x4.CreateOrthographicOffCenter(0f, width, 0f, height, -1f, 1f);
         // Column-major 4x4 float matrix (64 bytes) matching GLSL mat4 layout
         float[] floats = {
-            proj.M11, proj.M12, proj.M13, proj.M14,
-            proj.M21, proj.M22, proj.M23, proj.M24,
-            proj.M31, proj.M32, proj.M33, proj.M34,
-            proj.M41, proj.M42, proj.M43, proj.M44
+            ortho.M11, ortho.M12, ortho.M13, ortho.M14,
+            ortho.M21, ortho.M22, ortho.M23, ortho.M24,
+            ortho.M31, ortho.M32, ortho.M33, ortho.M34,
+            ortho.M41, ortho.M42, ortho.M43, ortho.M44
         };
         return MemoryMarshal.AsBytes(floats);
     }

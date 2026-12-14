@@ -23,6 +23,7 @@ public partial class SmGuiCanvas2D : Node2D
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
+		return;
 		using var stats = new FrameStatsScope(batch);
 		
         // Get the current viewport size dynamically
