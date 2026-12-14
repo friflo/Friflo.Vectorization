@@ -5,7 +5,7 @@ using Friflo.SmGui.Godot;
 
 
 // backend:  https://github.com/godotengine/godot
-public partial class SmGuiNode2d : Node2D
+public partial class SmGuiCanvas2D : Node2D
 {
     private GodotCanvasBackend? guiBackend;
     private GodotCanvasBatch?	batch;

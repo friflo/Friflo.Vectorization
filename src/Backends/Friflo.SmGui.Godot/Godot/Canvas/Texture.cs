@@ -7,14 +7,14 @@ using Godot;
 namespace Friflo.SmGui.Godot;
 
 
-public sealed class GodotTexture : NativeTexture
+public sealed class GodotCanvasTexture : NativeTexture
 {
     private             ImageTexture?   imageTexture;
     private             bool            isDisposed;
     public              ImageTexture    ImageTexture    => imageTexture ?? throw TextureDisposedException();
     public   override   bool            IsDisposed      => isDisposed;
 
-    internal GodotTexture(ImageTexture imageTexture, byte[] pixels, string name)
+    internal GodotCanvasTexture(ImageTexture imageTexture, byte[] pixels, string name)
         : base(name, pixels, imageTexture.GetWidth(), imageTexture.GetWidth())
     {
         this.imageTexture = imageTexture;

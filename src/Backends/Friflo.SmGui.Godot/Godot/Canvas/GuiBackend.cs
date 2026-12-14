@@ -33,7 +33,7 @@ public sealed class GodotCanvasBackend : SmGuiBackend
         var texture2D   = ImageTexture.CreateFromImage(image);
         image.SetName(name);
         texture2D.SetName(name);
-        var native = new GodotTexture(texture2D, rgbaPixels, name);
+        var native = new GodotCanvasTexture(texture2D, rgbaPixels, name);
         return native.AsSmTexture();
     }
 
