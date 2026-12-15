@@ -29,17 +29,17 @@ internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
         rd              = backend.rd;
         
         if (isVertexBuffer) {
-            var bytes       = new byte[byteSize];
-            var vertices    = Unsafe.As<byte[], T[]>(ref bytes);
+            var vertices    = new T[length];
+            var bytes       = MemoryMarshal.AsBytes(vertices);
             memory          = new Memory<T>(vertices);
-            bufferRid       = rd.VertexBufferCreate(byteSize, bytes);
+            bufferRid       = rd.VertexBufferCreate(byteSize, bytes, 0);
             var buffers     = new Array<Rid> { bufferRid };
             arrayRid        = rd.VertexArrayCreate((uint)length, backend.vertexFormat, buffers);
         } else {
-            var bytes       = new byte[byteSize];
-            var indices     = Unsafe.As<byte[], T[]>(ref bytes);
+            var indices     = new T[length];
+            var bytes       = MemoryMarshal.AsBytes(indices);
             memory          = new Memory<T>(indices);
-            bufferRid       = rd.IndexBufferCreate((uint)length, RenderingDevice.IndexBufferFormat.Uint32, bytes);
+            bufferRid       = rd.IndexBufferCreate((uint)length, RenderingDevice.IndexBufferFormat.Uint32, bytes, false, 0);
             arrayRid        = rd.IndexArrayCreate(bufferRid, 0, (uint)length);
         }
     }
