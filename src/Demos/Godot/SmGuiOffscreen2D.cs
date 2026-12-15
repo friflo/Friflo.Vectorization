@@ -1,4 +1,5 @@
-﻿using Demos.BasicGui;
+﻿using Demos.BasicDraw;
+using Demos.BasicGui;
 using Godot;
 using Friflo.SmGui;
 using Friflo.SmGui.Godot;
@@ -21,7 +22,7 @@ public partial class SmGuiOffscreen2D : Node2D
         guiBackend       = new GodotOffscreenGuiBackend(new DefaultGuiAssets());
         batch            = guiBackend.CreateBatch();
         app              = new BasicGuiApp(guiBackend);
-        // app         = new BasicDrawApp(guiBackend);
+        // app           = new BasicDrawApp(guiBackend);
         offscreenTexture = new Texture2Drd();
     }
 
