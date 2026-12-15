@@ -8,7 +8,6 @@ namespace Friflo.SmGui.Godot;
 
 
 [Tool]
-[GlobalClass]
 // backend:  https://github.com/godotengine/godot
 public partial class SmGuiOffscreen2D : Node2D
 {
