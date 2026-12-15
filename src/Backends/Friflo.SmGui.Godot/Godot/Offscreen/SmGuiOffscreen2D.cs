@@ -15,7 +15,7 @@ public partial class SmGuiOffscreen2D : Node2D
     [Export] public bool        MatchViewportSize   { get; set; }
     [Export] public Color       ClearColor          { get; set; } = new(0f, 0f, 0f);
              public SmGuiApp?   App;
-             public static bool IsEditor => Engine.IsEditorHint();
+             public static bool IsPlayer => !Engine.IsEditorHint();
     
     private GodotOffscreenGuiBackend? guiBackend;
     private GodotOffscreenBatch?      batch;
