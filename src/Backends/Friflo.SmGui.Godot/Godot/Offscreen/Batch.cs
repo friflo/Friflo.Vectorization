@@ -8,6 +8,8 @@ using Godot.Collections;
 using Vector2   = System.Numerics.Vector2;
 using Generic   = System.Collections.Generic;
 
+// ReSharper disable UseNullPropagation
+// ReSharper disable ConvertToAutoPropertyWithPrivateSetter
 // ReSharper disable RedundantArgumentDefaultValue
 // ReSharper disable ReplaceSliceWithRangeIndexer
 // ReSharper disable ConvertToPrimaryConstructor
@@ -17,6 +19,9 @@ namespace Friflo.SmGui.Godot;
 
 public sealed class GodotOffscreenBatch : SmBatch
 {
+    public              Rid             TextureRid      => colorTexture;
+    public              Texture2Drd?    OutputTexture   => outputTexture;
+    
     private readonly    RenderingDevice rd;
     private readonly    Rid             shaderRid;
     private readonly    Rid             pipelineRid;
@@ -27,6 +32,7 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     private             Rid             colorTexture;
     private             Rid             framebuffer;
+    private             Texture2Drd?    outputTexture;
     private             int             targetWidth;
     private             int             targetHeight;
 
@@ -42,7 +48,6 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     protected override void InitBatch() { }
 
-    public Rid TextureRid => colorTexture;
     
     private static readonly Matrix4x4 FlipYMatrix = Matrix4x4.CreateScale(1f, -1f, 1f);
 
@@ -170,11 +175,17 @@ public sealed class GodotOffscreenBatch : SmBatch
             return false;
         }
 
+        outputTexture ??= new Texture2Drd();
+        outputTexture.TextureRdRid = colorTexture;
+
         return true;
     }
 
     private void FreeOffscreenTarget()
     {
+        if (outputTexture != null) {
+            outputTexture.TextureRdRid = default;
+        }
         if (framebuffer.IsValid) {
             rd.FreeRid(framebuffer);
             framebuffer = default;
@@ -197,6 +208,8 @@ public sealed class GodotOffscreenBatch : SmBatch
         uniformSetCache.Clear();
 
         FreeOffscreenTarget();
+        outputTexture?.Dispose();
+        outputTexture = null;
         
         base.Dispose();
     }

@@ -11,7 +11,6 @@ public partial class SmGuiOffscreen2D : Node2D
     private GodotOffscreenGuiBackend? guiBackend;
     private GodotOffscreenBatch?      batch;
     private SmGuiApp?                 app;
-    private Texture2Drd?              offscreenTexture;
     private int                       lastWidth;
     private int                       lastHeight;
     private Rid                       lastTextureRid;
@@ -23,7 +22,6 @@ public partial class SmGuiOffscreen2D : Node2D
         batch            = guiBackend.CreateBatch();
         app              = new BasicGuiApp(guiBackend);
         // app           = new BasicDrawApp(guiBackend);
-        offscreenTexture = new Texture2Drd();
     }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -46,7 +44,7 @@ public partial class SmGuiOffscreen2D : Node2D
 
     private void UpdateCanvasOutput(int width, int height)
     {
-        if (batch == null || offscreenTexture == null || width <= 0 || height <= 0) {
+        if (batch == null || batch.OutputTexture == null || width <= 0 || height <= 0) {
             return;
         }
 
@@ -54,8 +52,6 @@ public partial class SmGuiOffscreen2D : Node2D
         if (!rid.IsValid) {
             return;
         }
-
-        offscreenTexture.TextureRdRid = rid;
 
         bool sizeChanged = lastWidth != width || lastHeight != height;
         if (sizeChanged || lastTextureRid != rid) {
@@ -69,7 +65,7 @@ public partial class SmGuiOffscreen2D : Node2D
             RenderingServer.CanvasItemAddTextureRect(
                 canvasItem,
                 new Rect2(0, 0, width, height),
-                offscreenTexture.GetRid());
+                batch.OutputTexture.GetRid());
         }
     }
 
@@ -82,6 +78,5 @@ public partial class SmGuiOffscreen2D : Node2D
         // Clean up rendering resources to prevent memory leaks
         batch?.Dispose();
         guiBackend?.Dispose();
-        offscreenTexture?.Dispose();
     }
 }
