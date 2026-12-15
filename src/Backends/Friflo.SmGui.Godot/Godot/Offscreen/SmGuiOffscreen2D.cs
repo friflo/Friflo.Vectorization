@@ -13,7 +13,8 @@ public partial class SmGuiOffscreen2D : Node2D
 {
     [Export] public int         Width  { get => width;  set => width  = Math.Max(1, value); }
     [Export] public int         Height { get => height; set => height = Math.Max(1, value); }
-    [Export] public bool        MatchViewportSize { get; set; }
+    [Export] public bool        MatchViewportSize   { get; set; }
+    [Export] public Color       ClearColor          { get; set; } = new(0f, 0f, 0f);
              public SmGuiApp?   App;
     
     private GodotOffscreenGuiBackend? guiBackend;
@@ -52,8 +53,7 @@ public partial class SmGuiOffscreen2D : Node2D
             guiBackend.NewFrame();
             App?.RenderApp(batch, renderWidth, renderHeight);
             
-            var clearColor = new Color(0f, 0f, 0f);
-            batch.DrawCommandList(renderWidth, renderHeight, clearColor);
+            batch.DrawCommandList(renderWidth, renderHeight, ClearColor);
             
             UpdateCanvasOutput(renderWidth, renderHeight);
             if (!Engine.IsEditorHint()) {
