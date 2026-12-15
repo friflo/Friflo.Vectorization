@@ -16,9 +16,7 @@ public partial class SmGuiNode2D : SmGuiOffscreen2D
     public override void _Ready()
     {
         var config = new AppConfig();
-        if (!Engine.IsEditorHint()) {
-            client = SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto);
-        }
+        client = IsEditor ? SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto) : null;
         var backend = CreateBackend(new DefaultGuiAssets());
         App = new BasicGuiApp(backend).WithSessions(config);
     }
