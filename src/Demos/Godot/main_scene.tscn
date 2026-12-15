@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://v4efhaipxg4s" path="res://MainScene.cs" id="1_0f027"]
 [ext_resource type="Script" uid="uid://chwfx1g4c511s" path="res://SmGuiCanvas2D.cs" id="2_2c62f"]
-[ext_resource type="Script" uid="uid://3ap8s63yklff" path="res://SmGuiOffscreen2D.cs" id="3_gyfs4"]
+[ext_resource type="Script" uid="uid://cy7ch8yj7fkxx" path="res://SmGuiNode2D.cs" id="3_gyfs4"]
 
 [node name="Node2D" type="Node2D" unique_id=1320227552]
 script = ExtResource("1_0f027")
@@ -11,7 +11,6 @@ script = ExtResource("1_0f027")
 visible = false
 script = ExtResource("2_2c62f")
 
-[node name="OffscreenNode2D" type="Node2D" parent="." unique_id=2085328260]
+[node name="SmGuiNode2D" type="Node2D" parent="." unique_id=654842369]
 script = ExtResource("3_gyfs4")
-Width = 1400
-Height = 800
+metadata/_custom_type_script = "uid://cy7ch8yj7fkxx"

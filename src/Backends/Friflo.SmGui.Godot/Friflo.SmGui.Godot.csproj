@@ -1,14 +1,15 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Godot.NET.Sdk/4.7.2">
 
   <PropertyGroup>
     <OutputType>library</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- <EnableDynamicLoading>true</EnableDynamicLoading> -->
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Friflo.SmGui.Godot</RootNamespace>
     <AssemblyName>Friflo.SmGui.Godot</AssemblyName>
     <LangVersion>14.0</LangVersion>
-    
+
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
 
@@ -48,18 +49,17 @@
   <ItemGroup>
     <None Include="..\package-icon.png" Pack="true" PackagePath="" />
   </ItemGroup>
-  
+
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>1591</NoWarn>
     <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
   <!-- packaging: end -->
-  
+
   
   <ItemGroup>
     <ProjectReference Include="..\..\Friflo.SmGui\Friflo.SmGui.csproj" />
-    <PackageReference Include="GodotSharp" Version="4.7.2" />
   </ItemGroup>
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
@@ -68,13 +68,13 @@
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
   </PropertyGroup>
-  
+
   <PropertyGroup>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
-  
+
   <ItemGroup>
     <None Remove="*.csproj.lscache" />
-  </ItemGroup>  
+  </ItemGroup>
 
 </Project>

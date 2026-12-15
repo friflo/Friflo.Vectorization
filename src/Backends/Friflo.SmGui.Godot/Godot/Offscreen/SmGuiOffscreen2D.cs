@@ -1,22 +1,24 @@
 ﻿using System;
-using Demos.BasicDraw;
-using Demos.BasicGui;
 using Godot;
-using Friflo.SmGui;
-using Friflo.SmGui.Godot;
+
+// ReSharper disable MemberCanBeProtected.Global
+// ReSharper disable InconsistentNaming
+// ReSharper disable CheckNamespace
+namespace Friflo.SmGui.Godot;
 
 
+[Tool]
+[GlobalClass]
 // backend:  https://github.com/godotengine/godot
-[GlobalClass][Tool]
 public partial class SmGuiOffscreen2D : Node2D
 {
-    [Export] public int     Width  { get => width;  set => width  = Math.Max(1, value); }
-    [Export] public int     Height { get => height; set => height = Math.Max(1, value); }
-    [Export] public bool    MatchViewportSize { get; set; }
+    [Export] public int         Width  { get => width;  set => width  = Math.Max(1, value); }
+    [Export] public int         Height { get => height; set => height = Math.Max(1, value); }
+    [Export] public bool        MatchViewportSize { get; set; }
+             public SmGuiApp?   App;
     
     private GodotOffscreenGuiBackend? guiBackend;
     private GodotOffscreenBatch?      batch;
-    private SmGuiApp?                 app;
     private int                       lastWidth;
     private int                       lastHeight;
     private Rid                       lastTextureRid;
@@ -25,13 +27,23 @@ public partial class SmGuiOffscreen2D : Node2D
 
 
     // Called when the node enters the scene tree for the first time.
-    public override void _Ready()
+    /* public override void _Ready()
     {
         guiBackend       = new GodotOffscreenGuiBackend(new DefaultGuiAssets());
         guiBackend.SetClientActions(new GodotClientAction(this));
         batch            = guiBackend.CreateBatch();
         app              = new BasicGuiApp(guiBackend);
         // app           = new BasicDrawApp(guiBackend);
+    } */
+    
+    public SmGuiBackend CreateBackend(IGuiAssets assets)
+    {
+        guiBackend       = new GodotOffscreenGuiBackend(assets);
+        guiBackend.SetClientActions(new GodotClientAction(this));
+        batch            = guiBackend.CreateBatch();
+        // app              = new BasicGuiApp(guiBackend);
+        // app           = new BasicDrawApp(guiBackend);
+        return guiBackend;
     }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -51,7 +63,7 @@ public partial class SmGuiOffscreen2D : Node2D
 
         if (guiBackend != null && batch != null) {
             guiBackend.NewFrame();
-            app?.RenderApp(batch, renderWidth, renderHeight);
+            App?.RenderApp(batch, renderWidth, renderHeight);
             
             var clearColor = new Color(0f, 0f, 0f);
             batch.DrawCommandList(renderWidth, renderHeight, clearColor);
@@ -103,7 +115,7 @@ public partial class SmGuiOffscreen2D : Node2D
     public override void _ExitTree()
     {
         batch?.Dispose();
-        app?.Dispose();
+        App?.Dispose();
         guiBackend?.Dispose();
     }
 }
