@@ -36,7 +36,7 @@ public sealed class GodotOffscreenBatch : SmBatch
         linearSampler   = backend.linearSampler;
         nearestSampler  = backend.nearestSampler;
         fallbackTexture = CreateFallbackTexture(rd);
-        if (shaderRid.IsValid && fallbackTexture.IsValid && linearSampler.IsValid) {
+        if (fallbackTexture.IsValid) {
             fallbackUniformSet = CreateTextureUniformSet(rd, shaderRid, fallbackTexture, linearSampler);
         }
         pipelineRid = backend.pipelineRid;
@@ -50,7 +50,7 @@ public sealed class GodotOffscreenBatch : SmBatch
     {
         EndBatch();
 
-        if (DrawList.Length == 0 || viewportWidth <= 0 || viewportHeight <= 0 || !pipelineRid.IsValid) {
+        if (DrawList.Length == 0 || viewportWidth <= 0 || viewportHeight <= 0) {
             return;
         }
 
@@ -105,7 +105,7 @@ public sealed class GodotOffscreenBatch : SmBatch
         }
 
         var samplerRid = cmd.samplerFilter == SamplerFilter.Nearest ? nearestSampler : linearSampler;
-        if (!texRid.IsValid || !samplerRid.IsValid || !shaderRid.IsValid) {
+        if (!texRid.IsValid) {
             return fallbackUniformSet;
         }
 
