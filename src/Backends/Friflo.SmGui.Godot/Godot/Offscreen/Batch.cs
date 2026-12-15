@@ -17,7 +17,6 @@ public sealed class GodotOffscreenBatch : SmBatch
     private readonly    RenderingDevice rd;
     private readonly    Rid             shaderRid;
     private readonly    Rid             pipelineRid;
-    private readonly    long            vertexFormat;
 
     private readonly    Rid             linearSampler;
     private readonly    Rid             nearestSampler;
@@ -29,19 +28,11 @@ public sealed class GodotOffscreenBatch : SmBatch
     private             int             targetWidth;
     private             int             targetHeight;
 
-    private             Rid             vertexArray;
-    private             Rid             indexArray;
-    private             Rid             boundVbo;
-    private             Rid             boundEbo;
-    private             int             boundVertexCount;
-    private             int             boundIndexCount;
-
     internal GodotOffscreenBatch(GodotOffscreenGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
     {
         rd              = backend.rd;
         shaderRid       = backend.shaderRid;
-        vertexFormat    = backend.vertexFormat;
         linearSampler   = backend.linearSampler;
         nearestSampler  = backend.nearestSampler;
         fallbackTexture = CreateFallbackTexture(rd);
@@ -67,15 +58,8 @@ public sealed class GodotOffscreenBatch : SmBatch
             return;
         }
 
-        var vbo = (GodotOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
-        var ebo = (GodotOffscreenBuffer<uint>)gpuIndexBuffer;
-
-        EnsureVertexArray(vbo);
-        EnsureIndexArray(ebo);
-
-        if (!vertexArray.IsValid || !indexArray.IsValid) {
-            return;
-        }
+        var vertexBuffer = (GodotOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
+        var indexBuffer  = (GodotOffscreenBuffer<uint>)gpuIndexBuffer;
 
         var drawList = rd.DrawListBegin(framebuffer, RenderingDevice.DrawFlags.DefaultAll);
         if (drawList < 0) {
@@ -83,8 +67,8 @@ public sealed class GodotOffscreenBatch : SmBatch
         }
 
         rd.DrawListBindRenderPipeline(drawList, pipelineRid);
-        rd.DrawListBindVertexArray(drawList, vertexArray);
-        rd.DrawListBindIndexArray(drawList, indexArray);
+        rd.DrawListBindVertexArray(drawList, vertexBuffer.arrayRid);
+        rd.DrawListBindIndexArray (drawList, indexBuffer.arrayRid);
 
         var scissor = new RectVector2(System.Numerics.Vector2.Zero, new System.Numerics.Vector2(viewportWidth, viewportHeight));
         rd.DrawListEnableScissor(drawList, new Rect2(0, 0, viewportWidth, viewportHeight));
@@ -173,45 +157,6 @@ public sealed class GodotOffscreenBatch : SmBatch
         return device.TextureCreate(format, new RDTextureView(), new global::Godot.Collections.Array<byte[]> { whitePixel });
     }
 
-    private void EnsureVertexArray(GodotOffscreenBuffer<Vertex2D> vbo)
-    {
-        if (boundVbo == vbo.handle && boundVertexCount == vbo.array.Length && vertexArray.IsValid) {
-            return;
-        }
-
-        if (vertexArray.IsValid) {
-            rd.FreeRid(vertexArray);
-            vertexArray = default;
-        }
-
-        boundVbo = vbo.handle;
-        boundVertexCount = vbo.array.Length;
-
-        if (vbo.handle.IsValid && boundVertexCount > 0) {
-            var buffers = new global::Godot.Collections.Array<Rid> { vbo.handle };
-            vertexArray = rd.VertexArrayCreate((uint)boundVertexCount, vertexFormat, buffers);
-        }
-    }
-
-    private void EnsureIndexArray(GodotOffscreenBuffer<uint> ebo)
-    {
-        if (boundEbo == ebo.handle && boundIndexCount == ebo.array.Length && indexArray.IsValid) {
-            return;
-        }
-
-        if (indexArray.IsValid) {
-            rd.FreeRid(indexArray);
-            indexArray = default;
-        }
-
-        boundEbo = ebo.handle;
-        boundIndexCount = ebo.array.Length;
-
-        if (ebo.handle.IsValid && boundIndexCount > 0) {
-            indexArray = rd.IndexArrayCreate(ebo.handle, 0, (uint)boundIndexCount);
-        }
-    }
-
     private bool EnsureOffscreenTarget(int width, int height)
     {
         if (framebuffer.IsValid && targetWidth == width && targetHeight == height) {
@@ -266,14 +211,6 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     public override void Dispose()
     {
-        if (vertexArray.IsValid) {
-            rd.FreeRid(vertexArray);
-            vertexArray = default;
-        }
-        if (indexArray.IsValid) {
-            rd.FreeRid(indexArray);
-            indexArray = default;
-        }
         if (fallbackUniformSet.IsValid) {
             rd.FreeRid(fallbackUniformSet);
             fallbackUniformSet = default;
@@ -283,5 +220,7 @@ public sealed class GodotOffscreenBatch : SmBatch
             fallbackTexture = default;
         }
         FreeOffscreenTarget();
+        
+        base.Dispose();
     }
 }

@@ -15,38 +15,54 @@ namespace Friflo.SmGui.Godot;
 
 internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
 {
-    internal readonly   RenderingDevice   rd;
-    internal readonly   Rid             handle;
-    internal readonly   T[]             array;
+    private  readonly   RenderingDevice rd;
+    private  readonly   Rid             bufferRid;
+    internal readonly   Rid             arrayRid;
     private  readonly   Memory<T>       memory;
 
     public   override   Memory<T>       Memory => memory;
 
-    public GodotOffscreenBuffer(RenderingDevice rd, Rid handle, T[] array)
+    public GodotOffscreenBuffer(GodotOffscreenGuiBackend backend, int length, bool isVertexBuffer)
     {
-        this.rd = rd;
-        this.handle = handle;
-        this.array = array;
-        memory = new Memory<T>(array);
+        var byteSize    = (uint)(length * Unsafe.SizeOf<T>());
+        rd              = backend.rd;
+        
+        if (isVertexBuffer) {
+            var bytes       = new byte[byteSize];
+            var vertices    = Unsafe.As<byte[], T[]>(ref bytes);
+            memory          = new Memory<T>(vertices);
+            bufferRid       = rd.VertexBufferCreate(byteSize, bytes);
+            var buffers     = new global::Godot.Collections.Array<Rid> { bufferRid };
+            arrayRid        = rd.VertexArrayCreate((uint)length, backend.vertexFormat, buffers);
+        } else {
+            var bytes       = new byte[byteSize];
+            var indices     = Unsafe.As<byte[], T[]>(ref bytes);
+            memory          = new Memory<T>(indices);
+            bufferRid       = rd.IndexBufferCreate((uint)length, RenderingDevice.IndexBufferFormat.Uint32, bytes);
+            arrayRid        = rd.IndexArrayCreate(bufferRid, 0, (uint)length);
+        }
     }
 
     public override void Dispose()
     {
-        if (handle.IsValid) {
-            rd.FreeRid(handle);
+        if (arrayRid.IsValid) {
+            rd.FreeRid(arrayRid);
+        }
+        if (bufferRid.IsValid) {
+            rd.FreeRid(bufferRid);
         }
     }
 
     public override void Write(int start, int length)
     {
-        if (!handle.IsValid || length <= 0 || start < 0 || start + length > array.Length) {
+        if (!bufferRid.IsValid || length <= 0 || start < 0 || start + length > memory.Length) {
             return;
         }
 
         int elementSize = Unsafe.SizeOf<T>();
-        uint offset = (uint)(start * elementSize);
-        uint size = (uint)(length * elementSize);
-        var bytes = MemoryMarshal.AsBytes(array.AsSpan(start, length));
-        rd.BufferUpdate(handle, offset, size, bytes);
+        uint offset     = (uint)(start * elementSize);
+        uint size       = (uint)(length * elementSize);
+        var bytes       = MemoryMarshal.AsBytes(memory.Span.Slice(start, length));
+        rd.BufferUpdate(bufferRid, offset, size, bytes);
     }
 }

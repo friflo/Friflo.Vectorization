@@ -88,22 +88,12 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
     {
-        var array = new Vertex2D[vertexCount];
-        var byteSize = (uint)(array.Length * Unsafe.SizeOf<Vertex2D>());
-        var handle = byteSize > 0
-            ? rd.VertexBufferCreate(byteSize, new byte[byteSize])
-            : default;
-        return new GodotOffscreenBuffer<Vertex2D>(rd, handle, array);
+        return new GodotOffscreenBuffer<Vertex2D>(this, vertexCount, true);
     }
 
     protected override SmBuffer<uint> CreateIndexBuffer(int indexCount)
     {
-        var array = new uint[indexCount];
-        var byteSize = (uint)(array.Length * sizeof(uint));
-        var handle = byteSize > 0
-            ? rd.IndexBufferCreate((uint)array.Length, RenderingDevice.IndexBufferFormat.Uint32, new byte[byteSize])
-            : default;
-        return new GodotOffscreenBuffer<uint>(rd, handle, array);
+        return new GodotOffscreenBuffer<uint>(this, indexCount, false);
     }
 
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
