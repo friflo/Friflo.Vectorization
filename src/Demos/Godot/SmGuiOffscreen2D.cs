@@ -1,4 +1,5 @@
-﻿using Demos.BasicDraw;
+﻿using System;
+using Demos.BasicDraw;
 using Demos.BasicGui;
 using Godot;
 using Friflo.SmGui;
@@ -9,12 +10,19 @@ using Friflo.SmGui.Godot;
 [GlobalClass][Tool]
 public partial class SmGuiOffscreen2D : Node2D
 {
+    [Export] public int     Width  { get => width;  set => width  = Math.Max(1, value); }
+    [Export] public int     Height { get => height; set => height = Math.Max(1, value); }
+    [Export] public bool    MatchViewportSize { get; set; }
+    
     private GodotOffscreenGuiBackend? guiBackend;
     private GodotOffscreenBatch?      batch;
     private SmGuiApp?                 app;
     private int                       lastWidth;
     private int                       lastHeight;
     private Rid                       lastTextureRid;
+    private int                       width  = 1280;
+    private int                       height = 720;
+
 
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
@@ -30,20 +38,27 @@ public partial class SmGuiOffscreen2D : Node2D
     {
         using var stats = new FrameStatsScope(batch);
 
-        // Get the current viewport size dynamically
-        var viewportSize = GetViewportRect().Size;
-        var width  = (int)viewportSize.X;
-        var height = (int)viewportSize.Y;
+        int renderWidth  = width;
+        int renderHeight = height;
+
+        if (MatchViewportSize) {
+            // Get the current viewport size dynamically
+            var viewportSize = GetViewportRect().Size;
+            renderWidth  = (int)viewportSize.X;
+            renderHeight = (int)viewportSize.Y;
+        }
 
         if (guiBackend != null && batch != null) {
             guiBackend.NewFrame();
-            app?.RenderApp(batch, width, height);
+            app?.RenderApp(batch, renderWidth, renderHeight);
             
             var clearColor = new Color(0f, 0f, 0f);
-            batch.DrawCommandList(width, height, clearColor);
+            batch.DrawCommandList(renderWidth, renderHeight, clearColor);
             
-            UpdateCanvasOutput(width, height);
-            GodotInputMouse.SetMouseCursor(guiBackend);
+            UpdateCanvasOutput(renderWidth, renderHeight);
+            if (!Engine.IsEditorHint()) {
+                GodotInputMouse.SetMouseCursor(guiBackend);
+            }
         }
     }
 

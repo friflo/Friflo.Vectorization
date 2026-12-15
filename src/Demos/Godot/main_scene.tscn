@@ -13,3 +13,5 @@ script = ExtResource("2_2c62f")
 
 [node name="OffscreenNode2D" type="Node2D" parent="." unique_id=2085328260]
 script = ExtResource("3_gyfs4")
+Width = 1400
+Height = 800
