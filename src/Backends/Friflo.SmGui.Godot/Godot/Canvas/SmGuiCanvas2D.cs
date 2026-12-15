@@ -1,29 +1,32 @@
-using Demos.BasicGui;
+// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
+// See LICENSE file in the project root for full license information.
+
 using Godot;
-using Friflo.SmGui;
-using Friflo.SmGui.Godot;
+
+// ReSharper disable InconsistentNaming
+// ReSharper disable once CheckNamespace
+namespace Friflo.SmGui.Godot;
 
 
 // backend:  https://github.com/godotengine/godot
-public partial class SmGuiCanvas2D : Node2D
+internal partial class SmGuiCanvas2D : Node2D
 {
-    private GodotCanvasBackend? guiBackend;
+    private	GodotCanvasBackend? guiBackend;
     private GodotCanvasBatch?	batch;
-    private SmGuiApp?           app;
+#pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
+    public	SmGuiApp?           App;
     
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
+    public SmGuiBackend CreateBackend(IGuiAssets assets)
 	{
-        guiBackend  = new GodotCanvasBackend(new DefaultGuiAssets());
-        batch       = guiBackend.CreateBatch();
-        app         = new BasicGuiApp(guiBackend);
-        // app         = new BasicDrawApp(guiBackend);
+		guiBackend       = new GodotCanvasBackend(assets);
+		guiBackend.SetClientActions(new GodotClientAction(this));
+		batch            = guiBackend.CreateBatch();
+		return guiBackend;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		return;
 		using var stats = new FrameStatsScope(batch);
 		
         // Get the current viewport size dynamically
@@ -32,7 +35,7 @@ public partial class SmGuiCanvas2D : Node2D
         var height = (int)viewportSize.Y;
         
         guiBackend?.NewFrame();
-        app?.RenderApp(batch!, width, height);
+        App?.RenderApp(batch!, width, height);
         
         var canvasTarget = GetCanvasItem();
         batch?.DrawCommandList(canvasTarget, 0, 0, width, height);
