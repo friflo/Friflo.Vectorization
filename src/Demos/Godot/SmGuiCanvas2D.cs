@@ -36,11 +36,11 @@ public partial class SmGuiCanvas2D : Node2D
         
         var canvasTarget = GetCanvasItem();
         batch?.DrawCommandList(canvasTarget, 0, 0, width, height);
-        GodotInput.SetMouseCursor(guiBackend);
+        GodotInputMouse.SetMouseCursor(guiBackend);
 	}
 	
 	public override void _UnhandledInput(InputEvent ev) {
-		GodotInput.UpdateInput(guiBackend, ev);
+		GodotInputMouse.UpdateInput(guiBackend, ev);
 	}
     
     public override void _ExitTree()

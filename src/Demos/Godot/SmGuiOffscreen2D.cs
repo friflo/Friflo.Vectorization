@@ -41,7 +41,7 @@ public partial class SmGuiOffscreen2D : Node2D
 
         batch?.DrawCommandList(width, height);
         UpdateCanvasOutput(width, height);
-        GodotInput.SetMouseCursor(guiBackend);
+        GodotInputMouse.SetMouseCursor(guiBackend);
     }
 
     private void UpdateCanvasOutput(int width, int height)
@@ -74,7 +74,7 @@ public partial class SmGuiOffscreen2D : Node2D
     }
 
     public override void _UnhandledInput(InputEvent ev) {
-        GodotInput.UpdateInput(guiBackend, ev);
+        GodotInputMouse.UpdateInput(guiBackend, ev);
     }
 
     public override void _ExitTree()

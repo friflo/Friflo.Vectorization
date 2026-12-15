@@ -10,7 +10,7 @@ using CursorShape = Godot.DisplayServer.CursorShape;
 namespace Friflo.SmGui.Godot;
 
 
-public static class GodotInput
+public static class GodotInputMouse
 {
     public static void UpdateInput(SmGuiBackend? backend, InputEvent ev)
     {
