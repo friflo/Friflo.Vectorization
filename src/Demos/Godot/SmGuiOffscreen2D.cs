@@ -59,17 +59,13 @@ public partial class SmGuiOffscreen2D : Node2D
 
         bool sizeChanged = lastWidth != width || lastHeight != height;
         if (sizeChanged || lastTextureRid != rid) {
-            lastWidth = width;
-            lastHeight = height;
-            lastTextureRid = rid;
+            lastWidth       = width;
+            lastHeight      = height;
+            lastTextureRid  = rid;
 
             var canvasItem = GetCanvasItem();
             RenderingServer.CanvasItemClear(canvasItem);
-            // Test positive height first to verify CanvasItem rendering before flipping
-            RenderingServer.CanvasItemAddTextureRect(
-                canvasItem,
-                new Rect2(0, 0, width, height),
-                batch.OutputTexture.GetRid());
+            RenderingServer.CanvasItemAddTextureRect(canvasItem, new Rect2(0, 0, width, height), batch.OutputTexture.GetRid());
         }
     }
 
