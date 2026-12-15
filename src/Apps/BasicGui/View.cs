@@ -14,7 +14,7 @@ public sealed class BasicGuiView : GuiView
     private readonly    DemoResources   resources;
     private readonly    BasicGuiApp     app;
     private             bool            mouseCircle;
-    private             bool            monocraft;
+    private             bool            Monocraft  { get; set; }
     private             bool            fullScreen;
     private             int             helloCounter;
     private readonly    FramePerf       perf;
@@ -104,8 +104,9 @@ public sealed class BasicGuiView : GuiView
 
         gui.Spacer();
         gui.Checkbox("mouse circle", ref mouseCircle);
-        if(gui.Checkbox("Monocraft", ref monocraft)) {
-            if (monocraft) {
+        if(gui.CheckboxIO("Monocraft", Monocraft, out var val)) {
+            Monocraft = val;
+            if (val) {
                 gui.Batch.SetFont(resources.monocraftFont);
             } else {
                 gui.Batch.SetFontDefault();

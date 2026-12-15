@@ -96,6 +96,12 @@ public readonly ref struct Gui
     public bool Checkbox(ReadOnlySpan<char> name, ref bool value, GuiStyle? style = null, WidgetID id = default)
         => widget.Checkbox(name, ref value, style, id);
     
+    public bool CheckboxIO(ReadOnlySpan<char> name, bool inVal, out bool val, GuiStyle? style = null, WidgetID id = default) {
+        var result = widget.Checkbox(name, ref inVal, style, id);
+        val = inVal;
+        return result;
+    }
+    
     public bool Slider(ReadOnlySpan<char> name, ref float value, float min, float max, float width = 300, ReadOnlySpan<char> format = default, GuiStyle? style = null, WidgetID id = default)
         => widget.Slider(name, ref value, min, max, width, format, style, id);
     
