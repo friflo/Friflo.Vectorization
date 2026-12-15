@@ -23,8 +23,6 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     private readonly    Rid             linearSampler;
     private readonly    Rid             nearestSampler;
-    private             Rid             fallbackTexture;
-    private             Rid             fallbackUniformSet;
     private readonly    Generic.Dictionary<(Rid TextureRid, Rid SamplerRid), Rid> uniformSetCache = new();
 
     private             Rid             colorTexture;
@@ -39,11 +37,7 @@ public sealed class GodotOffscreenBatch : SmBatch
         shaderRid       = backend.shaderRid;
         linearSampler   = backend.linearSampler;
         nearestSampler  = backend.nearestSampler;
-        fallbackTexture = CreateFallbackTexture(rd);
-        if (fallbackTexture.IsValid) {
-            fallbackUniformSet = CreateTextureUniformSet(rd, shaderRid, fallbackTexture, linearSampler);
-        }
-        pipelineRid = backend.pipelineRid;
+        pipelineRid     = backend.pipelineRid;
     }
 
     protected override void InitBatch() { }
@@ -108,20 +102,13 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     private Rid GetOrCreateCommandUniformSet(in DrawCommand cmd)
     {
-        var texRid = fallbackTexture;
         var offscreenTex = (GodotOffscreenTexture)cmd.texture.native;
-        if (!offscreenTex.IsDisposed && offscreenTex.TextureRid.IsValid) {
-            texRid = offscreenTex.TextureRid;
+        if (offscreenTex.IsDisposed || !offscreenTex.TextureRid.IsValid) {
+            return default;
         }
 
+        var texRid     = offscreenTex.TextureRid;
         var samplerRid = cmd.samplerFilter == SamplerFilter.Nearest ? nearestSampler : linearSampler;
-        if (!texRid.IsValid) {
-            return fallbackUniformSet;
-        }
-
-        if (texRid == fallbackTexture && samplerRid == linearSampler && fallbackUniformSet.IsValid) {
-            return fallbackUniformSet;
-        }
 
         var key = (texRid, samplerRid);
         if (uniformSetCache.TryGetValue(key, out var cached) && cached.IsValid) {
@@ -146,20 +133,6 @@ public sealed class GodotOffscreenBatch : SmBatch
 
         var uniforms = new Array<RDUniform> { uniform };
         return device.UniformSetCreate(uniforms, shader, 0);
-    }
-
-    private static Rid CreateFallbackTexture(RenderingDevice device)
-    {
-        var format = new RDTextureFormat {
-            Width       = 1,
-            Height      = 1,
-            Format      = RenderingDevice.DataFormat.R8G8B8A8Unorm,
-            TextureType = RenderingDevice.TextureType.Type2D,
-            Samples     = RenderingDevice.TextureSamples.Samples1,
-            UsageBits   = RenderingDevice.TextureUsageBits.SamplingBit
-        };
-        var whitePixel = new byte[] { 255, 255, 255, 255 };
-        return device.TextureCreate(format, new RDTextureView(), new Array<byte[]> { whitePixel });
     }
 
     private bool EnsureOffscreenTarget(int width, int height)
@@ -223,14 +196,6 @@ public sealed class GodotOffscreenBatch : SmBatch
         }
         uniformSetCache.Clear();
 
-        if (fallbackUniformSet.IsValid) {
-            rd.FreeRid(fallbackUniformSet);
-            fallbackUniformSet = default;
-        }
-        if (fallbackTexture.IsValid) {
-            rd.FreeRid(fallbackTexture);
-            fallbackTexture = default;
-        }
         FreeOffscreenTarget();
         
         base.Dispose();
