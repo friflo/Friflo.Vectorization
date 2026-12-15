@@ -51,7 +51,7 @@ public sealed class GodotOffscreenBatch : SmBatch
     
     private static readonly Matrix4x4 FlipYMatrix = Matrix4x4.CreateScale(1f, -1f, 1f);
 
-    public void DrawCommandList(int viewportWidth, int viewportHeight, Color clearColor)
+    public void DrawCommandList(int viewportWidth, int viewportHeight, in Color clearColor)
     {
         EndBatch();
 

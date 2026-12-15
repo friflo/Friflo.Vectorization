@@ -38,7 +38,7 @@ public partial class SmGuiOffscreen2D : Node2D
             guiBackend.NewFrame();
             app?.RenderApp(batch, width, height);
             
-            var clearColor = new Color(0f, 0f, 0f, 0f);
+            var clearColor = new Color(0f, 0f, 0f);
             batch.DrawCommandList(width, height, clearColor);
             
             UpdateCanvasOutput(width, height);
