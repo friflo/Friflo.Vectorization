@@ -25,23 +25,11 @@ public partial class SmGuiOffscreen2D : Node2D
     private int                       height = 720;
 
 
-    // Called when the node enters the scene tree for the first time.
-    /* public override void _Ready()
-    {
-        guiBackend       = new GodotOffscreenGuiBackend(new DefaultGuiAssets());
-        guiBackend.SetClientActions(new GodotClientAction(this));
-        batch            = guiBackend.CreateBatch();
-        app              = new BasicGuiApp(guiBackend);
-        // app           = new BasicDrawApp(guiBackend);
-    } */
-    
     public SmGuiBackend CreateBackend(IGuiAssets assets)
     {
         guiBackend       = new GodotOffscreenGuiBackend(assets);
         guiBackend.SetClientActions(new GodotClientAction(this));
         batch            = guiBackend.CreateBatch();
-        // app              = new BasicGuiApp(guiBackend);
-        // app           = new BasicDrawApp(guiBackend);
         return guiBackend;
     }
 
