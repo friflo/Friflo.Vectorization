@@ -6,6 +6,7 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Godot;
+using Godot.Collections;
 
 // ReSharper disable ConvertToAutoProperty
 // ReSharper disable ConvertToPrimaryConstructor
@@ -32,7 +33,7 @@ internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
             var vertices    = Unsafe.As<byte[], T[]>(ref bytes);
             memory          = new Memory<T>(vertices);
             bufferRid       = rd.VertexBufferCreate(byteSize, bytes);
-            var buffers     = new global::Godot.Collections.Array<Rid> { bufferRid };
+            var buffers     = new Array<Rid> { bufferRid };
             arrayRid        = rd.VertexArrayCreate((uint)length, backend.vertexFormat, buffers);
         } else {
             var bytes       = new byte[byteSize];

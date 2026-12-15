@@ -2,8 +2,8 @@
 // See LICENSE file in the project root for full license information.
 
 using System.IO;
-using System.Runtime.CompilerServices;
 using Godot;
+using Godot.Collections;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
@@ -78,7 +78,7 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
             };
 
             texRid = rgbaPixels.Length > 0
-                ? rd.TextureCreate(format, new RDTextureView(), new global::Godot.Collections.Array<byte[]> { rgbaPixels })
+                ? rd.TextureCreate(format, new RDTextureView(), new Array<byte[]> { rgbaPixels })
                 : rd.TextureCreate(format, new RDTextureView());
         }
 

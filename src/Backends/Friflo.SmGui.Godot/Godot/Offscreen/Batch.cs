@@ -4,6 +4,7 @@
 using System;
 using System.Runtime.InteropServices;
 using Godot;
+using Godot.Collections;
 
 // ReSharper disable RedundantArgumentDefaultValue
 // ReSharper disable ReplaceSliceWithRangeIndexer
@@ -100,7 +101,8 @@ public sealed class GodotOffscreenBatch : SmBatch
     private Rid GetOrCreateCommandUniformSet(in DrawCommand cmd)
     {
         var texRid = fallbackTexture;
-        if (cmd.texture.native is GodotOffscreenTexture offscreenTex && !offscreenTex.IsDisposed && offscreenTex.TextureRid.IsValid) {
+        var offscreenTex = (GodotOffscreenTexture)cmd.texture.native;
+        if (!offscreenTex.IsDisposed && offscreenTex.TextureRid.IsValid) {
             texRid = offscreenTex.TextureRid;
         }
 
@@ -125,7 +127,7 @@ public sealed class GodotOffscreenBatch : SmBatch
         uniform.AddId(samplerRid);
         uniform.AddId(texRid);
 
-        var uniforms = new global::Godot.Collections.Array<RDUniform> { uniform };
+        var uniforms = new Array<RDUniform> { uniform };
         return device.UniformSetCreate(uniforms, shader, 0);
     }
 
@@ -154,7 +156,7 @@ public sealed class GodotOffscreenBatch : SmBatch
             UsageBits = RenderingDevice.TextureUsageBits.SamplingBit
         };
         var whitePixel = new byte[] { 255, 255, 255, 255 };
-        return device.TextureCreate(format, new RDTextureView(), new global::Godot.Collections.Array<byte[]> { whitePixel });
+        return device.TextureCreate(format, new RDTextureView(), new Array<byte[]> { whitePixel });
     }
 
     private bool EnsureOffscreenTarget(int width, int height)
@@ -185,7 +187,7 @@ public sealed class GodotOffscreenBatch : SmBatch
             return false;
         }
 
-        var attachments = new global::Godot.Collections.Array<Rid> { colorTexture };
+        var attachments = new Array<Rid> { colorTexture };
         framebuffer = rd.FramebufferCreate(attachments);
         if (!framebuffer.IsValid) {
             FreeOffscreenTarget();

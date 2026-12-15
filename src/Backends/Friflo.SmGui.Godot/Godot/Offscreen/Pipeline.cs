@@ -3,7 +3,9 @@
 
 using System.Runtime.CompilerServices;
 using Godot;
+using Godot.Collections;
 
+// ReSharper disable RedundantArgumentDefaultValue
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Godot;
@@ -15,7 +17,7 @@ internal static class GodotOffscreenPipeline
     {
         // Vertex2D layout: position (vec2), uv (vec2), color (uint32 RGBA8) on binding 0.
         var stride = (uint)Unsafe.SizeOf<Vertex2D>();
-        var attrs = new global::Godot.Collections.Array<RDVertexAttribute> {
+        var attrs = new Array<RDVertexAttribute> {
             new() { Location = 0, Binding = 0, Format = RenderingDevice.DataFormat.R32G32Sfloat, Offset =  0, Stride = stride },
             new() { Location = 1, Binding = 0, Format = RenderingDevice.DataFormat.R32G32Sfloat, Offset =  8, Stride = stride },
             new() { Location = 2, Binding = 0, Format = RenderingDevice.DataFormat.R32Uint,      Offset = 16, Stride = stride }
@@ -31,8 +33,7 @@ internal static class GodotOffscreenPipeline
             Samples     = RenderingDevice.TextureSamples.Samples1,
             UsageFlags  = (uint)(RenderingDevice.TextureUsageBits.ColorAttachmentBit | RenderingDevice.TextureUsageBits.SamplingBit)
         };
-        return device.FramebufferFormatCreate(
-            new global::Godot.Collections.Array<RDAttachmentFormat> { colorFormat });
+        return device.FramebufferFormatCreate(new Array<RDAttachmentFormat> { colorFormat });
     }
 
     
@@ -98,7 +99,7 @@ void main() {
             WriteA = true
         };
         var blendState = new RDPipelineColorBlendState {
-            Attachments = new global::Godot.Collections.Array<RDPipelineColorBlendStateAttachment> { blendAttachment }
+            Attachments = new Array<RDPipelineColorBlendStateAttachment> { blendAttachment }
         };
 
         return device.RenderPipelineCreate(
