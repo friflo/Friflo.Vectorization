@@ -17,6 +17,8 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
     internal readonly   long            vertexFormat;
     internal readonly   Rid             pipelineRid;
     private             bool            isDisposed;
+    internal            Rid             linearSampler;
+    internal            Rid             nearestSampler;
 
     public GodotOffscreenGuiBackend(IGuiAssets assets) : base(assets)
     {
@@ -25,6 +27,9 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
         var framebufferFormat   = GodotOffscreenPipeline.CreateFramebufferFormat(rd);
         shaderRid               = GodotOffscreenPipeline.CreateShaderProgram(rd);
         pipelineRid             = GodotOffscreenPipeline.CreatePipeline(rd, shaderRid, framebufferFormat, vertexFormat);
+        
+        linearSampler           = GodotOffscreenPipeline.CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
+        nearestSampler          = GodotOffscreenPipeline.CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
     }
 
     public override void Dispose()
@@ -33,6 +38,15 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
             return;
         }
         isDisposed = true;
+        
+        if (linearSampler.IsValid) {
+            rd.FreeRid(linearSampler);
+            linearSampler = default;
+        }
+        if (nearestSampler.IsValid) {
+            rd.FreeRid(nearestSampler);
+            nearestSampler = default;
+        }
         if (pipelineRid.IsValid) {
             rd.FreeRid(pipelineRid);
         }

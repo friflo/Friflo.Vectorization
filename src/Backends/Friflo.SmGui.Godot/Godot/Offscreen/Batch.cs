@@ -19,8 +19,8 @@ public sealed class GodotOffscreenBatch : SmBatch
     private readonly    Rid             pipelineRid;
     private readonly    long            vertexFormat;
 
-    private             Rid             linearSampler;
-    private             Rid             nearestSampler;
+    private readonly    Rid             linearSampler;
+    private readonly    Rid             nearestSampler;
     private             Rid             fallbackTexture;
     private             Rid             fallbackUniformSet;
 
@@ -39,12 +39,11 @@ public sealed class GodotOffscreenBatch : SmBatch
     internal GodotOffscreenBatch(GodotOffscreenGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
     {
-        rd                = backend.rd;
-        shaderRid         = backend.shaderRid;
-        vertexFormat      = backend.vertexFormat;
-
-        linearSampler  = CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
-        nearestSampler = CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
+        rd              = backend.rd;
+        shaderRid       = backend.shaderRid;
+        vertexFormat    = backend.vertexFormat;
+        linearSampler   = backend.linearSampler;
+        nearestSampler  = backend.nearestSampler;
         fallbackTexture = CreateFallbackTexture(rd);
         if (shaderRid.IsValid && fallbackTexture.IsValid && linearSampler.IsValid) {
             fallbackUniformSet = CreateTextureUniformSet(rd, shaderRid, fallbackTexture, linearSampler);
@@ -158,18 +157,6 @@ public sealed class GodotOffscreenBatch : SmBatch
             ortho.M41, ortho.M42, ortho.M43, ortho.M44
         };
         return MemoryMarshal.AsBytes(floats);
-    }
-
-    private static Rid CreateSampler(RenderingDevice device, RenderingDevice.SamplerFilter filter)
-    {
-        var state = new RDSamplerState {
-            MinFilter = filter,
-            MagFilter = filter,
-            RepeatU = RenderingDevice.SamplerRepeatMode.ClampToEdge,
-            RepeatV = RenderingDevice.SamplerRepeatMode.ClampToEdge,
-            RepeatW = RenderingDevice.SamplerRepeatMode.ClampToEdge
-        };
-        return device.SamplerCreate(state);
     }
 
     private static Rid CreateFallbackTexture(RenderingDevice device)
@@ -294,14 +281,6 @@ public sealed class GodotOffscreenBatch : SmBatch
         if (fallbackTexture.IsValid) {
             rd.FreeRid(fallbackTexture);
             fallbackTexture = default;
-        }
-        if (linearSampler.IsValid) {
-            rd.FreeRid(linearSampler);
-            linearSampler = default;
-        }
-        if (nearestSampler.IsValid) {
-            rd.FreeRid(nearestSampler);
-            nearestSampler = default;
         }
         FreeOffscreenTarget();
     }

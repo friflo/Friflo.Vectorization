@@ -9,7 +9,7 @@ using Godot;
 namespace Friflo.SmGui.Godot;
 
 
-public static class GodotOffscreenPipeline
+internal static class GodotOffscreenPipeline
 {
     internal static long CreateVertexFormat(RenderingDevice device)
     {
@@ -111,5 +111,17 @@ void main() {
             new RDPipelineDepthStencilState(),
             blendState,
             0);
+    }
+    
+    internal static Rid CreateSampler(RenderingDevice device, RenderingDevice.SamplerFilter filter)
+    {
+        var state = new RDSamplerState {
+            MinFilter = filter,
+            MagFilter = filter,
+            RepeatU = RenderingDevice.SamplerRepeatMode.ClampToEdge,
+            RepeatV = RenderingDevice.SamplerRepeatMode.ClampToEdge,
+            RepeatW = RenderingDevice.SamplerRepeatMode.ClampToEdge
+        };
+        return device.SamplerCreate(state);
     }
 }
