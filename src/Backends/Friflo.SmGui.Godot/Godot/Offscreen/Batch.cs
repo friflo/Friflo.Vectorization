@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using Godot;
 using Godot.Collections;
 using Vector2   = System.Numerics.Vector2;
+using Generic   = System.Collections.Generic;
 
 // ReSharper disable RedundantArgumentDefaultValue
 // ReSharper disable ReplaceSliceWithRangeIndexer
@@ -24,6 +25,7 @@ public sealed class GodotOffscreenBatch : SmBatch
     private readonly    Rid             nearestSampler;
     private             Rid             fallbackTexture;
     private             Rid             fallbackUniformSet;
+    private readonly    Generic.Dictionary<(Rid TextureRid, Rid SamplerRid), Rid> uniformSetCache = new();
 
     private             Rid             colorTexture;
     private             Rid             framebuffer;
@@ -121,7 +123,16 @@ public sealed class GodotOffscreenBatch : SmBatch
             return fallbackUniformSet;
         }
 
-        return CreateTextureUniformSet(rd, shaderRid, texRid, samplerRid);
+        var key = (texRid, samplerRid);
+        if (uniformSetCache.TryGetValue(key, out var cached) && cached.IsValid) {
+            return cached;
+        }
+
+        var created = CreateTextureUniformSet(rd, shaderRid, texRid, samplerRid);
+        if (created.IsValid) {
+            uniformSetCache[key] = created;
+        }
+        return created;
     }
 
     private static Rid CreateTextureUniformSet(RenderingDevice device, Rid shader, Rid texRid, Rid samplerRid)
@@ -205,6 +216,13 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     public override void Dispose()
     {
+        foreach (var cachedRid in uniformSetCache.Values) {
+            if (cachedRid.IsValid) {
+                rd.FreeRid(cachedRid);
+            }
+        }
+        uniformSetCache.Clear();
+
         if (fallbackUniformSet.IsValid) {
             rd.FreeRid(fallbackUniformSet);
             fallbackUniformSet = default;
