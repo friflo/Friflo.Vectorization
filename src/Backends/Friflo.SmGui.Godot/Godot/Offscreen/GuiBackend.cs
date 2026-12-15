@@ -3,7 +3,6 @@
 
 using System.IO;
 using Godot;
-using Godot.Collections;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable once CheckNamespace
@@ -65,24 +64,7 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
 
     public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
-        Rid texRid = default;
-        if (width > 0 && height > 0) {
-            var format = new RDTextureFormat {
-                Width       = (uint)width,
-                Height      = (uint)height,
-                Format      = RenderingDevice.DataFormat.R8G8B8A8Unorm,
-                TextureType = RenderingDevice.TextureType.Type2D,
-                Samples     = RenderingDevice.TextureSamples.Samples1,
-                UsageBits   = RenderingDevice.TextureUsageBits.SamplingBit |
-                              RenderingDevice.TextureUsageBits.CanCopyToBit
-            };
-
-            texRid = rgbaPixels.Length > 0
-                ? rd.TextureCreate(format, new RDTextureView(), new Array<byte[]> { rgbaPixels })
-                : rd.TextureCreate(format, new RDTextureView());
-        }
-
-        var native = new GodotOffscreenTexture(rd, texRid, rgbaPixels, width, height, name);
+        var native = new GodotOffscreenTexture(rd, rgbaPixels, width, height, name);
         return native.AsSmTexture();
     }
 
