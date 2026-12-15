@@ -15,15 +15,16 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
     public   readonly   RenderingDevice rd;
     internal readonly   Rid             shaderRid;
     internal readonly   long            vertexFormat;
-    internal readonly   long            framebufferFormat;
+    internal readonly   Rid             pipelineRid;
     private             bool            isDisposed;
 
     public GodotOffscreenGuiBackend(IGuiAssets assets) : base(assets)
     {
-        rd = RenderingServer.GetRenderingDevice();
-        vertexFormat = CreateVertexFormat(rd);
-        framebufferFormat = CreateFramebufferFormat(rd);
-        shaderRid = CreateShaderProgram(rd);
+        rd                      = RenderingServer.GetRenderingDevice();
+        vertexFormat            = GodotOffscreenPipeline.CreateVertexFormat(rd);
+        var framebufferFormat   = GodotOffscreenPipeline.CreateFramebufferFormat(rd);
+        shaderRid               = GodotOffscreenPipeline.CreateShaderProgram(rd);
+        pipelineRid             = GodotOffscreenPipeline.CreatePipeline(rd, shaderRid, framebufferFormat, vertexFormat);
     }
 
     public override void Dispose()
@@ -32,8 +33,8 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
             return;
         }
         isDisposed = true;
-        if (shaderRid.IsValid) {
-            rd.FreeRid(shaderRid);
+        if (pipelineRid.IsValid) {
+            rd.FreeRid(pipelineRid); // seems to free also shaderRid
         }
         base.Dispose();
     }
@@ -50,13 +51,13 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
         Rid texRid = default;
         if (width > 0 && height > 0) {
             var format = new RDTextureFormat {
-                Width = (uint)width,
-                Height = (uint)height,
-                Format = RenderingDevice.DataFormat.R8G8B8A8Unorm,
+                Width       = (uint)width,
+                Height      = (uint)height,
+                Format      = RenderingDevice.DataFormat.R8G8B8A8Unorm,
                 TextureType = RenderingDevice.TextureType.Type2D,
-                Samples = RenderingDevice.TextureSamples.Samples1,
-                UsageBits = RenderingDevice.TextureUsageBits.SamplingBit |
-                            RenderingDevice.TextureUsageBits.CanCopyToBit
+                Samples     = RenderingDevice.TextureSamples.Samples1,
+                UsageBits   = RenderingDevice.TextureUsageBits.SamplingBit |
+                              RenderingDevice.TextureUsageBits.CanCopyToBit
             };
 
             texRid = rgbaPixels.Length > 0
@@ -66,88 +67,6 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
 
         var native = new GodotOffscreenTexture(rd, texRid, rgbaPixels, width, height, name);
         return native.AsSmTexture();
-    }
-
-    private static long CreateVertexFormat(RenderingDevice device)
-    {
-        // Vertex2D layout: position (vec2), uv (vec2), color (uint32 RGBA8) on binding 0.
-        var stride = (uint)Unsafe.SizeOf<Vertex2D>();
-        var attrs = new global::Godot.Collections.Array<RDVertexAttribute> {
-            new() {
-                Location = 0,
-                Binding = 0,
-                Format = RenderingDevice.DataFormat.R32G32Sfloat,
-                Offset = 0,
-                Stride = stride
-            },
-            new() {
-                Location = 1,
-                Binding = 0,
-                Format = RenderingDevice.DataFormat.R32G32Sfloat,
-                Offset = 8,
-                Stride = stride
-            },
-            new() {
-                Location = 2,
-                Binding = 0,
-                Format = RenderingDevice.DataFormat.R32Uint,
-                Offset = 16,
-                Stride = stride
-            }
-        };
-        return device.VertexFormatCreate(attrs);
-    }
-
-    private static long CreateFramebufferFormat(RenderingDevice device)
-    {
-        var colorFormat = new RDAttachmentFormat {
-            Format = RenderingDevice.DataFormat.R8G8B8A8Unorm,
-            Samples = RenderingDevice.TextureSamples.Samples1,
-            UsageFlags = (uint)(RenderingDevice.TextureUsageBits.ColorAttachmentBit | RenderingDevice.TextureUsageBits.SamplingBit)
-        };
-        return device.FramebufferFormatCreate(
-            new global::Godot.Collections.Array<RDAttachmentFormat> { colorFormat });
-    }
-
-    private static Rid CreateShaderProgram(RenderingDevice device)
-    {
-        var source = new RDShaderSource {
-            SourceVertex = @"
-#version 450
-layout(location = 0) in vec2 in_pos;
-layout(location = 1) in vec2 in_uv;
-layout(location = 2) in uint in_color;
-layout(push_constant, std430) uniform PushConstants {
-    mat4 projection;
-} pc;
-layout(location = 0) out vec2 frag_uv;
-layout(location = 1) out vec4 frag_color;
-void main() {
-    frag_uv = in_uv;
-    frag_color = vec4(
-        float(in_color & 0xffu) / 255.0,
-        float((in_color >> 8u) & 0xffu) / 255.0,
-        float((in_color >> 16u) & 0xffu) / 255.0,
-        float((in_color >> 24u) & 0xffu) / 255.0
-    );
-    gl_Position = pc.projection * vec4(in_pos, 0.0, 1.0);
-}",
-            SourceFragment = @"
-#version 450
-layout(set = 0, binding = 0) uniform sampler2D uTexture;
-layout(location = 0) in vec2 frag_uv;
-layout(location = 1) in vec4 frag_color;
-layout(location = 0) out vec4 out_color;
-void main() {
-    out_color = texture(uTexture, frag_uv) * frag_color;
-}"
-        };
-
-        var spirv = device.ShaderCompileSpirVFromSource(source);
-        if (spirv.CompileErrorVertex != "" || spirv.CompileErrorFragment != "") {
-            return default;
-        }
-        return device.ShaderCreateFromSpirV(spirv);
     }
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)

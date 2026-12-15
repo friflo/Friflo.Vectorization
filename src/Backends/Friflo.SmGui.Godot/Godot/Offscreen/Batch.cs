@@ -18,7 +18,6 @@ public sealed class GodotOffscreenBatch : SmBatch
     private readonly    Rid             shaderRid;
     private readonly    Rid             pipelineRid;
     private readonly    long            vertexFormat;
-    private readonly    long            framebufferFormat;
 
     private             Rid             linearSampler;
     private             Rid             nearestSampler;
@@ -43,7 +42,6 @@ public sealed class GodotOffscreenBatch : SmBatch
         rd                = backend.rd;
         shaderRid         = backend.shaderRid;
         vertexFormat      = backend.vertexFormat;
-        framebufferFormat = backend.framebufferFormat;
 
         linearSampler  = CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
         nearestSampler = CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
@@ -51,8 +49,7 @@ public sealed class GodotOffscreenBatch : SmBatch
         if (shaderRid.IsValid && fallbackTexture.IsValid && linearSampler.IsValid) {
             fallbackUniformSet = CreateTextureUniformSet(rd, shaderRid, fallbackTexture, linearSampler);
         }
-
-        pipelineRid = CreatePipeline(rd, shaderRid, framebufferFormat, vertexFormat);
+        pipelineRid = backend.pipelineRid;
     }
 
     protected override void InitBatch() { }
@@ -239,15 +236,15 @@ public sealed class GodotOffscreenBatch : SmBatch
         targetHeight = height;
 
         var texFormat = new RDTextureFormat {
-            Width = (uint)width,
-            Height = (uint)height,
-            Format = RenderingDevice.DataFormat.R8G8B8A8Unorm,
+            Width       = (uint)width,
+            Height      = (uint)height,
+            Format      = RenderingDevice.DataFormat.R8G8B8A8Unorm,
             TextureType = RenderingDevice.TextureType.Type2D,
-            Samples = RenderingDevice.TextureSamples.Samples1,
-            UsageBits = RenderingDevice.TextureUsageBits.ColorAttachmentBit |
-                        RenderingDevice.TextureUsageBits.SamplingBit |
-                        RenderingDevice.TextureUsageBits.CanCopyFromBit |
-                        RenderingDevice.TextureUsageBits.CanCopyToBit
+            Samples     = RenderingDevice.TextureSamples.Samples1,
+            UsageBits   = RenderingDevice.TextureUsageBits.ColorAttachmentBit |
+                          RenderingDevice.TextureUsageBits.SamplingBit |
+                          RenderingDevice.TextureUsageBits.CanCopyFromBit |
+                          RenderingDevice.TextureUsageBits.CanCopyToBit
         };
 
         colorTexture = rd.TextureCreate(texFormat, new RDTextureView());
@@ -264,41 +261,6 @@ public sealed class GodotOffscreenBatch : SmBatch
         }
 
         return true;
-    }
-
-    private static Rid CreatePipeline(RenderingDevice device, Rid shader, long fbFormat, long vFormat)
-    {
-        if (!shader.IsValid || fbFormat < 0 || vFormat < 0) {
-            return default;
-        }
-
-        var blendAttachment = new RDPipelineColorBlendStateAttachment {
-            EnableBlend = true,
-            SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcAlpha,
-            DstColorBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha,
-            ColorBlendOp = RenderingDevice.BlendOperation.Add,
-            SrcAlphaBlendFactor = RenderingDevice.BlendFactor.One,
-            DstAlphaBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha,
-            AlphaBlendOp = RenderingDevice.BlendOperation.Add,
-            WriteR = true,
-            WriteG = true,
-            WriteB = true,
-            WriteA = true
-        };
-        var blendState = new RDPipelineColorBlendState {
-            Attachments = new global::Godot.Collections.Array<RDPipelineColorBlendStateAttachment> { blendAttachment }
-        };
-
-        return device.RenderPipelineCreate(
-            shader,
-            fbFormat,
-            vFormat,
-            RenderingDevice.RenderPrimitive.Triangles,
-            new RDPipelineRasterizationState(),
-            new RDPipelineMultisampleState(),
-            new RDPipelineDepthStencilState(),
-            blendState,
-            0);
     }
 
     private void FreeOffscreenTarget()
@@ -342,8 +304,5 @@ public sealed class GodotOffscreenBatch : SmBatch
             nearestSampler = default;
         }
         FreeOffscreenTarget();
-        if (pipelineRid.IsValid) {
-            rd.FreeRid(pipelineRid);
-        }
     }
 }

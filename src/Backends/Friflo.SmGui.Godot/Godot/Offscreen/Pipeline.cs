@@ -1,0 +1,115 @@
+﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
+// See LICENSE file in the project root for full license information.
+
+using System.Runtime.CompilerServices;
+using Godot;
+
+// ReSharper disable ConvertToPrimaryConstructor
+// ReSharper disable once CheckNamespace
+namespace Friflo.SmGui.Godot;
+
+
+public static class GodotOffscreenPipeline
+{
+    internal static long CreateVertexFormat(RenderingDevice device)
+    {
+        // Vertex2D layout: position (vec2), uv (vec2), color (uint32 RGBA8) on binding 0.
+        var stride = (uint)Unsafe.SizeOf<Vertex2D>();
+        var attrs = new global::Godot.Collections.Array<RDVertexAttribute> {
+            new() { Location = 0, Binding = 0, Format = RenderingDevice.DataFormat.R32G32Sfloat, Offset =  0, Stride = stride },
+            new() { Location = 1, Binding = 0, Format = RenderingDevice.DataFormat.R32G32Sfloat, Offset =  8, Stride = stride },
+            new() { Location = 2, Binding = 0, Format = RenderingDevice.DataFormat.R32Uint,      Offset = 16, Stride = stride }
+        };
+        return device.VertexFormatCreate(attrs);
+    }
+
+    
+    internal static long CreateFramebufferFormat(RenderingDevice device)
+    {
+        var colorFormat = new RDAttachmentFormat {
+            Format      = RenderingDevice.DataFormat.R8G8B8A8Unorm,
+            Samples     = RenderingDevice.TextureSamples.Samples1,
+            UsageFlags  = (uint)(RenderingDevice.TextureUsageBits.ColorAttachmentBit | RenderingDevice.TextureUsageBits.SamplingBit)
+        };
+        return device.FramebufferFormatCreate(
+            new global::Godot.Collections.Array<RDAttachmentFormat> { colorFormat });
+    }
+
+    
+    internal static Rid CreateShaderProgram(RenderingDevice device)
+    {
+        var source = new RDShaderSource {
+            SourceVertex = @"
+#version 450
+layout(location = 0) in vec2 in_pos;
+layout(location = 1) in vec2 in_uv;
+layout(location = 2) in uint in_color;
+layout(push_constant, std430) uniform PushConstants {
+    mat4 projection;
+} pc;
+layout(location = 0) out vec2 frag_uv;
+layout(location = 1) out vec4 frag_color;
+void main() {
+    frag_uv = in_uv;
+    frag_color = vec4(
+        float(in_color & 0xffu) / 255.0,
+        float((in_color >> 8u) & 0xffu) / 255.0,
+        float((in_color >> 16u) & 0xffu) / 255.0,
+        float((in_color >> 24u) & 0xffu) / 255.0
+    );
+    gl_Position = pc.projection * vec4(in_pos, 0.0, 1.0);
+}",
+            SourceFragment = @"
+#version 450
+layout(set = 0, binding = 0) uniform sampler2D uTexture;
+layout(location = 0) in vec2 frag_uv;
+layout(location = 1) in vec4 frag_color;
+layout(location = 0) out vec4 out_color;
+void main() {
+    out_color = texture(uTexture, frag_uv) * frag_color;
+}"
+        };
+
+        var spirv = device.ShaderCompileSpirVFromSource(source);
+        if (spirv.CompileErrorVertex != "" || spirv.CompileErrorFragment != "") {
+            return default;
+        }
+        return device.ShaderCreateFromSpirV(spirv);
+    }
+    
+    
+    internal static Rid CreatePipeline(RenderingDevice device, Rid shader, long fbFormat, long vFormat)
+    {
+        if (!shader.IsValid || fbFormat < 0 || vFormat < 0) {
+            return default;
+        }
+
+        var blendAttachment = new RDPipelineColorBlendStateAttachment {
+            EnableBlend         = true,
+            SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcAlpha,
+            DstColorBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha,
+            ColorBlendOp        = RenderingDevice.BlendOperation.Add,
+            SrcAlphaBlendFactor = RenderingDevice.BlendFactor.One,
+            DstAlphaBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha,
+            AlphaBlendOp        = RenderingDevice.BlendOperation.Add,
+            WriteR = true,
+            WriteG = true,
+            WriteB = true,
+            WriteA = true
+        };
+        var blendState = new RDPipelineColorBlendState {
+            Attachments = new global::Godot.Collections.Array<RDPipelineColorBlendStateAttachment> { blendAttachment }
+        };
+
+        return device.RenderPipelineCreate(
+            shader,
+            fbFormat,
+            vFormat,
+            RenderingDevice.RenderPrimitive.Triangles,
+            new RDPipelineRasterizationState(),
+            new RDPipelineMultisampleState(),
+            new RDPipelineDepthStencilState(),
+            blendState,
+            0);
+    }
+}
