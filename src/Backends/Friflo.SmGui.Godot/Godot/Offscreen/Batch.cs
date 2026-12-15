@@ -1,7 +1,6 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-using System;
 using System.Runtime.InteropServices;
 using Godot;
 using Godot.Collections;
@@ -88,7 +87,10 @@ public sealed class GodotOffscreenBatch : SmBatch
                 rd.DrawListBindUniformSet(drawList, uniformSet, 0);
             }
 
-            var pushConstants = BuildPushConstants(cmd.projection);
+            // Flip Y axis in projection matrix
+            var flipped         = cmd.projection * System.Numerics.Matrix4x4.CreateScale(1f, -1f, 1f);
+            var pushConstants   = MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1));
+
             rd.DrawListSetPushConstant(drawList, pushConstants, (uint)pushConstants.Length);
 
             rd.DrawListDraw(drawList, true, 1, 0);
@@ -129,20 +131,6 @@ public sealed class GodotOffscreenBatch : SmBatch
 
         var uniforms = new Array<RDUniform> { uniform };
         return device.UniformSetCreate(uniforms, shader, 0);
-    }
-
-    private static ReadOnlySpan<byte> BuildPushConstants(in System.Numerics.Matrix4x4 projection)
-    {
-        // Flip Y axis in projection matrix
-        var flipped = projection * System.Numerics.Matrix4x4.CreateScale(1f, -1f, 1f);
-        // Column-major 4x4 float matrix (64 bytes) matching GLSL mat4 layout
-        float[] floats = {
-            flipped.M11, flipped.M12, flipped.M13, flipped.M14,
-            flipped.M21, flipped.M22, flipped.M23, flipped.M24,
-            flipped.M31, flipped.M32, flipped.M33, flipped.M34,
-            flipped.M41, flipped.M42, flipped.M43, flipped.M44
-        };
-        return MemoryMarshal.AsBytes(floats);
     }
 
     private static Rid CreateFallbackTexture(RenderingDevice device)
