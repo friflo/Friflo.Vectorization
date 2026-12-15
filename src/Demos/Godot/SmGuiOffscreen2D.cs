@@ -65,23 +65,29 @@ public partial class SmGuiOffscreen2D : Node2D
     private void UpdateCanvasOutput(int width, int height)
     {
         if (batch == null || batch.OutputTexture == null || width <= 0 || height <= 0) {
+            lastWidth = 0;
+            lastHeight = 0;
             return;
         }
 
         var rid = batch.TextureRid;
-        if (!rid.IsValid) {
+        var texRid = batch.OutputTexture.GetRid();
+        if (!rid.IsValid || !texRid.IsValid) {
+            lastWidth = 0;
+            lastHeight = 0;
             return;
         }
 
+        // Refresh canvas item whenever dimensions or texture RID change, or during editor resizes
         bool sizeChanged = lastWidth != width || lastHeight != height;
-        if (sizeChanged || lastTextureRid != rid) {
+        if (sizeChanged || lastTextureRid != rid || lastTextureRid != texRid || Engine.IsEditorHint()) {
             lastWidth       = width;
             lastHeight      = height;
-            lastTextureRid  = rid;
+            lastTextureRid  = texRid;
 
             var canvasItem = GetCanvasItem();
             RenderingServer.CanvasItemClear(canvasItem);
-            RenderingServer.CanvasItemAddTextureRect(canvasItem, new Rect2(0, 0, width, height), batch.OutputTexture.GetRid());
+            RenderingServer.CanvasItemAddTextureRect(canvasItem, new Rect2(0, 0, width, height), texRid);
         }
     }
 
