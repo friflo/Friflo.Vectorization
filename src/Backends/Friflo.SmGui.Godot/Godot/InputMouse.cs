@@ -26,10 +26,7 @@ public static class GodotInputMouse
             if (TryMapMouseButton(mouseButton.ButtonIndex, out var smButton)) {
                 backend.AddMouseButtonState(smButton, mouseButton.Pressed);
             }
-            return;
         }
-        
-        GodotInputKeys.UpdateInput(backend, ev);
     }
 
     private static bool TryMapMouseButton(MouseButton buttonIndex, out SmMouseButton smButton)

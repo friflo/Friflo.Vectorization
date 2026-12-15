@@ -75,6 +75,7 @@ public partial class SmGuiOffscreen2D : Node2D
 
     public override void _UnhandledInput(InputEvent ev) {
         GodotInputMouse.UpdateInput(guiBackend, ev);
+        GodotInputKeys.UpdateInput(guiBackend, ev);
     }
 
     public override void _ExitTree()

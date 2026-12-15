@@ -9,10 +9,13 @@ using Godot;
 namespace Friflo.SmGui.Godot;
 
 
-internal static class GodotInputKeys
+public static class GodotInputKeys
 {
-    internal static void UpdateInput(SmGuiBackend backend, InputEvent ev)
+    public static void UpdateInput(SmGuiBackend? backend, InputEvent ev)
     {
+        if (backend == null) {
+            return;
+        }
         // --- keyboard events
         if (ev is InputEventKey keyEvent) {
             if (TryMapKey(keyEvent.Keycode, out KeyCode keyCode)) {
