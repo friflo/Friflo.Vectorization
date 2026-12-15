@@ -8,4 +8,6 @@ script = ExtResource("1_0f027")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=541765812]
 script = ExtResource("3_gyfs4")
+Width = 1600
+Height = 1000
 ClearColor = Color(0.15666652, 0, 0.47, 1)
