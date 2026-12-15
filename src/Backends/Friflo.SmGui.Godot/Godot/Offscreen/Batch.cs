@@ -75,25 +75,30 @@ public sealed class GodotOffscreenBatch : SmBatch
 
         rd.DrawListBindRenderPipeline(drawList, pipelineRid);
         rd.DrawListBindVertexArray(drawList, vertexBuffer.arrayRid);
-        rd.DrawListBindIndexArray (drawList, indexBuffer.arrayRid);
 
         var scissor = new RectVector2(Vector2.Zero, new Vector2(viewportWidth, viewportHeight));
         rd.DrawListEnableScissor(drawList, new Rect2(0, 0, viewportWidth, viewportHeight));
 
         foreach (var cmd in DrawList)
         {
+            if (cmd.indexView.length <= 0) {
+                continue;
+            }
             if (!cmd.scissor.Equals(scissor)) {
                 scissor = cmd.scissor;
-                rd.DrawListEnableScissor(
-                    drawList,
-                    new Rect2(scissor.pos.X, scissor.pos.Y, scissor.size.X, scissor.size.Y));
+                rd.DrawListEnableScissor(drawList, new Rect2(scissor.pos.X, scissor.pos.Y, scissor.size.X, scissor.size.Y));
             }
+            var indexOffset     = cmd.vertexView.offset / 4 * 6;
+            var indexArrayRid   = rd.IndexArrayCreate(indexBuffer.bufferRid, (uint)indexOffset, (uint)cmd.indexView.length);
+            if (!indexArrayRid.IsValid) {
+                continue;
+            }
+            rd.DrawListBindIndexArray(drawList, indexArrayRid);
 
             var uniformSet = GetOrCreateCommandUniformSet(cmd);
             if (uniformSet.IsValid) {
                 rd.DrawListBindUniformSet(drawList, uniformSet, 0);
             }
-
             // Flip Y axis in projection matrix
             var flipped         = cmd.projection * FlipYMatrix;
             var pushConstants   = MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1));
@@ -101,6 +106,7 @@ public sealed class GodotOffscreenBatch : SmBatch
             rd.DrawListSetPushConstant(drawList, pushConstants, (uint)pushConstants.Length);
 
             rd.DrawListDraw(drawList, true, 1, 0);
+            rd.FreeRid(indexArrayRid);
         }
 
         rd.DrawListDisableScissor(drawList);

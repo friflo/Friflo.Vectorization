@@ -17,7 +17,7 @@ namespace Friflo.SmGui.Godot;
 internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
 {
     private  readonly   RenderingDevice rd;
-    private  readonly   Rid             bufferRid;
+    internal readonly   Rid             bufferRid;
     internal readonly   Rid             arrayRid;
     private  readonly   Memory<T>       memory;
 
