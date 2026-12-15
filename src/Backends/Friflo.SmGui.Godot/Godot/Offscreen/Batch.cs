@@ -1,9 +1,11 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System.Numerics;
 using System.Runtime.InteropServices;
 using Godot;
 using Godot.Collections;
+using Vector2   = System.Numerics.Vector2;
 
 // ReSharper disable RedundantArgumentDefaultValue
 // ReSharper disable ReplaceSliceWithRangeIndexer
@@ -45,6 +47,8 @@ public sealed class GodotOffscreenBatch : SmBatch
     protected override void InitBatch() { }
 
     public Rid TextureRid => colorTexture;
+    
+    private static readonly Matrix4x4 FlipYMatrix = Matrix4x4.CreateScale(1f, -1f, 1f);
 
     public void DrawCommandList(int viewportWidth, int viewportHeight)
     {
@@ -70,7 +74,7 @@ public sealed class GodotOffscreenBatch : SmBatch
         rd.DrawListBindVertexArray(drawList, vertexBuffer.arrayRid);
         rd.DrawListBindIndexArray (drawList, indexBuffer.arrayRid);
 
-        var scissor = new RectVector2(System.Numerics.Vector2.Zero, new System.Numerics.Vector2(viewportWidth, viewportHeight));
+        var scissor = new RectVector2(Vector2.Zero, new Vector2(viewportWidth, viewportHeight));
         rd.DrawListEnableScissor(drawList, new Rect2(0, 0, viewportWidth, viewportHeight));
 
         foreach (var cmd in DrawList)
@@ -88,7 +92,7 @@ public sealed class GodotOffscreenBatch : SmBatch
             }
 
             // Flip Y axis in projection matrix
-            var flipped         = cmd.projection * System.Numerics.Matrix4x4.CreateScale(1f, -1f, 1f);
+            var flipped         = cmd.projection * FlipYMatrix;
             var pushConstants   = MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1));
 
             rd.DrawListSetPushConstant(drawList, pushConstants, (uint)pushConstants.Length);
