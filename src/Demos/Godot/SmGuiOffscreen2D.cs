@@ -19,9 +19,6 @@ public partial class SmGuiOffscreen2D : Node2D
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
-        if (Engine.IsEditorHint()) {
-            return;
-        }
         guiBackend       = new GodotOffscreenGuiBackend(new DefaultGuiAssets());
         batch            = guiBackend.CreateBatch();
         app              = new BasicGuiApp(guiBackend);
@@ -31,9 +28,6 @@ public partial class SmGuiOffscreen2D : Node2D
     // Called every frame. 'delta' is the elapsed time since the previous frame.
     public override void _Process(double delta)
     {
-        if (Engine.IsEditorHint()) {
-            return;
-        }
         using var stats = new FrameStatsScope(batch);
 
         // Get the current viewport size dynamically
