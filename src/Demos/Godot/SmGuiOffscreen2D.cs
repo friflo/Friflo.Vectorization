@@ -28,6 +28,7 @@ public partial class SmGuiOffscreen2D : Node2D
     public override void _Ready()
     {
         guiBackend       = new GodotOffscreenGuiBackend(new DefaultGuiAssets());
+        guiBackend.SetClientActions(new GodotClientAction(this));
         batch            = guiBackend.CreateBatch();
         app              = new BasicGuiApp(guiBackend);
         // app           = new BasicDrawApp(guiBackend);
