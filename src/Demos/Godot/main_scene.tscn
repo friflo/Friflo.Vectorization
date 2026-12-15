@@ -11,6 +11,5 @@ script = ExtResource("1_0f027")
 visible = false
 script = ExtResource("2_2c62f")
 
-[node name="BasicGui" type="Node2D" parent="." unique_id=654842369]
+[node name="Node2D" type="Node2D" parent="." unique_id=541765812]
 script = ExtResource("3_gyfs4")
-metadata/_custom_type_script = "uid://cy7ch8yj7fkxx"
