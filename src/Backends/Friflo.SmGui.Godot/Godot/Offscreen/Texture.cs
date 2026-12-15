@@ -10,14 +10,14 @@ namespace Friflo.SmGui.Godot;
 
 public sealed class GodotOffscreenTexture : NativeTexture
 {
-    private readonly    RenderingDevice?    rd;
-    private             Rid                 textureRid;
-    private             bool                isDisposed;
+    private readonly    RenderingDevice rd;
+    private             Rid             textureRid;
+    private             bool            isDisposed;
 
-    public              Rid                 TextureRid      => isDisposed ? default : textureRid;
-    public   override   bool                IsDisposed      => isDisposed;
+    public              Rid             TextureRid      => isDisposed ? default : textureRid;
+    public   override   bool            IsDisposed      => isDisposed;
 
-    internal GodotOffscreenTexture(RenderingDevice? rd, Rid textureRid, byte[] pixels, int width, int height, string name)
+    internal GodotOffscreenTexture(RenderingDevice rd, Rid textureRid, byte[] pixels, int width, int height, string name)
         : base(name, pixels, width, height)
     {
         this.rd         = rd;
@@ -30,7 +30,7 @@ public sealed class GodotOffscreenTexture : NativeTexture
             return;
         }
         isDisposed = true;
-        if (rd != null && textureRid.IsValid) {
+        if (textureRid.IsValid) {
             rd.FreeRid(textureRid);
             textureRid = default;
         }

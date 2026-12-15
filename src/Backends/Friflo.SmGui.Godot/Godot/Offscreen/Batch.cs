@@ -5,6 +5,7 @@ using System;
 using System.Runtime.InteropServices;
 using Godot;
 
+// ReSharper disable RedundantArgumentDefaultValue
 // ReSharper disable ReplaceSliceWithRangeIndexer
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
@@ -44,13 +45,11 @@ public sealed class GodotOffscreenBatch : SmBatch
         vertexFormat      = backend.vertexFormat;
         framebufferFormat = backend.framebufferFormat;
 
-        if (rd != null) {
-            linearSampler  = CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
-            nearestSampler = CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
-            fallbackTexture = CreateFallbackTexture(rd);
-            if (shaderRid.IsValid && fallbackTexture.IsValid && linearSampler.IsValid) {
-                fallbackUniformSet = CreateTextureUniformSet(rd, shaderRid, fallbackTexture, linearSampler);
-            }
+        linearSampler  = CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
+        nearestSampler = CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
+        fallbackTexture = CreateFallbackTexture(rd);
+        if (shaderRid.IsValid && fallbackTexture.IsValid && linearSampler.IsValid) {
+            fallbackUniformSet = CreateTextureUniformSet(rd, shaderRid, fallbackTexture, linearSampler);
         }
 
         pipelineRid = CreatePipeline(rd, shaderRid, framebufferFormat, vertexFormat);
@@ -64,7 +63,7 @@ public sealed class GodotOffscreenBatch : SmBatch
     {
         EndBatch();
 
-        if (rd == null || DrawList.Length == 0 || viewportWidth <= 0 || viewportHeight <= 0 || !pipelineRid.IsValid) {
+        if (DrawList.Length == 0 || viewportWidth <= 0 || viewportHeight <= 0 || !pipelineRid.IsValid) {
             return;
         }
 
@@ -82,7 +81,7 @@ public sealed class GodotOffscreenBatch : SmBatch
             return;
         }
 
-        var drawList = rd.DrawListBegin(framebuffer, (RenderingDevice.DrawFlags)0);
+        var drawList = rd.DrawListBegin(framebuffer, RenderingDevice.DrawFlags.DefaultAll);
         if (drawList < 0) {
             return;
         }
@@ -269,7 +268,7 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     private static Rid CreatePipeline(RenderingDevice device, Rid shader, long fbFormat, long vFormat)
     {
-        if (device == null || !shader.IsValid || fbFormat < 0 || vFormat < 0) {
+        if (!shader.IsValid || fbFormat < 0 || vFormat < 0) {
             return default;
         }
 
@@ -304,9 +303,6 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     private void FreeOffscreenTarget()
     {
-        if (rd == null) {
-            return;
-        }
         if (framebuffer.IsValid) {
             rd.FreeRid(framebuffer);
             framebuffer = default;
@@ -321,9 +317,6 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     public override void Dispose()
     {
-        if (rd == null) {
-            return;
-        }
         if (vertexArray.IsValid) {
             rd.FreeRid(vertexArray);
             vertexArray = default;

@@ -32,7 +32,7 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
             return;
         }
         isDisposed = true;
-        if (rd != null && shaderRid.IsValid) {
+        if (shaderRid.IsValid) {
             rd.FreeRid(shaderRid);
         }
         base.Dispose();
@@ -48,7 +48,7 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
     public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
         Rid texRid = default;
-        if (rd != null && width > 0 && height > 0) {
+        if (width > 0 && height > 0) {
             var format = new RDTextureFormat {
                 Width = (uint)width,
                 Height = (uint)height,
@@ -59,7 +59,7 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
                             RenderingDevice.TextureUsageBits.CanCopyToBit
             };
 
-            texRid = rgbaPixels != null && rgbaPixels.Length > 0
+            texRid = rgbaPixels.Length > 0
                 ? rd.TextureCreate(format, new RDTextureView(), new global::Godot.Collections.Array<byte[]> { rgbaPixels })
                 : rd.TextureCreate(format, new RDTextureView());
         }
@@ -70,10 +70,6 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
 
     private static long CreateVertexFormat(RenderingDevice device)
     {
-        if (device == null) {
-            return -1;
-        }
-
         // Vertex2D layout: position (vec2), uv (vec2), color (uint32 RGBA8) on binding 0.
         var stride = (uint)Unsafe.SizeOf<Vertex2D>();
         var attrs = new global::Godot.Collections.Array<RDVertexAttribute> {
@@ -104,10 +100,6 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
 
     private static long CreateFramebufferFormat(RenderingDevice device)
     {
-        if (device == null) {
-            return -1;
-        }
-
         var colorFormat = new RDAttachmentFormat {
             Format = RenderingDevice.DataFormat.R8G8B8A8Unorm,
             Samples = RenderingDevice.TextureSamples.Samples1,
@@ -119,10 +111,6 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
 
     private static Rid CreateShaderProgram(RenderingDevice device)
     {
-        if (device == null) {
-            return default;
-        }
-
         var source = new RDShaderSource {
             SourceVertex = @"
 #version 450
@@ -166,20 +154,20 @@ void main() {
     {
         var array = new Vertex2D[vertexCount];
         var byteSize = (uint)(array.Length * Unsafe.SizeOf<Vertex2D>());
-        var handle = rd != null && byteSize > 0
+        var handle = byteSize > 0
             ? rd.VertexBufferCreate(byteSize, new byte[byteSize])
             : default;
-        return new GodotOffscreenBuffer<Vertex2D>(rd, handle, array, false);
+        return new GodotOffscreenBuffer<Vertex2D>(rd, handle, array);
     }
 
     protected override SmBuffer<uint> CreateIndexBuffer(int indexCount)
     {
         var array = new uint[indexCount];
         var byteSize = (uint)(array.Length * sizeof(uint));
-        var handle = rd != null && byteSize > 0
+        var handle = byteSize > 0
             ? rd.IndexBufferCreate((uint)array.Length, RenderingDevice.IndexBufferFormat.Uint32, new byte[byteSize])
             : default;
-        return new GodotOffscreenBuffer<uint>(rd, handle, array, true);
+        return new GodotOffscreenBuffer<uint>(rd, handle, array);
     }
 
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)

@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Godot;
 
+// ReSharper disable ConvertToAutoProperty
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Godot;
@@ -17,30 +18,28 @@ internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
     internal readonly   RenderingDevice   rd;
     internal readonly   Rid             handle;
     internal readonly   T[]             array;
-    private  readonly   bool            isIndexBuffer;
     private  readonly   Memory<T>       memory;
 
     public   override   Memory<T>       Memory => memory;
 
-    public GodotOffscreenBuffer(RenderingDevice rd, Rid handle, T[] array, bool isIndexBuffer)
+    public GodotOffscreenBuffer(RenderingDevice rd, Rid handle, T[] array)
     {
         this.rd = rd;
         this.handle = handle;
         this.array = array;
-        this.isIndexBuffer = isIndexBuffer;
         memory = new Memory<T>(array);
     }
 
     public override void Dispose()
     {
-        if (rd != null && handle.IsValid) {
+        if (handle.IsValid) {
             rd.FreeRid(handle);
         }
     }
 
     public override void Write(int start, int length)
     {
-        if (rd == null || !handle.IsValid || length <= 0 || start < 0 || start + length > array.Length) {
+        if (!handle.IsValid || length <= 0 || start < 0 || start + length > array.Length) {
             return;
         }
 
