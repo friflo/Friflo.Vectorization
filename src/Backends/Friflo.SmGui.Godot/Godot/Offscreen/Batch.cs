@@ -51,7 +51,7 @@ public sealed class GodotOffscreenBatch : SmBatch
     
     private static readonly Matrix4x4 FlipYMatrix = Matrix4x4.CreateScale(1f, -1f, 1f);
 
-    public void DrawCommandList(int viewportWidth, int viewportHeight)
+    public void DrawCommandList(int viewportWidth, int viewportHeight, Color clearColor)
     {
         EndBatch();
 
@@ -62,6 +62,8 @@ public sealed class GodotOffscreenBatch : SmBatch
         if (!EnsureOffscreenTarget(viewportWidth, viewportHeight)) {
             return;
         }
+        
+        rd.TextureClear(colorTexture, clearColor, 0, 1, 0, 1);
 
         var vertexBuffer = (GodotOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
         var indexBuffer  = (GodotOffscreenBuffer<uint>)gpuIndexBuffer;

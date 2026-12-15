@@ -34,12 +34,16 @@ public partial class SmGuiOffscreen2D : Node2D
         var width  = (int)viewportSize.X;
         var height = (int)viewportSize.Y;
 
-        guiBackend?.NewFrame();
-        app?.RenderApp(batch!, width, height);
-
-        batch?.DrawCommandList(width, height);
-        UpdateCanvasOutput(width, height);
-        GodotInputMouse.SetMouseCursor(guiBackend);
+        if (guiBackend != null && batch != null) {
+            guiBackend.NewFrame();
+            app?.RenderApp(batch, width, height);
+            
+            var clearColor = new Color(0f, 0f, 0f, 0f);
+            batch.DrawCommandList(width, height, clearColor);
+            
+            UpdateCanvasOutput(width, height);
+            GodotInputMouse.SetMouseCursor(guiBackend);
+        }
     }
 
     private void UpdateCanvasOutput(int width, int height)
