@@ -148,12 +148,12 @@ public sealed class GodotOffscreenBatch : SmBatch
     private static Rid CreateFallbackTexture(RenderingDevice device)
     {
         var format = new RDTextureFormat {
-            Width = 1,
-            Height = 1,
-            Format = RenderingDevice.DataFormat.R8G8B8A8Unorm,
+            Width       = 1,
+            Height      = 1,
+            Format      = RenderingDevice.DataFormat.R8G8B8A8Unorm,
             TextureType = RenderingDevice.TextureType.Type2D,
-            Samples = RenderingDevice.TextureSamples.Samples1,
-            UsageBits = RenderingDevice.TextureUsageBits.SamplingBit
+            Samples     = RenderingDevice.TextureSamples.Samples1,
+            UsageBits   = RenderingDevice.TextureUsageBits.SamplingBit
         };
         var whitePixel = new byte[] { 255, 255, 255, 255 };
         return device.TextureCreate(format, new RDTextureView(), new Array<byte[]> { whitePixel });
