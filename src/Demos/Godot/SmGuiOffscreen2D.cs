@@ -75,8 +75,8 @@ public partial class SmGuiOffscreen2D : Node2D
 
     public override void _ExitTree()
     {
-        // Clean up rendering resources to prevent memory leaks
         batch?.Dispose();
+        app?.Dispose();
         guiBackend?.Dispose();
     }
 }
