@@ -34,7 +34,10 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
         }
         isDisposed = true;
         if (pipelineRid.IsValid) {
-            rd.FreeRid(pipelineRid); // seems to free also shaderRid
+            rd.FreeRid(pipelineRid);
+        }
+        if (shaderRid.IsValid) {
+            rd.FreeRid(shaderRid);
         }
         base.Dispose();
     }
