@@ -68,6 +68,7 @@ public sealed class AvaloniaInputMouse: IDisposable
         float wheelX = (float)e.Delta.X;
         float wheelY = (float)e.Delta.Y;
         backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(wheelX, wheelY) });
+        control.InvalidateGui();
     }
 
     private Vector2 GetScaledPosition(in PointerPoint point)
