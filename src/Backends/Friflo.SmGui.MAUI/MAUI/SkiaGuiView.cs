@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using Friflo.SmGui.SkiaSharp;
 using Microsoft.Maui.Controls;
 using SkiaSharp.Views.Maui;
@@ -41,7 +42,7 @@ public sealed class SkiaGuiView : ContentView
         };
         batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
-        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
+        app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
         
         guiBackend.SetClientActions(new MauiClientAction(this));
     }
@@ -64,13 +65,33 @@ public sealed class SkiaGuiView : ContentView
     private void OnUnloaded(object? sender, EventArgs e) {
         Dispose();
     }
+
+    private bool invalidatePending;
+    private long lastPaint;
     
-    internal void InvalidateGui() {
-        skiaView.InvalidateSurface();
+    internal void InvalidateGui(bool throttle = false)
+    {
+        if (invalidatePending) {
+            return;
+        }
+        if (Dispatcher.IsDispatchRequired) throw new InvalidOperationException();
+        invalidatePending         = true;
+
+        if (!throttle) {
+            // Console.WriteLine($"{count++} direct");
+            skiaView.InvalidateSurface();
+        } else {
+            // Console.WriteLine($"{count++} delayed");
+            var elapsed = Stopwatch.GetElapsedTime(lastPaint).TotalMilliseconds;
+            var delay = Math.Max(16 - elapsed, 1);
+            Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(delay), skiaView.InvalidateSurface);
+        }
     }
 
     private void OnSkiaViewPaintSurface(object? sender, SKPaintGLSurfaceEventArgs e)
     {
+        invalidatePending = false;
+        lastPaint = Stopwatch.GetTimestamp();
         var canvas = e.Surface.Canvas;
         var color = app?.ClearValue ?? Color32.Transparent;
         canvas.Clear(color.AsSkColor());
