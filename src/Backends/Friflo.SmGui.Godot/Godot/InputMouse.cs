@@ -3,6 +3,7 @@
 
 using Godot;
 using CursorShape = Godot.DisplayServer.CursorShape;
+using Vector2 = System.Numerics.Vector2;
 
 // ReSharper disable MergeIntoPattern
 // ReSharper disable SuggestVarOrType_SimpleTypes
@@ -22,10 +23,25 @@ public static class GodotInputMouse
             return;
         }
         if (ev is InputEventMouseButton mouseButton) {
-            backend.AddMousePositionState(mouseButton.Position.X, mouseButton.Position.Y);
+            var mousePos = new Vector2(mouseButton.Position.X, mouseButton.Position.Y);
             if (TryMapMouseButton(mouseButton.ButtonIndex, out var smButton)) {
-                backend.AddMouseButtonState(smButton, mouseButton.Pressed);
+                var action = mouseButton.Pressed ? SmEventType.MouseButtonDown : SmEventType.MouseButtonUp;
+                backend.AddEvent(new SmEvent(action, smButton, mousePos));
+                return;
             }
+            if (!mouseButton.Pressed) {
+                return;
+            }
+            var wheel = new Vector2();
+            switch (mouseButton.ButtonIndex) {
+                case MouseButton.WheelUp:       wheel.Y++; break;
+                case MouseButton.WheelDown:     wheel.Y--; break;
+                case MouseButton.WheelLeft:     wheel.X--; break;
+                case MouseButton.WheelRight:    wheel.X++; break;
+                default:
+                    return;
+            }
+            backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel });
         }
     }
 
