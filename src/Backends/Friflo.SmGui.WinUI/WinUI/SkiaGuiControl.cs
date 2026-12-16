@@ -53,7 +53,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         };
         batch      = guiBackend.CreateBatch();
         app        = createGuiApp(guiBackend);
-        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
+        app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true);
         
         guiBackend.SetClientActions(new WinUiClientAction());
         inputKeys  = new WinUiInputKeys(this, guiBackend);
@@ -79,17 +79,31 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         }
     }
     
+    private bool invalidatePending;
+    
     /// <summary>
     /// NOTE! <br/>
     /// <see cref="AngleSwapChainPanel.Invalidate()"/> renders directly. Not really an invalidation.<br/>
-    /// Must enqueue with low priority. Otherwise, <see cref="SmSessionLoop.LocalViewInvalidated"/> freeze the whole UI.
+    /// Must enqueue with low priority when throttling. Otherwise, <see cref="SmSessionLoop.LocalViewInvalidated"/> freeze the whole UI.
     /// </summary> 
-    internal void InvalidateGui() {
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, Invalidate);
+    internal void InvalidateGui(bool throttle = false)
+    {
+        if (invalidatePending) {
+            return;
+        }
+        invalidatePending = true;
+
+        if (!throttle) {
+            Invalidate();
+        } else {
+            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, Invalidate);
+        }
     }
 
     private void PaintGuiSurface(object? sender, SKPaintGLSurfaceEventArgs  e)
     {
+        invalidatePending = false;
+        
         int pixelWidth  = e.Info.Width;
         int pixelHeight = e.Info.Height;
         if (pixelWidth <= 0 || pixelHeight <= 0) {
