@@ -2,6 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SkiaSharp;
 
@@ -76,6 +77,19 @@ internal static unsafe class SkiaApiNative
     } */
     
     
+    static SkiaApiNative()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(SkiaApiNative).Assembly, (libraryName, assembly, searchPath) =>
+        {
+            if (libraryName != SKIA)
+                return IntPtr.Zero;
+
+            if (OperatingSystem.IsMacCatalyst())
+                return NativeLibrary.Load("@rpath/libSkiaSharp.framework/libSkiaSharp", assembly, searchPath);
+
+            return NativeLibrary.Load("libSkiaSharp", assembly, searchPath);
+        });
+    }
     // --- Note:  DllImport required for WinUI release build
 #if __IOS__ || __TVOS__
 	private const string SKIA = "@rpath/libSkiaSharp.framework/libSkiaSharp";
