@@ -5,7 +5,7 @@ using Microsoft.Maui.Controls;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
 
-
+// ReSharper disable ChangeFieldTypeToSystemThreadingLock
 // ReSharper disable RedundantExtendsListEntry
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.MAUI;
@@ -29,22 +29,25 @@ public sealed class SkiaGuiView : ContentView
         skiaView.PaintSurface += OnSkiaViewPaintSurface;
         Content = skiaView;
 
-        Unloaded        += OnUnloaded;
+        Loaded      += OnLoaded;
+        Unloaded    += OnUnloaded;
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
     {
-        if (guiBackend != null) {
-            throw new InvalidOperationException("GuiApp already attached");
+        lock (paintLock) {
+            if (guiBackend != null) {
+                throw new InvalidOperationException("GuiApp already attached");
+            }
+            guiBackend  = new SkiaSharpGuiBackend(assets) {
+                RuntimeEventHandler = new MauiEventHandler()
+            };
+            batch       = guiBackend.CreateBatch();
+            app         = createGuiApp(guiBackend);
+            app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
+            
+            guiBackend.SetClientActions(new MauiClientAction(this));
         }
-        guiBackend  = new SkiaSharpGuiBackend(assets) {
-            RuntimeEventHandler = new MauiEventHandler()
-        };
-        batch       = guiBackend.CreateBatch();
-        app         = createGuiApp(guiBackend);
-        app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
-        
-        guiBackend.SetClientActions(new MauiClientAction(this));
     }
 
     protected override void OnHandlerChanged() {
@@ -62,12 +65,16 @@ public sealed class SkiaGuiView : ContentView
         return e.Handled;
     }
     
+    private void OnLoaded(object? sender, EventArgs e) {
+        InvalidateGui();
+    }
+    
     private void OnUnloaded(object? sender, EventArgs e) {
         Dispose();
     }
 
-    private bool invalidatePending;
-    private long lastPaint;
+    private volatile bool invalidatePending;
+    private          long lastPaint;
     
     internal void InvalidateGui(bool throttle = false)
     {
@@ -79,35 +86,53 @@ public sealed class SkiaGuiView : ContentView
 
         if (!throttle) {
             // Console.WriteLine($"{count++} direct");
-            skiaView.InvalidateSurface();
+            RenderView();
         } else {
             // Console.WriteLine($"{count++} delayed");
             var elapsed = Stopwatch.GetElapsedTime(lastPaint).TotalMilliseconds;
             var delay = Math.Max(16 - elapsed, 1);
-            Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(delay), skiaView.InvalidateSurface);
+            Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(delay), RenderView);
         }
     }
-
+    
+    private             Color32 clearColor;
+    private readonly    object  paintLock = new(); // Android renders not on main thread, lock is required 
+    
+    private void RenderView()
+    {
+        clearColor = app?.ClearValue ?? Color32.Transparent;
+        if (guiBackend == null || batch == null) {
+            return;
+        }
+        lock (paintLock) {
+            using var stats = new FrameStatsScope(batch);
+            guiBackend.NewFrame();
+            var size = skiaView.CanvasSize;
+            app?.RenderApp(batch, (int)size.Width, (int)size.Height);
+            MauiCursor.SetMouseCursor(guiBackend, this);
+        }
+        skiaView.InvalidateSurface();
+    }
+    
+    // Android calls this method not on main thread 
     private void OnSkiaViewPaintSurface(object? sender, SKPaintGLSurfaceEventArgs e)
     {
         invalidatePending = false;
         lastPaint = Stopwatch.GetTimestamp();
-        var canvas = e.Surface.Canvas;
-        var color = app?.ClearValue ?? Color32.Transparent;
-        canvas.Clear(color.AsSkColor());
         
-        var width = e.Info.Width;
+        var canvas = e.Surface.Canvas;
+        canvas.Clear(clearColor.AsSkColor());
+        
+        var width  = e.Info.Width;
         var height = e.Info.Height;
 
         if (width <= 0 || height <= 0)
             return;
 
         if (guiBackend != null && batch != null) {
-            using var stats = new FrameStatsScope(batch);
-            guiBackend.NewFrame();
-            app?.RenderApp(batch, width, height);
-            batch.DrawCommandList(canvas, 0, 0, width, height);
-            MauiCursor.SetMouseCursor(guiBackend, this);
+            lock (paintLock) {
+                batch.DrawCommandList(canvas, 0, 0, width, height);
+            }
         }
     }
     
@@ -119,7 +144,7 @@ public sealed class SkiaGuiView : ContentView
         batch = null;
         guiBackend?.Dispose();
         guiBackend = null;
-        // renderTimer?.Stop();
-        // renderTimer = null;
+        Loaded      -= OnLoaded;
+        Unloaded    -= OnUnloaded;
     }
 }
