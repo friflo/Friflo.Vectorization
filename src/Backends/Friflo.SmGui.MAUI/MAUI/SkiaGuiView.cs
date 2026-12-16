@@ -44,9 +44,14 @@ public sealed class SkiaGuiView : ContentView
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
         guiBackend.SetClientActions(new MauiClientAction(this));
+    }
+
+    protected override void OnHandlerChanged() {
+        base.OnHandlerChanged();
+        if (Handler == null || guiBackend == null) return;
         MauiInput.AttachPointerGestures(this, guiBackend);
     }
-    
+
     internal bool RaiseKey(HostKeyEventArgs e)
     {
         // Console.WriteLine($"Key: {e.Key} Character: `{e.Character}` {e.IsDown} ");

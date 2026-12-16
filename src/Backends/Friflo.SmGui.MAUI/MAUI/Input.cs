@@ -35,22 +35,31 @@ public static class MauiInput
             backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
             targetView.InvalidateGui();
         };
-
         pointerGesture.PointerPressed += (_, e) => {
             var pos     = GetPosition(targetView.canvasView, e);
             var button  = MapPointerButton(e);
             backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
             targetView.InvalidateGui();
         };
-
         pointerGesture.PointerReleased += (_, e) => {
             var pos     = GetPosition(targetView.canvasView, e);
             var button  = MapPointerButton(e);
             backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
             targetView.InvalidateGui();
         };
-
         targetView.GestureRecognizers.Add(pointerGesture);
+        
+#if WINDOWS
+        if (targetView.Handler?.PlatformView is Microsoft.UI.Xaml.UIElement winElement) {
+            winElement.PointerWheelChanged += (sender, args) => {
+                var point = args.GetCurrentPoint((Microsoft.UI.Xaml.UIElement)sender);
+                int delta = point.Properties.MouseWheelDelta;
+                var wheel = new Vector2(0, delta <  0 ? -1 : 1);
+                backend.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
+                targetView.InvalidateGui();
+            };
+        }
+#endif
     }
     
     private static SmMouseButton MapPointerButton(PointerEventArgs e)
