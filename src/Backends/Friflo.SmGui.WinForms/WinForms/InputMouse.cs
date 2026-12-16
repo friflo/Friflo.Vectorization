@@ -23,12 +23,14 @@ public class WinFormsInputMouse : IDisposable
         control.MouseDown   += MouseDown;
         control.MouseUp     += MouseUp;
         control.MouseMove   += MouseMove;
+        control.MouseWheel  += MouseWheel;
     }
     
     public void Dispose() {
         control.MouseDown   -= MouseDown;
         control.MouseUp     -= MouseUp;
         control.MouseMove   -= MouseMove;
+        control.MouseWheel  -= MouseWheel;
     }
     
     private void MouseDown(object? sender, MouseEventArgs e) {
@@ -49,6 +51,12 @@ public class WinFormsInputMouse : IDisposable
         
         var loc = e.Location;
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, new Vector2(loc.X, loc.Y)));
+        control.InvalidateGui();
+    }
+    
+    private void MouseWheel(object? sender, MouseEventArgs e) {
+        var wheel = new Vector2(0, e.Delta <  0 ? -1 : 1);
+        backend.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
         control.InvalidateGui();
     }
     

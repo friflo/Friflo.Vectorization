@@ -25,6 +25,7 @@ public class WpfInputMouse : IDisposable
         element.MouseDown   += MouseDown;
         element.MouseUp     += MouseUp;
         element.MouseMove   += MouseMove;
+        element.MouseWheel  += MouseWheel;
     }
     
     public void Dispose()
@@ -32,6 +33,7 @@ public class WpfInputMouse : IDisposable
         element.MouseDown   -= MouseDown;
         element.MouseUp     -= MouseUp;
         element.MouseMove   -= MouseMove;
+        element.MouseWheel  -= MouseWheel;
     }
     
     private void MouseDown(object sender, MouseButtonEventArgs e) {
@@ -54,6 +56,12 @@ public class WpfInputMouse : IDisposable
         var loc     = e.GetPosition(element);
         var pos     = GetPosition(loc);
         backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+        element.InvalidateGui();
+    }
+    
+    private void MouseWheel(object sender, MouseWheelEventArgs e) {
+        var wheel = new Vector2(0, e.Delta <  0 ? -1 : 1);
+        backend.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
         element.InvalidateGui();
     }
     
