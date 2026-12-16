@@ -31,6 +31,7 @@ public sealed class SkiaGuiView : ContentView
 
         Loaded      += OnLoaded;
         Unloaded    += OnUnloaded;
+        SizeChanged += (_, _) => InvalidateGui();
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
