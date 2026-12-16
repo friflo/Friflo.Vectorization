@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Friflo.SmGui.Session;
 
+// ReSharper disable EmptyGeneralCatchClause
 // ReSharper disable RedundantExtendsListEntry
 // ReSharper disable SuggestVarOrType_BuiltInTypes
 // ReSharper disable ConvertToPrimaryConstructor
@@ -245,11 +246,16 @@ public sealed partial class SmSignalingClient : ClientRegistry
 
             if (result.MessageType == WebSocketMessageType.Close)
             {
-                var msg = "Closing by remote peer request";
-                await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, msg, CancellationToken.None).ConfigureAwait(false);
+                if (webSocket.State is WebSocketState.Open) {
+                    try {
+                        var msg = "Closing by remote peer request";
+                        await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, msg, CancellationToken.None).ConfigureAwait(false);
+                    } catch {
+                        // ignore exception in close. Nothing usefully to do now.
+                    }
+                }
                 return result;
             }
-
             memoryStream.Write(buffer, 0, result.Count);
         } 
         while (!result.EndOfMessage);
