@@ -14,7 +14,7 @@ namespace Friflo.SmGui.MAUI;
 [Public]
 public static class MauiInput
 {
-    private static Vector2 GetPosition(SKCanvasView targetView, PointerEventArgs pointerArgs)
+    private static Vector2 GetPosition(SKGLView targetView, PointerEventArgs pointerArgs)
     {
         Point? pos = pointerArgs.GetPosition(targetView);
         if (pos is { } p) {
@@ -31,18 +31,18 @@ public static class MauiInput
         var pointerGesture = new PointerGestureRecognizer();
 
         pointerGesture.PointerMoved += (_, e) => {
-            var pos = GetPosition(targetView.canvasView, e);
+            var pos = GetPosition(targetView.skiaView, e);
             backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
             targetView.InvalidateGui();
         };
         pointerGesture.PointerPressed += (_, e) => {
-            var pos     = GetPosition(targetView.canvasView, e);
+            var pos     = GetPosition(targetView.skiaView, e);
             var button  = MapPointerButton(e);
             backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
             targetView.InvalidateGui();
         };
         pointerGesture.PointerReleased += (_, e) => {
-            var pos     = GetPosition(targetView.canvasView, e);
+            var pos     = GetPosition(targetView.skiaView, e);
             var button  = MapPointerButton(e);
             backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
             targetView.InvalidateGui();

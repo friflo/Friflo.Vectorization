@@ -17,16 +17,16 @@ internal sealed class PublicAttribute : Attribute;
 [Public]
 public sealed class SkiaGuiView : ContentView
 {
-    internal readonly   SKCanvasView            canvasView;
+    internal readonly   SKGLView                skiaView;
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         batch;
     private             SmGuiApp?               app;
     
     public SkiaGuiView()
     {
-        canvasView = new SKCanvasView();
-        canvasView.PaintSurface += OnCanvasViewPaintSurface;
-        Content = canvasView;
+        skiaView = new SKGLView();
+        skiaView.PaintSurface += OnSkiaViewPaintSurface;
+        Content = skiaView;
 
         Unloaded        += OnUnloaded;
     }
@@ -66,10 +66,10 @@ public sealed class SkiaGuiView : ContentView
     }
     
     internal void InvalidateGui() {
-        canvasView.InvalidateSurface();
+        skiaView.InvalidateSurface();
     }
 
-    private void OnCanvasViewPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
+    private void OnSkiaViewPaintSurface(object? sender, SKPaintGLSurfaceEventArgs e)
     {
         var canvas = e.Surface.Canvas;
         var color = app?.ClearValue ?? Color32.Transparent;
