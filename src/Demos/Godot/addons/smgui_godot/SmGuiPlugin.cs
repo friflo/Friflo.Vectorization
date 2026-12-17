@@ -8,7 +8,6 @@ public partial class SmGuiPlugin : EditorPlugin
 {
 	public override void _EnterTree()
 	{
-		var xxx = new SmGuiOffscreen2D();
 		// Initialization of the plugin goes here.
 	}
 
