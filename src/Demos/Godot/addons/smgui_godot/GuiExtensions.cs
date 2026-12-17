@@ -7,7 +7,7 @@ namespace Friflo.SmGui.Godot;
 
 public static class GodotGuiExtensions
 {
-    public static SmTexture AsSmTexture(this GodotCanvasTexture texture2D)
+    internal static SmTexture AsSmTexture(this GodotCanvasTexture texture2D)
     {
         return new SmTexture(texture2D, 0);
     }

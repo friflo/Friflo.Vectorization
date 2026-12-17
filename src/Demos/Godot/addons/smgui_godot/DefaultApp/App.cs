@@ -2,13 +2,13 @@ using Friflo.SmGui;
 
 namespace Friflo.SmGui.Godot;
 
-public sealed class DefaultGuiApp : SmGuiApp
+internal sealed class DefaultGuiApp : SmGuiApp
 {
     private  readonly   DefaultGuiView    localView;
     /// shared by all sessions - plain field, no lock: all sessions run on the loop thread.
     internal            float           sharedSlider = 50;
 
-    public DefaultGuiApp(SmGuiBackend backend) : base(backend)
+    internal DefaultGuiApp(SmGuiBackend backend) : base(backend)
     {
         // assign view factory for remote sessions
         ViewFactory = session => new DefaultGuiView(this, session);

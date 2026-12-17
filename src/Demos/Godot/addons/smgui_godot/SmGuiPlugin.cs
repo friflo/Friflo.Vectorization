@@ -4,7 +4,7 @@ using Godot;
 using Friflo.SmGui.Godot.Plugin;
 
 [Tool]
-public partial class SmGuiPlugin : EditorPlugin
+internal partial class SmGuiPlugin : EditorPlugin
 {
 	private readonly	CreateGuiScripts	createGuiScripts = new();
 	private				ScriptCreateDialog?	scriptCreateDialog;

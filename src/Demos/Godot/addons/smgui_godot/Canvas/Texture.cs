@@ -7,7 +7,7 @@ using Godot;
 namespace Friflo.SmGui.Godot;
 
 
-public sealed class GodotCanvasTexture : NativeTexture
+internal sealed class GodotCanvasTexture : NativeTexture
 {
     private             ImageTexture?   imageTexture;
     private             bool            isDisposed;

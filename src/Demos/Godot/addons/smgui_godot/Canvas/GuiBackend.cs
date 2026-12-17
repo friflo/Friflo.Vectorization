@@ -9,7 +9,7 @@ using Godot;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.Godot;
 
-public sealed class GodotCanvasBackend : SmGuiBackend
+internal sealed class GodotCanvasBackend : SmGuiBackend
 {
     // internal readonly   GpuSampler      samplerLinear;
     // internal readonly   GpuSampler      samplerNearest;

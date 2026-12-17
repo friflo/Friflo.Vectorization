@@ -4,12 +4,12 @@ using Friflo.SmGui;
 namespace Friflo.SmGui.Godot;
 
 
-public sealed class DefaultGuiView : GuiView
+internal sealed class DefaultGuiView : GuiView
 {
     private readonly    DefaultGuiApp app;
     private readonly    FramePerf   perf;
     
-    public DefaultGuiView(DefaultGuiApp app, ViewSession session) : base(session) {
+    internal DefaultGuiView(DefaultGuiApp app, ViewSession session) : base(session) {
         this.app = app;
         perf = new FramePerf(true);
     }
