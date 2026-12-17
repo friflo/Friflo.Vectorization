@@ -8,33 +8,8 @@ using Godot;
 namespace Friflo.SmGui.Godot.Plugin;
 
 
-internal class CreateGuiScripts
+internal partial class CreateGuiScripts : GodotObject
 {
-	private ScriptCreateDialog? scriptCreateDialog;
-	private Callable onScriptCreatedCallable;
-
-	internal void EnterTree()
-	{
-		// Connect to ScriptCreateDialog to scaffold companion files when a script is created.
-		onScriptCreatedCallable = Callable.From<Script>(OnScriptCreated);
-		scriptCreateDialog = FindScriptCreateDialog(EditorInterface.Singleton.GetBaseControl());
-		if (scriptCreateDialog != null && !scriptCreateDialog.IsConnected(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable))
-		{
-			scriptCreateDialog.Connect(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable);
-		}
-	}
-
-	internal void ExitTree()
-	{
-		if (scriptCreateDialog != null && GodotObject.IsInstanceValid(scriptCreateDialog)
-		                               && onScriptCreatedCallable.Target != null
-		                               && scriptCreateDialog.IsConnected(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable))
-		{
-			scriptCreateDialog.Disconnect(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable);
-		}
-		scriptCreateDialog = null;
-	}
-
 	private void OnScriptCreated(Script script)
 	{
 		// ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
@@ -59,24 +34,6 @@ internal class CreateGuiScripts
 		WriteTemplateFile(Path.Combine(targetDir, "View.cs"), view);
 
 		EditorInterface.Singleton.GetResourceFilesystem().Scan();
-	}
-
-	private static ScriptCreateDialog? FindScriptCreateDialog(Node? root)
-	{
-		if (root == null)
-			return null;
-
-		if (root is ScriptCreateDialog dialog)
-			return dialog;
-
-		foreach (var child in root.GetChildren())
-		{
-			var found = FindScriptCreateDialog(child);
-			if (found != null)
-				return found;
-		}
-
-		return null;
 	}
 
 	private static void WriteTemplateFile(string path, string comment)

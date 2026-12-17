@@ -6,16 +6,48 @@ using Friflo.SmGui.Godot.Plugin;
 [Tool]
 public partial class SmGuiPlugin : EditorPlugin
 {
-	private readonly CreateGuiScripts createGuiScripts = new();
+	private readonly	CreateGuiScripts	createGuiScripts = new();
+	private				ScriptCreateDialog?	scriptCreateDialog;
+	private				Callable			onScriptCreatedCallable;
 
 	public override void _EnterTree()
 	{
-		createGuiScripts.EnterTree();
+		// Connect to ScriptCreateDialog to scaffold companion files when a script is created.
+		onScriptCreatedCallable = new Callable(createGuiScripts, CreateGuiScripts.MethodName.OnScriptCreated); //
+		scriptCreateDialog = FindScriptCreateDialog(EditorInterface.Singleton.GetBaseControl());
+		if (scriptCreateDialog != null && !scriptCreateDialog.IsConnected(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable))
+		{
+			scriptCreateDialog.Connect(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable);
+		}
 	}
 
 	public override void _ExitTree()
 	{
-		createGuiScripts.ExitTree();
+		if (scriptCreateDialog != null && IsInstanceValid(scriptCreateDialog)
+		                               && onScriptCreatedCallable.Target != null
+		                               && scriptCreateDialog.IsConnected(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable))
+		{
+			scriptCreateDialog.Disconnect(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable);
+		}
+		scriptCreateDialog = null;
+	}
+
+	private static ScriptCreateDialog? FindScriptCreateDialog(Node? root)
+	{
+		if (root == null)
+			return null;
+
+		if (root is ScriptCreateDialog dialog)
+			return dialog;
+
+		foreach (var child in root.GetChildren())
+		{
+			var found = FindScriptCreateDialog(child);
+			if (found != null)
+				return found;
+		}
+
+		return null;
 	}
 }
 #endif
