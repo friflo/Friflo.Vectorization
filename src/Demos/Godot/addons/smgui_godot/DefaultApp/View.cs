@@ -1,0 +1,33 @@
+using Friflo.SmGui;
+
+// ReSharper disable ConvertToPrimaryConstructor
+namespace Friflo.SmGui.Godot;
+
+
+public sealed class DefaultGuiView : GuiView
+{
+    private readonly    DefaultGuiApp app;
+    private readonly    FramePerf   perf;
+    
+    public DefaultGuiView(DefaultGuiApp app, ViewSession session) : base(session) {
+        this.app = app;
+        perf = new FramePerf(true);
+    }
+    
+    public override void RenderView(SmBatch batch, int width, int height)
+    {
+        var gui = batch.BeginGui(width, height);
+        using (gui.BeginWindow("Default GUI", new(50, 100), new(800, 450)))
+        {
+            gui.Label("Setup your custom GUI", Color32.Teal);
+            gui.Label("Node > Extend Script ...");
+            gui.Label("  Template: SmGuiNade2D: Basic Gui");
+            gui.Label("  Path: res://TestGui.cs");
+            gui.Label("  Click: Create");
+        }
+        
+        using (gui.BeginWindow("Performance", new(900, 100), new(400, 600))) {
+            perf.Render(gui);
+        }
+    }
+}

@@ -15,4 +15,7 @@
     <ProjectReference Include="..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj" />
     <ProjectReference Include="..\..\Friflo.SmGui.WebRTC\Friflo.SmGui.WebRTC.csproj" />
   </ItemGroup>
+  <ItemGroup>
+        <Compile Remove="script_templates\**\*.cs" />
+  </ItemGroup>
 </Project>

@@ -35,6 +35,13 @@ public partial class SmGuiNode2D : Node2D
         batch            = guiBackend.CreateBatch();
         return guiBackend;
     }
+    
+    public override void _Ready()
+    {
+        var config = new AppConfig();
+        var backend = CreateBackend(new DefaultGuiAssets());
+        App = new DefaultGuiApp(backend).WithSessions(config);
+    }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.
     public override void _Process(double delta)
