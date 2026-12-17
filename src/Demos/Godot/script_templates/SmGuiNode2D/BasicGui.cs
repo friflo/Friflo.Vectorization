@@ -6,7 +6,7 @@ using Friflo.SmGui.WebRTC;
 using SmGui;
 
 
-[Tool]
+[Tool] [Icon("res://addons/smgui_godot/icons/friflo.svg")]
 public partial class _CLASS_ : SmGuiNode2D
 {
 	private SmSignalingClient? client;

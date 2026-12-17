@@ -9,7 +9,7 @@ namespace Friflo.SmGui.Godot;
 
 // backend:  https://github.com/godotengine/godot
 [Tool]
-[GlobalClass, Icon("res://addons/smgui_godot/icons/friflo-256x256.svg")]
+[GlobalClass, Icon("res://addons/smgui_godot/icons/friflo.svg")]
 public partial class SmGuiNode2D : Node2D
 {
     [Export] public int         Width  { get => width;  set => width  = Math.Max(1, value); }
