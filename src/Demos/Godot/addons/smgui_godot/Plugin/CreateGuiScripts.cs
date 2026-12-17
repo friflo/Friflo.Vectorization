@@ -32,11 +32,11 @@ public class CreateGuiScripts
 		scriptCreateDialog = null;
 	}
 
-	private void OnScriptCreated(Script script)
+	private void OnScriptCreated(Script? script)
 	{
-		if (string.IsNullOrEmpty(script.ResourcePath))
+		if (script == null || string.IsNullOrEmpty(script.ResourcePath)) {
 			return;
-
+		}
 		if (!script.ResourcePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
 			return;
 
