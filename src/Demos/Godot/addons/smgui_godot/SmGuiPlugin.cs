@@ -12,6 +12,17 @@ internal partial class SmGuiPlugin : EditorPlugin
 
 	public override void _EnterTree()
 	{
+		AddCreateGuiScripts();
+	}
+
+	public override void _ExitTree()
+	{
+		RemoveCreateGuiScripts();
+	}
+	
+	
+#region --- Create SmGui scripts via Plugin ---
+	private void AddCreateGuiScripts() {
 		// Connect to ScriptCreateDialog to scaffold companion files when a script is created.
 		onScriptCreatedCallable = new Callable(createGuiScripts, CreateGuiScripts.MethodName.OnScriptCreated); //
 		scriptCreateDialog = FindScriptCreateDialog(EditorInterface.Singleton.GetBaseControl());
@@ -20,9 +31,8 @@ internal partial class SmGuiPlugin : EditorPlugin
 			scriptCreateDialog.Connect(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable);
 		}
 	}
-
-	public override void _ExitTree()
-	{
+	
+	private void RemoveCreateGuiScripts() {
 		if (scriptCreateDialog != null && IsInstanceValid(scriptCreateDialog)
 		                               && onScriptCreatedCallable.Target != null
 		                               && scriptCreateDialog.IsConnected(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable))
@@ -34,20 +44,20 @@ internal partial class SmGuiPlugin : EditorPlugin
 
 	private static ScriptCreateDialog? FindScriptCreateDialog(Node? root)
 	{
-		if (root == null)
+		if (root == null) {
 			return null;
-
-		if (root is ScriptCreateDialog dialog)
+		}
+		if (root is ScriptCreateDialog dialog) {
 			return dialog;
-
+		}
 		foreach (var child in root.GetChildren())
 		{
 			var found = FindScriptCreateDialog(child);
 			if (found != null)
 				return found;
 		}
-
 		return null;
 	}
+#endregion
 }
 #endif
