@@ -28,7 +28,7 @@ internal partial class SmGuiPlugin : EditorPlugin
 	private EditorDock? dock;
 
 	private void CreateEditorDock() {
-		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_editor.tscn");
+		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_dock.tscn");
 		var dockContent = dockScene.Instantiate<Control>();
 
 		// Wrap the control in an EditorDock and register it with the editor.
@@ -53,7 +53,7 @@ internal partial class SmGuiPlugin : EditorPlugin
 	
 	private void CreateEditorDock() {
 		// Load the dock scene and register its root Control directly.
-		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_editor.tscn");
+		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_dock.tscn");
 		dock            = dockScene.Instantiate<Control>();
 		dock.Name       = "SmGui";
 		AddControlToDock(DockSlot.LeftUl, dock);
