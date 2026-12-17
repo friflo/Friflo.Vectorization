@@ -17,11 +17,16 @@ internal static class GodotOffscreenPipeline
     {
         // Vertex2D layout: position (vec2), uv (vec2), color (uint32 RGBA8) on binding 0.
         var stride = (uint)Unsafe.SizeOf<Vertex2D>();
-        var attrs = new Array<RDVertexAttribute> {
-            new() { Location = 0, Binding = 0, Format = RenderingDevice.DataFormat.R32G32Sfloat, Offset =  0, Stride = stride },
-            new() { Location = 1, Binding = 0, Format = RenderingDevice.DataFormat.R32G32Sfloat, Offset =  8, Stride = stride },
-            new() { Location = 2, Binding = 0, Format = RenderingDevice.DataFormat.R32Uint,      Offset = 16, Stride = stride }
-        };
+        var attr0 = new RDVertexAttribute { Location = 0, Format = RenderingDevice.DataFormat.R32G32Sfloat, Offset =  0, Stride = stride };
+        var attr1 = new RDVertexAttribute { Location = 1, Format = RenderingDevice.DataFormat.R32G32Sfloat, Offset =  8, Stride = stride };
+        var attr2 = new RDVertexAttribute { Location = 2, Format = RenderingDevice.DataFormat.R32Uint,      Offset = 16, Stride = stride };
+#if GODOT4_6_OR_GREATER
+        // Set Binding only when targeting Godot 4.6 or newer.
+        attr0.Binding = 0;
+        attr1.Binding = 0;
+        attr2.Binding = 0;
+#endif
+        var attrs = new Array<RDVertexAttribute> { attr0, attr1, attr2 };
         return device.VertexFormatCreate(attrs);
     }
 

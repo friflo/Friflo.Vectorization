@@ -33,7 +33,13 @@ internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
             var bytes       = MemoryMarshal.AsBytes(vertices);
             memory          = new Memory<T>(vertices);
             bufferRid       = rd.VertexBufferCreate(byteSize, bytes, 0);
+#if GODOT4_6_OR_GREATER
+            // Use a single buffer binding shared via RDVertexAttribute.Binding in Godot 4.6+.
             var buffers     = new Array<Rid> { bufferRid };
+#else
+            // Provide one buffer entry per vertex attribute for Godot 4.5 compatibility.
+            var buffers     = new Array<Rid> { bufferRid, bufferRid, bufferRid };
+#endif
             arrayRid        = rd.VertexArrayCreate((uint)length, backend.vertexFormat, buffers);
         } else {
             var indices     = new T[length];
