@@ -24,8 +24,9 @@ internal partial class SmGuiPlugin : EditorPlugin
 	
 #region --- Create SmGui Editor Dock ---
 
-#if GODOT4_6_OR_GREATER
-	private				EditorDock?			dock;
+#if false && GODOT4_6_OR_GREATER
+	private EditorDock? dock;
+
 	private void CreateEditorDock() {
 		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_editor.tscn");
 		var dockContent = dockScene.Instantiate<Control>();
@@ -48,10 +49,24 @@ internal partial class SmGuiPlugin : EditorPlugin
 		}
 	}
 #else
+	private Control? dock;
+	
 	private void CreateEditorDock() {
+		// Load the dock scene and register its root Control directly.
+		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_editor.tscn");
+		dock            = dockScene.Instantiate<Control>();
+		dock.Name       = "SmGui";
+		AddControlToDock(DockSlot.LeftUl, dock);
 	}
 	
 	private void RemoveEditorDock() {
+		// Remove the dock control and free it on plugin unload.
+		if (dock != null)
+		{
+			RemoveControlFromDocks(dock);
+			dock.QueueFree();
+			dock = null;
+		}
 	}
 #endif
 
