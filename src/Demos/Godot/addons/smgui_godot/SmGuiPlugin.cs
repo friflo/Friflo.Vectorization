@@ -24,7 +24,7 @@ internal partial class SmGuiPlugin : EditorPlugin
 	
 #region --- Create SmGui Editor Dock ---
 
-#if false && GODOT4_6_OR_GREATER
+#if GODOT4_6_OR_GREATER
 	private EditorDock? dock;
 
 	private void CreateEditorDock() {
