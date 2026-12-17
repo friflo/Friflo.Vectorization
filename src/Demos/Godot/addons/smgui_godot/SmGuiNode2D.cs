@@ -12,12 +12,14 @@ namespace Friflo.SmGui.Godot;
 [GlobalClass, Icon("res://addons/smgui_godot/icons/friflo.svg")]
 public partial class SmGuiNode2D : Node2D
 {
-    [Export] public int         Width  { get => width;  set => width  = Math.Max(1, value); }
-    [Export] public int         Height { get => height; set => height = Math.Max(1, value); }
-    [Export] public bool        MatchViewportSize   { get; set; }
-    [Export] public Color       ClearColor          { get; set; } = new(0f, 0f, 0f);
-             public SmGuiApp?   App;
-             public static bool IsPlayer => !Engine.IsEditorHint();
+    [Export] public int             Width  { get => width;  set => width  = Math.Max(1, value); }
+    [Export] public int             Height { get => height; set => height = Math.Max(1, value); }
+    [Export] public bool            MatchViewportSize   { get; set; }
+    [Export] public Color           ClearColor          { get; set; } = new(0f, 0f, 0f);
+             public SmGuiBackend    Backend => guiBackend!;
+             public SmGuiApp?       App;
+             public static bool     IsPlayer => !Engine.IsEditorHint();
+             IGuiAssets             Assets { get; set; } = new DefaultGuiAssets();
     
     private GodotOffscreenGuiBackend? guiBackend;
     private GodotOffscreenBatch?      batch;
@@ -28,19 +30,16 @@ public partial class SmGuiNode2D : Node2D
     private int                       height = 720;
 
 
-    public SmGuiBackend CreateBackend(IGuiAssets assets)
+    public override void _EnterTree()
     {
-        guiBackend       = new GodotOffscreenGuiBackend(assets);
+        guiBackend       = new GodotOffscreenGuiBackend(Assets);
         guiBackend.SetClientActions(new GodotClientAction(this));
         batch            = guiBackend.CreateBatch();
-        return guiBackend;
     }
     
     public override void _Ready()
     {
-        var config = new AppConfig();
-        var backend = CreateBackend(new DefaultGuiAssets());
-        App = new DefaultGuiApp(backend).WithSessions(config);
+        App = new DefaultGuiApp(guiBackend);
     }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.

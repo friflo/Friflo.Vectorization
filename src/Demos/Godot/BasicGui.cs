@@ -14,8 +14,7 @@ public partial class BasicGui : SmGuiNode2D
 	{
 		var config = new AppConfig();
 		client = IsPlayer ? SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto) : null;
-		var backend = CreateBackend(new DefaultGuiAssets());
-		App = new BasicGuiApp(backend).WithSessions(config);
+		App = new BasicGuiApp(Backend).WithSessions(config);
 	}
     
 	public override void _ExitTree()

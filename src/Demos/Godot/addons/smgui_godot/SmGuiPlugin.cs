@@ -9,15 +9,34 @@ internal partial class SmGuiPlugin : EditorPlugin
 	private readonly	CreateGuiScripts	createGuiScripts = new();
 	private				ScriptCreateDialog?	scriptCreateDialog;
 	private				Callable			onScriptCreatedCallable;
+	private				EditorDock?			dock;
 
 	public override void _EnterTree()
 	{
+		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_editor.tscn");
+		var dockContent = dockScene.Instantiate<Control>();
+
+		// Wrap the control in an EditorDock and register it with the editor.
+		dock                = new EditorDock();
+		dock.Title          = "SmGui";
+		dock.DefaultSlot    = EditorDock.DockSlot.LeftUl;
+		dock.AddChild(dockContent);
+		AddDock(dock);
+		
 		AddCreateGuiScripts();
 	}
 
 	public override void _ExitTree()
 	{
 		RemoveCreateGuiScripts();
+		
+		// Remove the dock and free its node tree on plugin unload.
+		if (dock != null)
+		{
+			RemoveDock(dock);
+			dock.QueueFree();
+			dock = null;
+		}
 	}
 	
 	

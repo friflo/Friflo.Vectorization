@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://b0e22qurbvqda"]
+
+[ext_resource type="Script" uid="uid://3ap8s63yklff" path="res://addons/smgui_godot/SmGuiNode2D.cs" id="1_2r3t3"]
+
+[node name="Control" type="Control" unique_id=905506162]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SmGuiNode2D" type="Node2D" parent="." unique_id=1755984392]
+script = ExtResource("1_2r3t3")
+metadata/_custom_type_script = "uid://3ap8s63yklff"
