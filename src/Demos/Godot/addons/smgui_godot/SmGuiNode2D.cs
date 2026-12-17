@@ -28,14 +28,26 @@ public partial class SmGuiNode2D : Node2D
     private Rid                       lastTextureRid;
     private int                       width  = 1280;
     private int                       height = 720;
-
-
-    public override void _EnterTree()
-    {
+    
+    public SmGuiNode2D() {
         guiBackend       = new GodotOffscreenGuiBackend(Assets);
         guiBackend.SetClientActions(new GodotClientAction(this));
         batch            = guiBackend.CreateBatch();
     }
+    
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) {
+            batch?.Dispose();
+            batch = null;
+            App?.Dispose();
+            App = null;
+            guiBackend?.Dispose();
+            guiBackend = null;
+        }
+        base.Dispose(disposing);
+    }
+
     
     public override void _Ready()
     {
@@ -105,12 +117,5 @@ public partial class SmGuiNode2D : Node2D
         }
         GodotInputMouse.UpdateInput(guiBackend, ev);
         GodotInputKeys.UpdateInput(guiBackend, ev);
-    }
-
-    public override void _ExitTree()
-    {
-        batch?.Dispose();
-        App?.Dispose();
-        guiBackend?.Dispose();
     }
 }
