@@ -1,12 +1,6 @@
 [gd_scene format=3 uid="uid://n6j7bppxcp7t"]
 
 [ext_resource type="Script" uid="uid://v4efhaipxg4s" path="res://MainScene.cs" id="1_0f027"]
-[ext_resource type="Script" uid="uid://btja7q4ye2f06" path="res://BasicGui.cs" id="3_d5x1h"]
 
 [node name="Node2D" type="Node2D" unique_id=1320227552]
 script = ExtResource("1_0f027")
-
-[node name="BasicGui" type="Node2D" parent="." unique_id=424705626]
-visible = false
-script = ExtResource("3_d5x1h")
-metadata/_custom_type_script = "uid://3ap8s63yklff"

@@ -7,7 +7,8 @@ using Godot;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Godot.Plugin;
 
-public class CreateGuiScripts
+
+internal class CreateGuiScripts
 {
 	private ScriptCreateDialog? scriptCreateDialog;
 	private Callable onScriptCreatedCallable;
@@ -25,7 +26,9 @@ public class CreateGuiScripts
 
 	internal void ExitTree()
 	{
-		if (scriptCreateDialog != null && scriptCreateDialog.IsConnected(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable))
+		if (scriptCreateDialog != null && GodotObject.IsInstanceValid(scriptCreateDialog)
+		                               && onScriptCreatedCallable.Target != null
+		                               && scriptCreateDialog.IsConnected(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable))
 		{
 			scriptCreateDialog.Disconnect(ScriptCreateDialog.SignalName.ScriptCreated, onScriptCreatedCallable);
 		}
