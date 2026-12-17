@@ -14,7 +14,7 @@ public partial class _CLASS_ : SmGuiNode2D
 	public override void _Ready()
 	{
 		var config = new AppConfig();
-		client = IsPlayer ? SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto) : null;
+		client = IsPlayer ? SmSignalingClient.Connect(config, new Uri("https://smgui.runasp.net/?app=godot-app"), AppIdType.Auto) : null;
 		var backend = CreateBackend(new DefaultGuiAssets());
 		App = new _CLASS_App(backend).WithSessions(config);
 	}

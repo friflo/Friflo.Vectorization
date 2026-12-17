@@ -32,8 +32,9 @@ public class CreateGuiScripts
 		scriptCreateDialog = null;
 	}
 
-	private void OnScriptCreated(Script? script)
+	private void OnScriptCreated(Script script)
 	{
+		// ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
 		if (script == null || string.IsNullOrEmpty(script.ResourcePath)) {
 			return;
 		}
