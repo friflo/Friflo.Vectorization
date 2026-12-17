@@ -8,7 +8,7 @@ namespace Friflo.SmGui.Godot;
 
 
 // backend:  https://github.com/godotengine/godot
-[Tool] 
+[Tool]
 [GlobalClass, Icon("res://addons/smgui_godot/icons/friflo-256x256.svg")]
 public partial class SmGuiNode2D : Node2D
 {
