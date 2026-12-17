@@ -9,10 +9,24 @@ internal partial class SmGuiPlugin : EditorPlugin
 	private readonly	CreateGuiScripts	createGuiScripts = new();
 	private				ScriptCreateDialog?	scriptCreateDialog;
 	private				Callable			onScriptCreatedCallable;
-	private				EditorDock?			dock;
 
 	public override void _EnterTree()
 	{
+		AddCreateGuiScripts();
+		CreateEditorDock();
+	}
+
+	public override void _ExitTree()
+	{
+		RemoveCreateGuiScripts();
+		RemoveEditorDock();
+	}
+	
+#region --- Create SmGui Editor Dock ---
+
+#if GODOT4_6_OR_GREATER
+	private				EditorDock?			dock;
+	private void CreateEditorDock() {
 		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_editor.tscn");
 		var dockContent = dockScene.Instantiate<Control>();
 
@@ -22,14 +36,9 @@ internal partial class SmGuiPlugin : EditorPlugin
 		dock.DefaultSlot    = EditorDock.DockSlot.LeftUl;
 		dock.AddChild(dockContent);
 		AddDock(dock);
-		
-		AddCreateGuiScripts();
 	}
-
-	public override void _ExitTree()
-	{
-		RemoveCreateGuiScripts();
-		
+	
+	private void RemoveEditorDock() {
 		// Remove the dock and free its node tree on plugin unload.
 		if (dock != null)
 		{
@@ -38,7 +47,16 @@ internal partial class SmGuiPlugin : EditorPlugin
 			dock = null;
 		}
 	}
+#else
+	private void CreateEditorDock() {
+	}
 	
+	private void RemoveEditorDock() {
+	}
+#endif
+
+
+#endregion
 	
 #region --- Create SmGui scripts via Plugin ---
 	private void AddCreateGuiScripts() {
