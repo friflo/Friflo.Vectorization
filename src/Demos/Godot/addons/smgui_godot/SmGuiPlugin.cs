@@ -1,19 +1,21 @@
 #if TOOLS
+
 using Godot;
-using System;
-using Friflo.SmGui.Godot;
+using Friflo.SmGui.Godot.Plugin;
 
 [Tool]
 public partial class SmGuiPlugin : EditorPlugin
 {
+	private readonly CreateGuiScripts createGuiScripts = new();
+
 	public override void _EnterTree()
 	{
-		// Initialization of the plugin goes here.
+		createGuiScripts.EnterTree();
 	}
 
 	public override void _ExitTree()
 	{
-		// Clean-up of the plugin goes here.
+		createGuiScripts.ExitTree();
 	}
 }
 #endif

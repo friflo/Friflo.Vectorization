@@ -1,9 +1,10 @@
 using Godot;
 using System;
-using Demos.BasicDraw;
 using Friflo.SmGui;
 using Friflo.SmGui.Godot;
 using Friflo.SmGui.WebRTC;
+using SmGui;
+
 
 [Tool]
 public partial class _CLASS_ : SmGuiNode2D
@@ -15,7 +16,7 @@ public partial class _CLASS_ : SmGuiNode2D
 		var config = new AppConfig();
 		client = IsPlayer ? SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto) : null;
 		var backend = CreateBackend(new DefaultGuiAssets());
-		App = new BasicDrawApp(backend).WithSessions(config);
+		App = new _CLASS_App(backend).WithSessions(config);
 	}
 	
 	public override void _ExitTree()
