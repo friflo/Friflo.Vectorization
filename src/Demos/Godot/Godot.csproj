@@ -13,7 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Apps\Apps.csproj" />
     <ProjectReference Include="..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj" />
-    <ProjectReference Include="..\..\Backends\Friflo.SmGui.Godot\Friflo.SmGui.Godot.csproj" />
     <ProjectReference Include="..\..\Friflo.SmGui.WebRTC\Friflo.SmGui.WebRTC.csproj" />
   </ItemGroup>
 </Project>

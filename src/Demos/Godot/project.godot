@@ -26,6 +26,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="Godot"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/smgui_godot/plugin.cfg")
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

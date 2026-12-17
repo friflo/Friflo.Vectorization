@@ -8,6 +8,8 @@ namespace Friflo.SmGui.Godot;
 
 
 // backend:  https://github.com/godotengine/godot
+[Tool]
+[GlobalClass]
 public partial class SmGuiOffscreen2D : Node2D
 {
     [Export] public int         Width  { get => width;  set => width  = Math.Max(1, value); }

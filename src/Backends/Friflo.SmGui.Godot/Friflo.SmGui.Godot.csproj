@@ -77,4 +77,8 @@
     <None Remove="*.csproj.lscache" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Godot\" />
+  </ItemGroup>
+
 </Project>
