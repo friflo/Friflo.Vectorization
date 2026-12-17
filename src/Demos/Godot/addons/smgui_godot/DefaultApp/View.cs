@@ -21,9 +21,10 @@ public sealed class DefaultGuiView : GuiView
         {
             gui.Label("Setup your custom GUI", Color32.Teal);
             gui.Label("Node > Extend Script ...");
+            gui.Label("  Language: C#");
             gui.Label("  Template: SmGuiNade2D: Basic Gui");
-            gui.Label("  Path: res://TestGui.cs");
-            gui.Label("  Click: Create");
+            gui.Label("  Path:     res://TestGui.cs");
+            gui.Label("     Click: Create");
         }
         
         using (gui.BeginWindow("Performance", new(900, 100), new(400, 600))) {
