@@ -37,18 +37,11 @@ public partial class SmGuiNode2D : Node2D
         batch = Backend.CreateBatch();
     }
     
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing) {
-            batch?.Dispose();
-            batch = null;
-            App?.Dispose();
-            App = null;
-            guiBackend = null;
-        }
-        base.Dispose(disposing);
+    public override void _ExitTree() {
+        batch?.Dispose();
+        batch = null;
+        guiBackend = null;
     }
-
     
     public override void _Ready() {
         App ??= new DefaultGuiApp(Backend);
