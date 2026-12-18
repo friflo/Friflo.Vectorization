@@ -9,7 +9,7 @@ using Godot;
 namespace Friflo.SmGui.Godot;
 
 
-public sealed class GodotOffscreenGuiBackend : SmGuiBackend
+public sealed class GodotGuiBackend : SmGuiBackend
 {
     public   readonly   RenderingDevice rd;
     public              bool            IsDisposed => isDisposed;
@@ -21,7 +21,7 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
     internal            Rid             linearSampler;
     internal            Rid             nearestSampler;
 
-    public GodotOffscreenGuiBackend(IGuiAssets assets) : base(assets)
+    public GodotGuiBackend(IGuiAssets assets) : base(assets)
     {
         rd                      = RenderingServer.GetRenderingDevice();
         vertexFormat            = GodotOffscreenPipeline.CreateVertexFormat(rd);
@@ -57,9 +57,9 @@ public sealed class GodotOffscreenGuiBackend : SmGuiBackend
         base.Dispose();
     }
 
-    public GodotOffscreenBatch CreateBatch(int maxVertices = 60_000)
+    public GodotBatch CreateBatch(int maxVertices = 60_000)
     {
-        var batch = new GodotOffscreenBatch(this, maxVertices) { UiType = UiType.NativeGui };
+        var batch = new GodotBatch(this, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }

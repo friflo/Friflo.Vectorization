@@ -23,7 +23,7 @@ internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
 
     public   override   Memory<T>       Memory => memory;
 
-    public GodotOffscreenBuffer(GodotOffscreenGuiBackend backend, int length, bool isVertexBuffer)
+    public GodotOffscreenBuffer(GodotGuiBackend backend, int length, bool isVertexBuffer)
     {
         var byteSize    = (uint)(length * Unsafe.SizeOf<T>());
         rd              = backend.rd;

@@ -15,22 +15,22 @@ namespace Friflo.SmGui.Godot;
 [GlobalClass, Icon("res://addons/smgui_godot/icons/friflo.svg")]
 public partial class SmGuiNode2D : Node2D
 {
-    [Export] public int                         Width  { get => width;  set => width  = Math.Max(1, value); }
-    [Export] public int                         Height { get => height; set => height = Math.Max(1, value); }
-    [Export] public bool                        MatchViewportSize   { get; set; }
-    [Export] public Color                       ClearColor          { get; set; } = new(0f, 0f, 0f);
-             public GodotOffscreenGuiBackend    Backend { get => guiBackend ??= SharedBackend.Instance; 
-                                                          set => guiBackend = value; }
-             public SmGuiApp?       App;
-             public static bool     IsPlayer => !Engine.IsEditorHint();
+    [Export] public int                 Width  { get => width;  set => width  = Math.Max(1, value); }
+    [Export] public int                 Height { get => height; set => height = Math.Max(1, value); }
+    [Export] public bool                MatchViewportSize   { get; set; }
+    [Export] public Color               ClearColor          { get; set; } = new(0f, 0f, 0f);
+             public GodotGuiBackend     Backend { get => guiBackend ??= SharedBackend.Instance; 
+                                                  set => guiBackend = value; }
+             public SmGuiApp?           App;
+             public static bool         IsPlayer => !Engine.IsEditorHint();
     
-    private GodotOffscreenGuiBackend? guiBackend;
-    private GodotOffscreenBatch?      batch;
-    private int                       lastWidth;
-    private int                       lastHeight;
-    private Rid                       lastTextureRid;
-    private int                       width  = 1280;
-    private int                       height = 720;
+    private         GodotGuiBackend?    guiBackend;
+    private         GodotBatch?         batch;
+    private         int                 lastWidth;
+    private         int                 lastHeight;
+    private         Rid                 lastTextureRid;
+    private         int                 width  = 1280;
+    private         int                 height = 720;
     
     public override void _EnterTree() {
         Backend.SetClientActions(new GodotClientAction(this));

@@ -17,7 +17,7 @@ using Generic   = System.Collections.Generic;
 namespace Friflo.SmGui.Godot;
 
 
-public sealed class GodotOffscreenBatch : SmBatch
+public sealed class GodotBatch : SmBatch
 {
     public              Rid             TextureRid      => colorTexture;
     public              Texture2Drd?    OutputTexture   => outputTexture;
@@ -36,7 +36,7 @@ public sealed class GodotOffscreenBatch : SmBatch
     private             int             targetWidth;
     private             int             targetHeight;
 
-    internal GodotOffscreenBatch(GodotOffscreenGuiBackend backend, int maxVertices)
+    internal GodotBatch(GodotGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
     {
         rd              = backend.rd;

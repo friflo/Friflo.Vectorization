@@ -7,6 +7,6 @@ public partial class SmGuiAutoload : SharedBackend
 {
     public override void _EnterTree() {
         PlayerInstance?.Dispose();
-        PlayerInstance = new GodotOffscreenGuiBackend(new DefaultGuiAssets());
+        PlayerInstance = new GodotGuiBackend(new DefaultGuiAssets());
     }
 }
