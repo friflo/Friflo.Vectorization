@@ -1,6 +1,8 @@
 ﻿using System;
 using Godot;
 
+// ReSharper disable MemberCanBePrivate.Global
+// ReSharper disable AutoPropertyCanBeMadeGetOnly.Global
 // ReSharper disable MemberCanBeProtected.Global
 // ReSharper disable InconsistentNaming
 // ReSharper disable CheckNamespace
@@ -18,8 +20,8 @@ public partial class SmGuiNode2D : Node2D
     [Export] public Color           ClearColor          { get; set; } = new(0f, 0f, 0f);
              public SmGuiBackend    Backend => guiBackend!;
              public SmGuiApp?       App;
+             public IGuiAssets      Assets { get; set; } = new DefaultGuiAssets();
              public static bool     IsPlayer => !Engine.IsEditorHint();
-             IGuiAssets             Assets { get; set; } = new DefaultGuiAssets();
     
     private GodotOffscreenGuiBackend? guiBackend;
     private GodotOffscreenBatch?      batch;
