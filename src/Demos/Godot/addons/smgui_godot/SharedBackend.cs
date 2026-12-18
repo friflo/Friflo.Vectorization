@@ -47,11 +47,16 @@ public partial class SharedBackend : Node
     public override void _Notification(int what)
     {
         if (what == NotificationWMCloseRequest) {
-            PlayerInstance?.Dispose();
+            Shutdown();
         }
     }
 
     public override void _ExitTree() {
+        Shutdown();
+    }
+    
+    protected static void Shutdown()
+    {
         PlayerInstance?.Dispose();
         PlayerInstance = null;
     }
