@@ -17,7 +17,11 @@ internal partial class SmGuiPlugin : EditorPlugin
 	public override void _EnterTree()
 	{
 		AddCreateGuiScripts();
-		dock.CreateEditorDock(this);
+#if GODOT4_6_OR_GREATER
+		dock.CreateEditorDock(this, EditorDock.DockSlot.LeftUr);
+#else
+		dock.CreateEditorDock(this, DockSlot.LeftUr);
+#endif
 	}
 
 	public override void _ExitTree()

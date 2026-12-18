@@ -10,7 +10,7 @@ internal class SmGuiDock
 #if GODOT4_6_OR_GREATER
     private EditorDock? dock;
 
-    internal void CreateEditorDock(EditorPlugin plugin)
+    internal void CreateEditorDock(EditorPlugin plugin, EditorDock.DockSlot slot)
     {
         var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_dock.tscn");
         var dockContent = dockScene.Instantiate<Control>();
@@ -18,7 +18,7 @@ internal class SmGuiDock
         // Wrap the control in an EditorDock and register it with the editor.
         dock                = new EditorDock();
         dock.Title          = "SmGui";
-        dock.DefaultSlot    = EditorDock.DockSlot.LeftUl;
+        dock.DefaultSlot    = slot;
         dock.AddChild(dockContent);
         plugin.AddDock(dock);
     }
@@ -36,13 +36,13 @@ internal class SmGuiDock
 #else
 	private Control? dock;
 	
-	internal void CreateEditorDock(EditorPlugin plugin)
+	internal void CreateEditorDock(EditorPlugin plugin, EditorPlugin.DockSlot slot)
 	{
 		// Load the dock scene and register its root Control directly.
 		var dockScene   = GD.Load<PackedScene>("res://addons/smgui_godot/smgui_dock.tscn");
 		dock            = dockScene.Instantiate<Control>();
 		dock.Name       = "SmGui";
-		plugin.AddControlToDock(EditorPlugin.DockSlot.LeftUl, dock);
+		plugin.AddControlToDock(slot, dock);
 	}
 	
 	internal void RemoveEditorDock(EditorPlugin plugin)
