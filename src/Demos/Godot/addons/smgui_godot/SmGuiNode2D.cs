@@ -1,6 +1,7 @@
 ﻿using System;
 using Godot;
 
+// ReSharper disable MergeIntoPattern
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable AutoPropertyCanBeMadeGetOnly.Global
 // ReSharper disable MemberCanBeProtected.Global
@@ -14,13 +15,13 @@ namespace Friflo.SmGui.Godot;
 [GlobalClass, Icon("res://addons/smgui_godot/icons/friflo.svg")]
 public partial class SmGuiNode2D : Node2D
 {
-    [Export] public int             Width  { get => width;  set => width  = Math.Max(1, value); }
-    [Export] public int             Height { get => height; set => height = Math.Max(1, value); }
-    [Export] public bool            MatchViewportSize   { get; set; }
-    [Export] public Color           ClearColor          { get; set; } = new(0f, 0f, 0f);
-             public SmGuiBackend    Backend => guiBackend!;
+    [Export] public int                         Width  { get => width;  set => width  = Math.Max(1, value); }
+    [Export] public int                         Height { get => height; set => height = Math.Max(1, value); }
+    [Export] public bool                        MatchViewportSize   { get; set; }
+    [Export] public Color                       ClearColor          { get; set; } = new(0f, 0f, 0f);
+             public GodotOffscreenGuiBackend    Backend { get => guiBackend ??= SharedBackend.Instance; 
+                                                          set => guiBackend = value; }
              public SmGuiApp?       App;
-             public IGuiAssets      Assets { get; set; } = new DefaultGuiAssets();
              public static bool     IsPlayer => !Engine.IsEditorHint();
     
     private GodotOffscreenGuiBackend? guiBackend;
@@ -31,10 +32,9 @@ public partial class SmGuiNode2D : Node2D
     private int                       width  = 1280;
     private int                       height = 720;
     
-    public SmGuiNode2D() {
-        guiBackend       = new GodotOffscreenGuiBackend(Assets);
-        guiBackend.SetClientActions(new GodotClientAction(this));
-        batch            = guiBackend.CreateBatch();
+    public override void _EnterTree() {
+        Backend.SetClientActions(new GodotClientAction(this));
+        batch = Backend.CreateBatch();
     }
     
     protected override void Dispose(bool disposing)
@@ -44,7 +44,6 @@ public partial class SmGuiNode2D : Node2D
             batch = null;
             App?.Dispose();
             App = null;
-            guiBackend?.Dispose();
             guiBackend = null;
         }
         base.Dispose(disposing);
@@ -53,7 +52,7 @@ public partial class SmGuiNode2D : Node2D
     
     public override void _Ready()
     {
-        App = new DefaultGuiApp(guiBackend);
+        App = new DefaultGuiApp(Backend);
     }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -71,15 +70,16 @@ public partial class SmGuiNode2D : Node2D
             renderHeight = (int)viewportSize.Y;
         }
 
-        if (guiBackend != null && batch != null) {
-            guiBackend.NewFrame();
+        var backend = guiBackend;
+        if (backend != null && !backend.IsDisposed && batch != null) {
+            backend.NewFrame();
             App?.RenderApp(batch, renderWidth, renderHeight);
             
             batch.DrawCommandList(renderWidth, renderHeight, ClearColor);
             
             UpdateCanvasOutput(renderWidth, renderHeight);
             if (!Engine.IsEditorHint()) {
-                GodotInputMouse.SetMouseCursor(guiBackend);
+                GodotInputMouse.SetMouseCursor(backend);
             }
         }
     }

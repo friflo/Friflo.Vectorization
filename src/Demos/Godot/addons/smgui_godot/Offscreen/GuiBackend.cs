@@ -12,6 +12,8 @@ namespace Friflo.SmGui.Godot;
 public sealed class GodotOffscreenGuiBackend : SmGuiBackend
 {
     public   readonly   RenderingDevice rd;
+    public              bool            IsDisposed => isDisposed;
+
     internal readonly   Rid             shaderRid;
     internal readonly   long            vertexFormat;
     internal readonly   Rid             pipelineRid;

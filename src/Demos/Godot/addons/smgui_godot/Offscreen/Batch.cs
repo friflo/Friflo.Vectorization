@@ -208,11 +208,11 @@ public sealed class GodotOffscreenBatch : SmBatch
 
     public override void Dispose()
     {
-        foreach (var cachedRid in uniformSetCache.Values) {
+        /* foreach (var cachedRid in uniformSetCache.Values) {
             if (cachedRid.IsValid) {
                 rd.FreeRid(cachedRid);
             }
-        }
+        } */
         uniformSetCache.Clear();
 
         FreeOffscreenTarget();
