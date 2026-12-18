@@ -50,9 +50,8 @@ public partial class SmGuiNode2D : Node2D
     }
 
     
-    public override void _Ready()
-    {
-        App = new DefaultGuiApp(Backend);
+    public override void _Ready() {
+        App ??= new DefaultGuiApp(Backend);
     }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.
