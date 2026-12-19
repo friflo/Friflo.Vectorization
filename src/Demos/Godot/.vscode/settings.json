@@ -1,0 +1,21 @@
+{
+    "editor.wordWrap": "off",
+    "[markdown]": {
+        "editor.wordWrap": "off",
+    },
+	"files.exclude": {
+        "**/.vs": true,
+        "**/.idea": true,
+        "**/*.user": true,
+        ".editorconfig": true,
+
+        // C#
+        "global.json": true,
+        "**/*.DotSettings": true,
+        "*.sln": true,
+
+        // Godot
+        "**/*.cs.uid": true,
+        "**/*.svg.import": true,
+    }
+}
