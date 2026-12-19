@@ -11,9 +11,54 @@ using Godot.Collections;
 namespace Friflo.SmGui.Godot;
 
 
-internal static class GodotOffscreenPipeline
+internal sealed class GodotGuiPipeline
 {
-    internal static long CreateVertexFormat(RenderingDevice device)
+    public              bool            IsDisposed => isDisposed;
+    private             bool            isDisposed;
+
+    internal readonly   RenderingDevice rd;
+    internal readonly   Rid             shaderRid;
+    internal readonly   long            vertexFormat;
+    internal readonly   Rid             pipelineRid;
+    internal            Rid             linearSampler;
+    internal            Rid             nearestSampler;
+    
+    internal GodotGuiPipeline() {
+        rd                      = RenderingServer.GetRenderingDevice();
+        vertexFormat            = GodotGuiPipeline.CreateVertexFormat(rd);
+        var framebufferFormat   = GodotGuiPipeline.CreateFramebufferFormat(rd);
+        shaderRid               = GodotGuiPipeline.CreateShaderProgram(rd);
+        pipelineRid             = GodotGuiPipeline.CreatePipeline(rd, shaderRid, framebufferFormat, vertexFormat);
+        
+        linearSampler           = GodotGuiPipeline.CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
+        nearestSampler          = GodotGuiPipeline.CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
+    }
+    
+    internal void Dispose()
+    {
+        if (isDisposed) {
+            return;
+        }
+        isDisposed = true;
+        if (linearSampler.IsValid) {
+            rd.FreeRid(linearSampler);
+            linearSampler = default;
+        }
+        if (nearestSampler.IsValid) {
+            rd.FreeRid(nearestSampler);
+            nearestSampler = default;
+        }
+        if (pipelineRid.IsValid) {
+            rd.FreeRid(pipelineRid);
+        }
+        if (shaderRid.IsValid) {
+            rd.FreeRid(shaderRid);
+        }
+    } 
+    
+        
+        
+    private static long CreateVertexFormat(RenderingDevice device)
     {
         // Vertex2D layout: position (vec2), uv (vec2), color (uint32 RGBA8) on binding 0.
         var stride = (uint)Unsafe.SizeOf<Vertex2D>();
@@ -31,7 +76,7 @@ internal static class GodotOffscreenPipeline
     }
 
     
-    internal static long CreateFramebufferFormat(RenderingDevice device)
+    private static long CreateFramebufferFormat(RenderingDevice device)
     {
         var colorFormat = new RDAttachmentFormat {
             Format      = RenderingDevice.DataFormat.R8G8B8A8Unorm,
@@ -42,7 +87,7 @@ internal static class GodotOffscreenPipeline
     }
 
     
-    internal static Rid CreateShaderProgram(RenderingDevice device)
+    private static Rid CreateShaderProgram(RenderingDevice device)
     {
         var source = new RDShaderSource {
             SourceVertex = @"
@@ -84,7 +129,7 @@ void main() {
     }
     
     
-    internal static Rid CreatePipeline(RenderingDevice device, Rid shader, long fbFormat, long vFormat)
+    private static Rid CreatePipeline(RenderingDevice device, Rid shader, long fbFormat, long vFormat)
     {
         if (!shader.IsValid || fbFormat < 0 || vFormat < 0) {
             return default;
@@ -119,7 +164,7 @@ void main() {
             0);
     }
     
-    internal static Rid CreateSampler(RenderingDevice device, RenderingDevice.SamplerFilter filter)
+    private static Rid CreateSampler(RenderingDevice device, RenderingDevice.SamplerFilter filter)
     {
         var state = new RDSamplerState {
             MinFilter = filter,

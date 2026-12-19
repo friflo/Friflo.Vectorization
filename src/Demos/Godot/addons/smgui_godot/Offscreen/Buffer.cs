@@ -25,8 +25,9 @@ internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
 
     public GodotOffscreenBuffer(GodotGuiBackend backend, int length, bool isVertexBuffer)
     {
+        var pipeline    = backend.pipeline;
         var byteSize    = (uint)(length * Unsafe.SizeOf<T>());
-        rd              = backend.rd;
+        rd              = pipeline.rd;
         
         if (isVertexBuffer) {
             var vertices    = new T[length];
@@ -40,7 +41,7 @@ internal sealed class GodotOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
             // Provide one buffer entry per vertex attribute for Godot 4.5 compatibility.
             var buffers     = new Array<Rid> { bufferRid, bufferRid, bufferRid };
 #endif
-            arrayRid        = rd.VertexArrayCreate((uint)length, backend.vertexFormat, buffers);
+            arrayRid        = rd.VertexArrayCreate((uint)length, pipeline.vertexFormat, buffers);
         } else {
             var indices     = new T[length];
             var bytes       = MemoryMarshal.AsBytes(indices);

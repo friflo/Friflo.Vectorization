@@ -39,11 +39,12 @@ public sealed class GodotBatch : SmBatch
     internal GodotBatch(GodotGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
     {
-        rd              = backend.rd;
-        shaderRid       = backend.shaderRid;
-        linearSampler   = backend.linearSampler;
-        nearestSampler  = backend.nearestSampler;
-        pipelineRid     = backend.pipelineRid;
+        var pipeline    = backend.pipeline;
+        rd              = pipeline.rd;
+        shaderRid       = pipeline.shaderRid;
+        linearSampler   = pipeline.linearSampler;
+        nearestSampler  = pipeline.nearestSampler;
+        pipelineRid     = pipeline.pipelineRid;
     }
 
     protected override void InitBatch() { }
