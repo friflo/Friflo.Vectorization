@@ -28,6 +28,10 @@ internal partial class CreateGuiScripts : GodotObject
 		if (string.IsNullOrEmpty(scriptDir) || string.IsNullOrEmpty(name))
 			return;
 
+		var baseClass = TryGetCSharpBaseClass(globalScriptPath);
+		if (baseClass != nameof(SmGuiControl)) { // or match against your expected template base class
+			return;
+		}
 		var targetDir = Path.Combine(scriptDir, name);
 		Directory.CreateDirectory(targetDir);
 
@@ -37,6 +41,20 @@ internal partial class CreateGuiScripts : GodotObject
 		WriteTemplateFile(Path.Combine(targetDir, "View.cs"), view);
 
 		EditorInterface.Singleton.GetResourceFilesystem().Scan();
+	}
+
+	private static string? TryGetCSharpBaseClass(string filePath)
+	{
+		if (!File.Exists(filePath))
+			return null;
+
+		var content = File.ReadAllText(filePath);
+		// Match the first base type after ':' in a class declaration.
+		var match = System.Text.RegularExpressions.Regex.Match(
+			content,
+			@"\bclass\s+\w+\s*:\s*([A-Za-z_][\w.]*)"
+		);
+		return match.Success ? match.Groups[1].Value : null;
 	}
 
 	private static void WriteTemplateFile(string path, string comment)
