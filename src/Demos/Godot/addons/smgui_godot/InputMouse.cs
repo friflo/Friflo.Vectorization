@@ -3,8 +3,10 @@
 
 using Godot;
 using CursorShape = Godot.DisplayServer.CursorShape;
-using Vector2 = System.Numerics.Vector2;
+using Vector2   = System.Numerics.Vector2;
+using GdVector2 = Godot.Vector2;
 
+// ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable MergeIntoPattern
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable CheckNamespace
@@ -13,18 +15,25 @@ namespace Friflo.SmGui.Godot;
 
 public sealed class GodotInputMouse
 {
+    private readonly SmGuiControl control;
+    
+    public GodotInputMouse(SmGuiControl control) {
+        this.control = control;
+    }
+        
     public void UpdateInput(SmGuiBackend? backend, InputEvent ev)
     {
         if (backend == null) return;
         
-        // --- mouse events
         if (ev is InputEventMouseMotion mouseMotion) {
-            backend.AddMousePositionState(mouseMotion.Position.X, mouseMotion.Position.Y);
+            var mousePos = GetMousePos(mouseMotion.Position);
+            backend.AddMousePositionState(mousePos.X, mousePos.Y);
             return;
         }
         if (ev is InputEventMouseButton mouseButton) {
-            var mousePos = new Vector2(mouseButton.Position.X, mouseButton.Position.Y);
+
             if (TryMapMouseButton(mouseButton.ButtonIndex, out var smButton)) {
+                var mousePos = GetMousePos(mouseButton.Position);
                 var action = mouseButton.Pressed ? SmEventType.MouseButtonDown : SmEventType.MouseButtonUp;
                 backend.AddEvent(new SmEvent(action, smButton, mousePos));
                 return;
@@ -43,6 +52,11 @@ public sealed class GodotInputMouse
             }
             backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel });
         }
+    }
+    
+    private Vector2 GetMousePos(GdVector2 mousePos) {
+        var controlPos = control.Position;
+        return new Vector2(mousePos.X - controlPos.X, mousePos.Y - controlPos.Y);
     }
 
     private static bool TryMapMouseButton(MouseButton buttonIndex, out SmMouseButton smButton)

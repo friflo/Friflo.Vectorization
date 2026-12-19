@@ -15,7 +15,7 @@ internal partial class SmGuiCanvas2D : Node2D
     private 			GodotCanvasBatch?	batch;
 #pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
     public				SmGuiApp?           App;
-    private readonly    GodotInputMouse     inputMouse = new();
+    private readonly    GodotInputMouse     inputMouse = null!;
     
     public SmGuiBackend CreateBackend(IGuiAssets assets)
 	{

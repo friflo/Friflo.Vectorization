@@ -35,9 +35,11 @@ public partial class SmGuiControl : Control
     private             int                 lastWidth;
     private             int                 lastHeight;
     private             Rid                 lastTextureRid;
-    private readonly    GodotInputMouse     inputMouse = new();
+    private readonly    GodotInputMouse     inputMouse;
     
-    public SmGuiControl() { }
+    public SmGuiControl() {
+        inputMouse = new GodotInputMouse(this);
+    }
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
