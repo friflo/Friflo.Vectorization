@@ -17,11 +17,10 @@ internal partial class SmGuiPlugin : EditorPlugin
 	private readonly	SmGuiDock			dock				= new();
 	private				ScriptCreateDialog?	scriptCreateDialog;
 	private				Callable			onScriptCreatedCallable;
-	internal static		GodotGuiBackend?    editorBackend;
+	internal static		GodotGuiPipeline?   editorPipeline;
 
 	private SmGuiPlugin() {
-		editorBackend = new GodotGuiBackend(new DefaultGuiAssets());
-		editorBackend.SetClientActions(new GodotClientAction(this));
+		editorPipeline = new GodotGuiPipeline();
 	}
 
 	public override void _EnterTree()
@@ -38,8 +37,8 @@ internal partial class SmGuiPlugin : EditorPlugin
 	{
 		RemoveCreateGuiScripts();
 		dock.RemoveEditorDock(this);
-		editorBackend?.Dispose();
-		editorBackend = null;
+		editorPipeline?.Dispose();
+		editorPipeline = null;
 	}
 	
 	

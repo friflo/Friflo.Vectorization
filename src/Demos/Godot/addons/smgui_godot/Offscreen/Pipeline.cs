@@ -11,7 +11,7 @@ using Godot.Collections;
 namespace Friflo.SmGui.Godot;
 
 
-internal sealed class GodotGuiPipeline
+public sealed class GodotGuiPipeline
 {
     public              bool            IsDisposed => isDisposed;
     private             bool            isDisposed;
@@ -25,13 +25,13 @@ internal sealed class GodotGuiPipeline
     
     internal GodotGuiPipeline() {
         rd                      = RenderingServer.GetRenderingDevice();
-        vertexFormat            = GodotGuiPipeline.CreateVertexFormat(rd);
-        var framebufferFormat   = GodotGuiPipeline.CreateFramebufferFormat(rd);
-        shaderRid               = GodotGuiPipeline.CreateShaderProgram(rd);
-        pipelineRid             = GodotGuiPipeline.CreatePipeline(rd, shaderRid, framebufferFormat, vertexFormat);
+        vertexFormat            = CreateVertexFormat(rd);
+        var framebufferFormat   = CreateFramebufferFormat(rd);
+        shaderRid               = CreateShaderProgram(rd);
+        pipelineRid             = CreatePipeline(rd, shaderRid, framebufferFormat, vertexFormat);
         
-        linearSampler           = GodotGuiPipeline.CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
-        nearestSampler          = GodotGuiPipeline.CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
+        linearSampler           = CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
+        nearestSampler          = CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
     }
     
     internal void Dispose()

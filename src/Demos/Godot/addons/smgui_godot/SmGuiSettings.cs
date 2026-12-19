@@ -22,25 +22,20 @@ namespace Friflo.SmGui.Godot;
 public partial class SmGuiSettings : Node
 {
     /// <summary> Is disposed on <see cref="Node.NotificationWMCloseRequest"/></summary>
-    protected GodotGuiBackend?    PlayerBackend { get; set => field = SetClientActions(value); }
+    protected GodotGuiPipeline?     GuiPipeline { get; set; }
     
-    private static SmGuiSettings? Singleton;
+    private static SmGuiSettings?   Singleton;
     
     protected SmGuiSettings() {
         Singleton = this;
     }
     
-    private GodotGuiBackend? SetClientActions(GodotGuiBackend? value) {
-        value?.SetClientActions(new GodotClientAction(this));
-        return value;
-    }
-
     private const string Msg = "SmGuiSettings not initialized. See: SmGuiSettings";
 
-    internal static GodotGuiBackend GetBackend()
+    internal static GodotGuiPipeline GetPipeline()
     {
         var shared = Singleton ??= new SmGuiSettings(); //  throw new InvalidOperationException(Msg);
-        return shared.PlayerBackend ??= new GodotGuiBackend(new DefaultGuiAssets());
+        return shared.GuiPipeline ??= new GodotGuiPipeline();
     }
     
     public override void _Notification(int what)
@@ -56,7 +51,7 @@ public partial class SmGuiSettings : Node
     
     protected void ShutdownBackend()
     {
-        PlayerBackend?.Dispose();
-        PlayerBackend = null;
+        GuiPipeline?.Dispose();
+        GuiPipeline = null;
     }
 }

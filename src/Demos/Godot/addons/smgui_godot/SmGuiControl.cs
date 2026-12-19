@@ -19,7 +19,7 @@ public partial class SmGuiControl : Control
 {
     [Export] public Color               ClearColor          { get; set; } = new(0f, 0f, 0f);
              public GodotGuiBackend     Backend {
-                                            get => guiBackend ??= SmGuiSettings.GetBackend();
+                                            get => guiBackend ??= new GodotGuiBackend(new DefaultGuiAssets(), SmGuiSettings.GetPipeline());
                                             set => guiBackend = value;
                                         }
              public SmGuiApp?           App {
@@ -47,6 +47,8 @@ public partial class SmGuiControl : Control
             App = null;
             batch?.Dispose();
             batch = null;
+            guiBackend?.Dispose();
+            guiBackend = null;
         }
         base.Dispose(disposing);
     }
@@ -61,7 +63,7 @@ public partial class SmGuiControl : Control
         int renderHeight = (int)size.Y;
 
         var backend = Backend;
-        if (!backend.IsDisposed)
+        if (!backend.pipeline.IsDisposed)
         {
             batch ??= Backend.CreateBatch();
             backend.NewFrame();

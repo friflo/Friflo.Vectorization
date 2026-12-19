@@ -10,13 +10,12 @@ namespace Friflo.SmGui.Godot;
 
 public sealed class GodotGuiBackend : SmGuiBackend
 {
-    public      bool                IsDisposed => isDisposed;
-    private     bool                isDisposed;
-    internal    GodotGuiPipeline    pipeline;
+    private             bool                isDisposed;
+    internal readonly   GodotGuiPipeline    pipeline;
 
-    public GodotGuiBackend(IGuiAssets assets) : base(assets)
+    public GodotGuiBackend(IGuiAssets assets, GodotGuiPipeline pipeline) : base(assets)
     {
-        pipeline = new GodotGuiPipeline();
+        this.pipeline = pipeline;
     }
 
     public override void Dispose()
@@ -24,7 +23,6 @@ public sealed class GodotGuiBackend : SmGuiBackend
         if (isDisposed) {
             return;
         }
-        pipeline.Dispose();
         isDisposed = true;
         base.Dispose();
     }

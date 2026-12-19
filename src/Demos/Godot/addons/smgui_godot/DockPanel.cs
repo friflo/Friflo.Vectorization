@@ -1,3 +1,4 @@
+using Friflo.SmGui;
 using Godot;
 using Friflo.SmGui.Godot;
 
@@ -7,7 +8,7 @@ public partial class DockPanel : PanelContainer
 	public override void _Ready()
 	{
 		var control = (SmGuiControl)FindChild("SmGui");
-		control.Backend = SmGuiPlugin.editorBackend!;
+		control.Backend = new GodotGuiBackend(new DefaultGuiAssets(), SmGuiPlugin.editorPipeline!);
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
