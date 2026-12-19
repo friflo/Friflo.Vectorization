@@ -1,5 +1,4 @@
-﻿using System;
-using Godot;
+﻿using Godot;
 
 // ReSharper disable EmptyConstructor
 // ReSharper disable ReplaceWithFieldKeyword
@@ -16,7 +15,7 @@ namespace Friflo.SmGui.Godot;
 // backend:  https://github.com/godotengine/godot
 [Tool]
 [GlobalClass, Icon("res://addons/smgui_godot/icons/friflo.svg")]
-public partial class SmGuiNode2D : Control
+public partial class SmGuiControl : Control
 {
     [Export] public Color               ClearColor          { get; set; } = new(0f, 0f, 0f);
              public GodotGuiBackend     Backend {
@@ -40,7 +39,7 @@ public partial class SmGuiNode2D : Control
     private             int                 height = 720;
     private readonly    GodotInputMouse     inputMouse = new();
     
-    public SmGuiNode2D() { }
+    public SmGuiControl() { }
 
     protected override void Dispose(bool disposing) {
         if (disposing) {

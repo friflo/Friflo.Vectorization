@@ -6,7 +6,7 @@ using Friflo.SmGui.Godot;
 using Friflo.SmGui.WebRTC;
 
 [Tool]
-public partial class BasicGui : SmGuiNode2D
+public partial class BasicGui : SmGuiControl
 {
 	private SmSignalingClient? client;
 	
