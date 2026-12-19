@@ -19,7 +19,6 @@ internal partial class SmGuiCanvas2D : Node2D
     public SmGuiBackend CreateBackend(IGuiAssets assets)
 	{
 		guiBackend       = new GodotCanvasBackend(assets);
-		guiBackend.SetClientActions(new GodotClientAction(this));
 		batch            = guiBackend.CreateBatch();
 		return guiBackend;
 	}

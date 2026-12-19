@@ -11,17 +11,19 @@ public partial class _CLASS_ : SmGuiNode2D
 {
 	private SmSignalingClient? client;
 		
-	public override void _Ready()
+	public _CLASS_()
 	{
 		var config = new AppConfig();
 		client = IsPlayer ? SmSignalingClient.Connect(config, new Uri("https://smgui.runasp.net/?app=godot-app"), AppIdType.Auto) : null;
 		App = new _CLASS_App(Backend).WithSessions(config);
 	}
 	
-	public override void _ExitTree()
+	protected override void Dispose(bool disposing)
 	{
-		base._ExitTree();
-		client?.Close();
-		client = null;
+		if (disposing) {
+			client?.Close();
+			client = null;
+		}
+		base.Dispose(disposing);
 	}
 }

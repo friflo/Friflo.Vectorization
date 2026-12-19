@@ -1,6 +1,9 @@
 ﻿using System;
 using Godot;
 
+// ReSharper disable EmptyConstructor
+// ReSharper disable ReplaceWithFieldKeyword
+// ReSharper disable ConvertToAutoProperty
 // ReSharper disable MergeIntoPattern
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable AutoPropertyCanBeMadeGetOnly.Global
@@ -19,32 +22,34 @@ public partial class SmGuiNode2D : Node2D
     [Export] public int                 Height { get => height; set => height = Math.Max(1, value); }
     [Export] public bool                MatchViewportSize   { get; set; }
     [Export] public Color               ClearColor          { get; set; } = new(0f, 0f, 0f);
-             public GodotGuiBackend     Backend { get => guiBackend ??= SharedBackend.Instance; 
-                                                  set => guiBackend = value; }
-             public SmGuiApp?           App;
+             public GodotGuiBackend     Backend {
+                                            get => guiBackend ??= SmGuiSettings.Instance;
+                                            set => guiBackend = value;
+                                        }
+             public SmGuiApp?           App {
+                                            get => app; 
+                                            set { app = value; appAssigned = true; }
+                                        }
              public static bool         IsPlayer => !Engine.IsEditorHint();
     
     private         GodotGuiBackend?    guiBackend;
     private         GodotBatch?         batch;
+    private         SmGuiApp?           app;
+    private         bool                appAssigned;
     private         int                 lastWidth;
     private         int                 lastHeight;
     private         Rid                 lastTextureRid;
     private         int                 width  = 1280;
     private         int                 height = 720;
     
-    public override void _EnterTree() {
-        Backend.SetClientActions(new GodotClientAction(this));
-        batch = Backend.CreateBatch();
-    }
-    
-    public override void _ExitTree() {
-        batch?.Dispose();
-        batch = null;
-        guiBackend = null;
-    }
-    
-    public override void _Ready() {
-        App ??= new DefaultGuiApp(Backend);
+    public SmGuiNode2D() { }
+
+    protected override void Dispose(bool disposing) {
+        if (disposing) {
+            batch?.Dispose();
+            batch = null;
+        }
+        base.Dispose(disposing);
     }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -62,10 +67,15 @@ public partial class SmGuiNode2D : Node2D
             renderHeight = (int)viewportSize.Y;
         }
 
-        var backend = guiBackend;
-        if (backend != null && !backend.IsDisposed && batch != null) {
+        var backend = Backend;
+        if (!backend.IsDisposed)
+        {
+            batch ??= Backend.CreateBatch();
             backend.NewFrame();
-            App?.RenderApp(batch, renderWidth, renderHeight);
+            if (app == null && !appAssigned) {
+                app = new DefaultGuiApp(Backend);
+            }
+            app?.RenderApp(batch, renderWidth, renderHeight);
             
             batch.DrawCommandList(renderWidth, renderHeight, ClearColor);
             

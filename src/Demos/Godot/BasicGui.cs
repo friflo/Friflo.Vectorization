@@ -9,18 +9,19 @@ using Friflo.SmGui.WebRTC;
 public partial class BasicGui : SmGuiNode2D
 {
 	private SmSignalingClient? client;
-        
-	public override void _Ready()
-	{
+	
+	public BasicGui() {
 		var config = new AppConfig();
 		client = IsPlayer ? SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto) : null;
 		App = new BasicGuiApp(Backend).WithSessions(config);
 	}
     
-	public override void _ExitTree()
+	protected override void Dispose(bool disposing)
 	{
-		base._ExitTree();
-		client?.Close();
-		client = null;
+		if (disposing) {
+			client?.Close();
+			client = null;
+		}
+		base.Dispose(disposing);
 	}
 }

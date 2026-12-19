@@ -1,4 +1,4 @@
-using Friflo.SmGui;
+
 
 namespace Friflo.SmGui.Godot;
 
@@ -15,7 +15,7 @@ internal sealed class DefaultGuiApp : SmGuiApp
         localView   = new DefaultGuiView(this, SessionLoop.CreateLocalSession());
     }
     
-    public override void RenderApp(SmBatch batch,  int width, int height)
+    public override void RenderApp(SmBatch batch, int width, int height)
     {
         SessionLoop.IterateSessions();
         localView.RenderView(batch, width, height);

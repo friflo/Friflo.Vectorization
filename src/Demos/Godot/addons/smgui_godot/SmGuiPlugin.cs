@@ -6,16 +6,19 @@
 using Godot;
 using Friflo.SmGui.Godot.Plugin;
 
+// ReSharper disable InconsistentNaming
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Godot;
 
 [Tool]
 internal partial class SmGuiPlugin : EditorPlugin
 {
-	private readonly	CreateGuiScripts			createGuiScripts	= new();
-	private readonly	SmGuiDock					dock				= new();
-	private				ScriptCreateDialog?			scriptCreateDialog;
-	private				Callable					onScriptCreatedCallable;
+	private readonly	CreateGuiScripts	createGuiScripts	= new();
+	private readonly	SmGuiDock			dock				= new();
+	private				ScriptCreateDialog?	scriptCreateDialog;
+	private				Callable			onScriptCreatedCallable;
+
+	private SmGuiPlugin() {	}
 
 	public override void _EnterTree()
 	{
@@ -31,8 +34,8 @@ internal partial class SmGuiPlugin : EditorPlugin
 	{
 		RemoveCreateGuiScripts();
 		dock.RemoveEditorDock(this);
-		SharedBackend.EditorInstance?.Dispose();
-		SharedBackend.EditorInstance = null;
+		SmGuiSettings.Singleton?.EditorBackend?.Dispose();
+		SmGuiSettings.Singleton?.EditorBackend = null;
 	}
 	
 	
