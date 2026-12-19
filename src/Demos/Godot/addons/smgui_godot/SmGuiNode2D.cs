@@ -16,11 +16,8 @@ namespace Friflo.SmGui.Godot;
 // backend:  https://github.com/godotengine/godot
 [Tool]
 [GlobalClass, Icon("res://addons/smgui_godot/icons/friflo.svg")]
-public partial class SmGuiNode2D : Node2D
+public partial class SmGuiNode2D : Control
 {
-    [Export] public int                 Width  { get => width;  set => width  = Math.Max(1, value); }
-    [Export] public int                 Height { get => height; set => height = Math.Max(1, value); }
-    [Export] public bool                MatchViewportSize   { get; set; }
     [Export] public Color               ClearColor          { get; set; } = new(0f, 0f, 0f);
              public GodotGuiBackend     Backend {
                                             get => guiBackend ??= SmGuiSettings.Instance;
@@ -60,15 +57,9 @@ public partial class SmGuiNode2D : Node2D
     {
         using var stats = new FrameStatsScope(batch);
 
-        int renderWidth  = width;
-        int renderHeight = height;
-
-        if (MatchViewportSize) {
-            // Get the current viewport size dynamically
-            var viewportSize = GetViewportRect().Size;
-            renderWidth  = (int)viewportSize.X;
-            renderHeight = (int)viewportSize.Y;
-        }
+        var size = Size;
+        int renderWidth  = (int)size.X;
+        int renderHeight = (int)size.Y;
 
         var backend = Backend;
         if (!backend.IsDisposed)

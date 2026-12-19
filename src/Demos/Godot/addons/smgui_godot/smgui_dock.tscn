@@ -10,6 +10,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SmGuiNode2D" type="Node2D" parent="." unique_id=1755984392]
+[node name="SmGuiNode2D" type="Control" parent="." unique_id=185628265]
+anchors_preset = 0
+offset_right = 1284.0
+offset_bottom = 776.0
 script = ExtResource("1_2r3t3")
 metadata/_custom_type_script = "uid://3ap8s63yklff"
