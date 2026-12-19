@@ -46,6 +46,8 @@ public partial class SmGuiNode2D : Node2D
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
+            App?.Dispose();
+            App = null;
             batch?.Dispose();
             batch = null;
         }
