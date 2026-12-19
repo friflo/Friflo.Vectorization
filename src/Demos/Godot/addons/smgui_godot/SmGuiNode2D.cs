@@ -32,15 +32,16 @@ public partial class SmGuiNode2D : Node2D
                                         }
              public static bool         IsPlayer => !Engine.IsEditorHint();
     
-    private         GodotGuiBackend?    guiBackend;
-    private         GodotBatch?         batch;
-    private         SmGuiApp?           app;
-    private         bool                appAssigned;
-    private         int                 lastWidth;
-    private         int                 lastHeight;
-    private         Rid                 lastTextureRid;
-    private         int                 width  = 1280;
-    private         int                 height = 720;
+    private             GodotGuiBackend?    guiBackend;
+    private             GodotBatch?         batch;
+    private             SmGuiApp?           app;
+    private             bool                appAssigned;
+    private             int                 lastWidth;
+    private             int                 lastHeight;
+    private             Rid                 lastTextureRid;
+    private             int                 width  = 1280;
+    private             int                 height = 720;
+    private readonly    GodotInputMouse     inputMouse = new();
     
     public SmGuiNode2D() { }
 
@@ -83,7 +84,7 @@ public partial class SmGuiNode2D : Node2D
             
             UpdateCanvasOutput(renderWidth, renderHeight);
             if (!Engine.IsEditorHint()) {
-                GodotInputMouse.SetMouseCursor(backend);
+                inputMouse.SetMouseCursor(backend);
             }
         }
     }
@@ -121,7 +122,7 @@ public partial class SmGuiNode2D : Node2D
         if (Engine.IsEditorHint()) {
             return;
         }
-        GodotInputMouse.UpdateInput(guiBackend, ev);
+        inputMouse.UpdateInput(guiBackend, ev);
         GodotInputKeys.UpdateInput(guiBackend, ev);
     }
 }

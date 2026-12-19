@@ -11,10 +11,11 @@ namespace Friflo.SmGui.Godot;
 // backend:  https://github.com/godotengine/godot
 internal partial class SmGuiCanvas2D : Node2D
 {
-    private	GodotCanvasBackend? guiBackend;
-    private GodotCanvasBatch?	batch;
+    private				GodotCanvasBackend? guiBackend;
+    private 			GodotCanvasBatch?	batch;
 #pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
-    public	SmGuiApp?           App;
+    public				SmGuiApp?           App;
+    private readonly    GodotInputMouse     inputMouse = new();
     
     public SmGuiBackend CreateBackend(IGuiAssets assets)
 	{
@@ -38,11 +39,11 @@ internal partial class SmGuiCanvas2D : Node2D
         
         var canvasTarget = GetCanvasItem();
         batch?.DrawCommandList(canvasTarget, 0, 0, width, height);
-        GodotInputMouse.SetMouseCursor(guiBackend);
+        inputMouse.SetMouseCursor(guiBackend);
 	}
 	
 	public override void _UnhandledInput(InputEvent ev) {
-		GodotInputMouse.UpdateInput(guiBackend, ev);
+		inputMouse.UpdateInput(guiBackend, ev);
 		GodotInputKeys.UpdateInput(guiBackend, ev);
 	}
     

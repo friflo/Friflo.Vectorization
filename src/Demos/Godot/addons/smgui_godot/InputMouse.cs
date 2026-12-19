@@ -11,9 +11,9 @@ using Vector2 = System.Numerics.Vector2;
 namespace Friflo.SmGui.Godot;
 
 
-public static class GodotInputMouse
+public sealed class GodotInputMouse
 {
-    public static void UpdateInput(SmGuiBackend? backend, InputEvent ev)
+    public void UpdateInput(SmGuiBackend? backend, InputEvent ev)
     {
         if (backend == null) return;
         
@@ -58,7 +58,7 @@ public static class GodotInputMouse
         return buttonIndex is MouseButton.Left or MouseButton.Right or MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2;
     }
     
-    public static void SetMouseCursor(SmGuiBackend? backend)
+    public void SetMouseCursor(SmGuiBackend? backend)
     {
         if (backend == null) return;
         var cursor = backend.input.CurrentCursor;
