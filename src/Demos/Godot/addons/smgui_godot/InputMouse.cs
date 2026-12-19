@@ -21,14 +21,14 @@ public sealed class GodotInputMouse
         this.control = control;
     }
         
-    public void UpdateInput(SmGuiBackend? backend, InputEvent ev)
+    public bool UpdateInput(SmGuiBackend? backend, InputEvent ev)
     {
-        if (backend == null) return;
+        if (backend == null) return false;
         
         if (ev is InputEventMouseMotion mouseMotion) {
             var mousePos = GetMousePos(mouseMotion.Position);
             backend.AddMousePositionState(mousePos.X, mousePos.Y);
-            return;
+            return true;
         }
         if (ev is InputEventMouseButton mouseButton) {
 
@@ -36,10 +36,10 @@ public sealed class GodotInputMouse
                 var mousePos = GetMousePos(mouseButton.Position);
                 var action = mouseButton.Pressed ? SmEventType.MouseButtonDown : SmEventType.MouseButtonUp;
                 backend.AddEvent(new SmEvent(action, smButton, mousePos));
-                return;
+                return true;
             }
             if (!mouseButton.Pressed) {
-                return;
+                return true;
             }
             var wheel = new Vector2();
             switch (mouseButton.ButtonIndex) {
@@ -48,10 +48,12 @@ public sealed class GodotInputMouse
                 case MouseButton.WheelLeft:     wheel.X--; break;
                 case MouseButton.WheelRight:    wheel.X++; break;
                 default:
-                    return;
+                    return true;
             }
             backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel });
+            return true;
         }
+        return false;
     }
     
     private Vector2 GetMousePos(GdVector2 mousePos) {

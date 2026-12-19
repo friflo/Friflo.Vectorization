@@ -36,6 +36,7 @@ public partial class SmGuiControl : Control
     private             int                 lastHeight;
     private             Rid                 lastTextureRid;
     private readonly    GodotInputMouse     inputMouse;
+    private             bool                receivedMouseInput;
     
     public SmGuiControl() {
         inputMouse = new GodotInputMouse(this);
@@ -81,9 +82,10 @@ public partial class SmGuiControl : Control
             batch.DrawCommandList(renderWidth, renderHeight, ClearColor);
             
             UpdateCanvasOutput(renderWidth, renderHeight);
-            // if (!Engine.IsEditorHint()) { todo
+            if (receivedMouseInput) {
+                receivedMouseInput = false;
                 inputMouse.SetMouseCursor(backend);
-            // }
+            }
         }
     }
 
@@ -117,7 +119,7 @@ public partial class SmGuiControl : Control
     }
 
     public override void _GuiInput(InputEvent ev) {
-        inputMouse.UpdateInput(guiBackend, ev);
+        receivedMouseInput = inputMouse.UpdateInput(guiBackend, ev);
         GodotInputKeys.UpdateInput(guiBackend, ev);
     }
 }
