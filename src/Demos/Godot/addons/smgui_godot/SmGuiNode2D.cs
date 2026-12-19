@@ -109,7 +109,7 @@ public partial class SmGuiNode2D : Control
         }
     }
 
-    public override void _UnhandledInput(InputEvent ev) {
+    public override void _Input(InputEvent ev) {
         if (Engine.IsEditorHint()) {
             return;
         }
