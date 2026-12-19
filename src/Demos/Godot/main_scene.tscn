@@ -1,15 +1,6 @@
 [gd_scene format=3 uid="uid://n6j7bppxcp7t"]
 
 [ext_resource type="Script" uid="uid://v4efhaipxg4s" path="res://MainScene.cs" id="1_0f027"]
-[ext_resource type="Script" uid="uid://3ap8s63yklff" path="res://addons/smgui_godot/SmGuiControl.cs" id="2_2c62f"]
 
 [node name="Node2D" type="Node2D" unique_id=1320227552]
 script = ExtResource("1_0f027")
-
-[node name="SmGuiNode2D" type="Control" parent="." unique_id=318475523]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 1533.0
-offset_bottom = 887.0
-script = ExtResource("2_2c62f")
-metadata/_custom_type_script = "uid://3ap8s63yklff"

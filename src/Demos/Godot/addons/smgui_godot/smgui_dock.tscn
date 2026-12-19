@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b0e22qurbvqda"]
 
-[ext_resource type="Script" uid="uid://3ap8s63yklff" path="res://addons/smgui_godot/SmGuiNode2D.cs" id="1_2r3t3"]
+[ext_resource type="Script" uid="uid://3ap8s63yklff" path="res://addons/smgui_godot/SmGuiControl.cs" id="1_2r3t3"]
 [ext_resource type="Script" uid="uid://c8mtikv2ytupf" path="res://addons/smgui_godot/DockPanel.cs" id="1_fl6hy"]
 
 [node name="Panel" type="Control" unique_id=905506162]
@@ -18,7 +18,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SmGuiNode2D" type="Control" parent="PanelContainer" unique_id=185628265]
+[node name="SmGui" type="Control" parent="PanelContainer" unique_id=185628265]
 layout_mode = 2
 script = ExtResource("1_2r3t3")
 metadata/_custom_type_script = "uid://3ap8s63yklff"

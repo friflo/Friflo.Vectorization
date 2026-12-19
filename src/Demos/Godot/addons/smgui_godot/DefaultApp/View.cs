@@ -22,7 +22,7 @@ internal sealed class DefaultGuiView : GuiView
             gui.Label("Setup your custom GUI", Color32.Teal);
             gui.Label("Node > Extend Script ...");
             gui.Label("  Language: C#");
-            gui.Label("  Template: SmGuiNode2D: Basic Gui");
+            gui.Label("  Template: SmGuiControl: Basic Gui");
             gui.Label("  Path:     res://TestGui.cs");
             gui.Label("     Click: Create");
         }

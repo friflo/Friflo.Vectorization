@@ -7,7 +7,7 @@ using SmGui;
 
 
 [Tool] [Icon("res://addons/smgui_godot/icons/friflo.svg")]
-public partial class _CLASS_ : SmGuiNode2D
+public partial class _CLASS_ : SmGuiControl
 {
 	private SmSignalingClient? client;
 		
