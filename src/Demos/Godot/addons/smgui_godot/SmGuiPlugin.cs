@@ -4,17 +4,16 @@
 #if TOOLS
 
 using Godot;
-using Friflo.SmGui.Godot.Plugin;
 
 // ReSharper disable InconsistentNaming
 // ReSharper disable CheckNamespace
-namespace Friflo.SmGui.Godot;
+namespace Friflo.SmGui.Godot.Plugin;
 
 [Tool]
 internal partial class SmGuiPlugin : EditorPlugin
 {
 	private readonly	CreateGuiScripts	createGuiScripts	= new();
-	private readonly	SmGuiDock			dock				= new();
+	private readonly	SmGuiEditorDock		editorDock			= new();
 	private				ScriptCreateDialog?	scriptCreateDialog;
 	private				Callable			onScriptCreatedCallable;
 	internal static		GodotGuiPipeline?   editorPipeline;
@@ -27,7 +26,7 @@ internal partial class SmGuiPlugin : EditorPlugin
 	{
 		AddCreateGuiScripts();
 #if GODOT4_6_OR_GREATER
-		dock.CreateEditorDock(this, EditorDock.DockSlot.LeftUr);
+		editorDock.CreateEditorDock(this, EditorDock.DockSlot.LeftUr);
 #else
 		dock.CreateEditorDock(this, DockSlot.LeftUr);
 #endif
@@ -36,7 +35,7 @@ internal partial class SmGuiPlugin : EditorPlugin
 	public override void _ExitTree()
 	{
 		RemoveCreateGuiScripts();
-		dock.RemoveEditorDock(this);
+		editorDock.RemoveEditorDock(this);
 		editorPipeline?.Dispose();
 		editorPipeline = null;
 	}

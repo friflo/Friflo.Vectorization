@@ -8,7 +8,7 @@ using Godot;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Godot.Plugin;
 
-internal class SmGuiDock
+internal class SmGuiEditorDock
 {
 #if GODOT4_6_OR_GREATER
     private EditorDock? dock;

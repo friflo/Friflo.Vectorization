@@ -1,5 +1,4 @@
-using Friflo.SmGui;
-
+// ReSharper disable CheckNamespace
 // ReSharper disable ConvertToPrimaryConstructor
 namespace Friflo.SmGui.Godot;
 

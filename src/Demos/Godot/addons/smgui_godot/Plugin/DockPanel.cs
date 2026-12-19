@@ -1,6 +1,12 @@
-using Friflo.SmGui;
+// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
+// See LICENSE file in the project root for full license information.
+
+#if TOOLS
+
 using Godot;
-using Friflo.SmGui.Godot;
+
+// ReSharper disable CheckNamespace
+namespace Friflo.SmGui.Godot.Plugin;
 
 public partial class DockPanel : PanelContainer
 {
@@ -18,3 +24,5 @@ public partial class DockPanel : PanelContainer
 	{
 	}
 }
+
+#endif

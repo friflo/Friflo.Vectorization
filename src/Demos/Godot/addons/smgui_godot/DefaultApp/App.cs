@@ -1,5 +1,6 @@
 
 
+// ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Godot;
 
 internal sealed class DefaultGuiApp : SmGuiApp
