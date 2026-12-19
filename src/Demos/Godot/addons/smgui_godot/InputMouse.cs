@@ -55,8 +55,7 @@ public sealed class GodotInputMouse
     }
     
     private Vector2 GetMousePos(GdVector2 mousePos) {
-        var controlPos = control.Position;
-        return new Vector2(mousePos.X - controlPos.X, mousePos.Y - controlPos.Y);
+        return new Vector2(mousePos.X, mousePos.Y);
     }
 
     private static bool TryMapMouseButton(MouseButton buttonIndex, out SmMouseButton smButton)

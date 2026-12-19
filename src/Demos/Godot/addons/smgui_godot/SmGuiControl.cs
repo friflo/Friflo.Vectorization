@@ -108,7 +108,7 @@ public partial class SmGuiControl : Control
         }
     }
 
-    public override void _Input(InputEvent ev) {
+    public override void _GuiInput(InputEvent ev) {
         if (Engine.IsEditorHint()) {
             return;
         }
