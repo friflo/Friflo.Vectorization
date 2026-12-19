@@ -19,7 +19,7 @@ public partial class SmGuiControl : Control
 {
     [Export] public Color               ClearColor          { get; set; } = new(0f, 0f, 0f);
              public GodotGuiBackend     Backend {
-                                            get => guiBackend ??= new GodotGuiBackend(new DefaultGuiAssets(), SmGuiSettings.GetPipeline());
+                                            get => guiBackend ??= CreateDefaultBackend();
                                             set => guiBackend = value;
                                         }
              public SmGuiApp?           App {
@@ -39,6 +39,12 @@ public partial class SmGuiControl : Control
     
     public SmGuiControl() {
         inputMouse = new GodotInputMouse(this);
+    }
+    
+    private GodotGuiBackend CreateDefaultBackend() {
+        var backend = new GodotGuiBackend(SmGuiSettings.DefaultGuiAssets, SmGuiSettings.GetPipeline());
+        backend.SetClientActions(new GodotClientAction(this));
+        return backend;
     }
 
     protected override void Dispose(bool disposing) {
@@ -75,9 +81,9 @@ public partial class SmGuiControl : Control
             batch.DrawCommandList(renderWidth, renderHeight, ClearColor);
             
             UpdateCanvasOutput(renderWidth, renderHeight);
-            if (!Engine.IsEditorHint()) {
+            // if (!Engine.IsEditorHint()) { todo
                 inputMouse.SetMouseCursor(backend);
-            }
+            // }
         }
     }
 
@@ -111,9 +117,6 @@ public partial class SmGuiControl : Control
     }
 
     public override void _GuiInput(InputEvent ev) {
-        if (Engine.IsEditorHint()) {
-            return;
-        }
         inputMouse.UpdateInput(guiBackend, ev);
         GodotInputKeys.UpdateInput(guiBackend, ev);
     }

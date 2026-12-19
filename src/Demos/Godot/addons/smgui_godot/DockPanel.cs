@@ -8,7 +8,9 @@ public partial class DockPanel : PanelContainer
 	public override void _Ready()
 	{
 		var control = (SmGuiControl)FindChild("SmGui");
-		control.Backend = new GodotGuiBackend(new DefaultGuiAssets(), SmGuiPlugin.editorPipeline!);
+		var backend = new GodotGuiBackend(SmGuiSettings.DefaultGuiAssets, SmGuiPlugin.editorPipeline!);
+		backend.SetClientActions(new GodotClientAction(this));
+		control.Backend = backend; 
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

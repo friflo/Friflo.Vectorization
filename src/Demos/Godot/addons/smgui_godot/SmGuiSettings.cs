@@ -22,7 +22,8 @@ namespace Friflo.SmGui.Godot;
 public partial class SmGuiSettings : Node
 {
     /// <summary> Is disposed on <see cref="Node.NotificationWMCloseRequest"/></summary>
-    protected GodotGuiPipeline?     GuiPipeline { get; set; }
+    protected                       GodotGuiPipeline?   GuiPipeline { get; set; }
+    public static readonly          IGuiAssets          DefaultGuiAssets = new DefaultGuiAssets();    
     
     private static SmGuiSettings?   Singleton;
     
