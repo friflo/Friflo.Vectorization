@@ -1,3 +1,4 @@
+// This template is not used. CreateGuiScripts.OnScriptCreated() generates the script
 using Godot;
 using System;
 using Friflo.SmGui;

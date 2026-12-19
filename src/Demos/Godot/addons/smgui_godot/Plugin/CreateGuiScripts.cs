@@ -35,10 +35,13 @@ internal partial class CreateGuiScripts : GodotObject
 		var targetDir = Path.Combine(scriptDir, name);
 		Directory.CreateDirectory(targetDir);
 
-		var app  = AppTemplate .Replace("_CLASS_", name);
-		var view = ViewTemplate.Replace("_CLASS_", name);
-		WriteTemplateFile(Path.Combine(targetDir, "App.cs"), app);
-		WriteTemplateFile(Path.Combine(targetDir, "View.cs"), view);
+		var scriptFile  = ScriptTemplate .Replace("_CLASS_", name);
+		var appFile		= AppTemplate    .Replace("_CLASS_", name);
+		var viewFile	= ViewTemplate   .Replace("_CLASS_", name);
+		
+		WriteTemplateFile(globalScriptPath,						scriptFile);
+		WriteTemplateFile(Path.Combine(targetDir, "App.cs"),	appFile);
+		WriteTemplateFile(Path.Combine(targetDir, "View.cs"),	viewFile);
 
 		EditorInterface.Singleton.GetResourceFilesystem().Scan();
 	}
@@ -59,11 +62,43 @@ internal partial class CreateGuiScripts : GodotObject
 
 	private static void WriteTemplateFile(string path, string comment)
 	{
-		if (!File.Exists(path))
-		{
-			File.WriteAllText(path, comment);
-		}
+		File.WriteAllText(path, comment);
 	}
+	
+	// language=csharp
+	private const string ScriptTemplate =
+		"""
+		using Godot;
+		using System;
+		using Friflo.SmGui;
+		using Friflo.SmGui.Godot;
+		using Friflo.SmGui.WebRTC;
+		using SmGui;
+		
+		
+		[Tool] [Icon("res://addons/smgui_godot/icons/friflo.svg")]
+		public partial class _CLASS_ : SmGuiControl
+		{
+			private SmSignalingClient? client;
+				
+			public _CLASS_()
+			{
+				var config = new AppConfig();
+				client = IsPlayer ? SmSignalingClient.Connect(config, new Uri("https://smgui.runasp.net/?app=godot-app"), AppIdType.Auto) : null;
+				App = new _CLASS_App(Backend).WithSessions(config);
+			}
+			
+			protected override void Dispose(bool disposing)
+			{
+				if (disposing) {
+					client?.Close();
+					client = null;
+				}
+				base.Dispose(disposing);
+			}
+		}
+		
+		""";
 	
 	// language=csharp
 	private const string AppTemplate =
