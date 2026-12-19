@@ -1,5 +1,4 @@
-﻿using System;
-using Godot;
+﻿using Godot;
 
 // ReSharper disable InconsistentNaming
 // ReSharper disable MemberCanBePrivate.Global
@@ -22,36 +21,26 @@ namespace Friflo.SmGui.Godot;
 /// </remarks>
 public partial class SmGuiSettings : Node
 {
-    internal static SmGuiSettings? Singleton;
-    private  static SmGuiSettings  GetSingleton() => Singleton ??= new SmGuiSettings(); //  throw new InvalidOperationException(Msg);
-
     /// <summary> Is disposed on <see cref="Node.NotificationWMCloseRequest"/></summary>
     protected GodotGuiBackend?    PlayerBackend { get; set => field = SetClientActions(value); }
     
-    /// <summary> Is disposed by <see cref="SmGuiPlugin"/> </summary>
-    protected internal GodotGuiBackend?    EditorBackend { get; set => field = SetClientActions(value); }
-
+    private static SmGuiSettings? Singleton;
+    
     protected SmGuiSettings() {
         Singleton = this;
     }
-    
-    private const string Msg = "SmGuiSettings not initialized. See: SmGuiSettings";
     
     private GodotGuiBackend? SetClientActions(GodotGuiBackend? value) {
         value?.SetClientActions(new GodotClientAction(this));
         return value;
     }
-    
-    public static GodotGuiBackend Instance
+
+    private const string Msg = "SmGuiSettings not initialized. See: SmGuiSettings";
+
+    internal static GodotGuiBackend GetBackend()
     {
-        get {
-            var shared = GetSingleton();
-            if (Engine.IsEditorHint()) {
-                return shared.EditorBackend ??= new GodotGuiBackend(new DefaultGuiAssets());
-            } else {
-                return shared.PlayerBackend ??= new GodotGuiBackend(new DefaultGuiAssets());
-            }
-        }
+        var shared = Singleton ??= new SmGuiSettings(); //  throw new InvalidOperationException(Msg);
+        return shared.PlayerBackend ??= new GodotGuiBackend(new DefaultGuiAssets());
     }
     
     public override void _Notification(int what)
@@ -69,7 +58,5 @@ public partial class SmGuiSettings : Node
     {
         PlayerBackend?.Dispose();
         PlayerBackend = null;
-        // EditorBackend?.Dispose();
-        // EditorBackend = null;
     }
 }

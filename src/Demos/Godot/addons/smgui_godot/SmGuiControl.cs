@@ -19,7 +19,7 @@ public partial class SmGuiControl : Control
 {
     [Export] public Color               ClearColor          { get; set; } = new(0f, 0f, 0f);
              public GodotGuiBackend     Backend {
-                                            get => guiBackend ??= SmGuiSettings.Instance;
+                                            get => guiBackend ??= SmGuiSettings.GetBackend();
                                             set => guiBackend = value;
                                         }
              public SmGuiApp?           App {
@@ -35,8 +35,6 @@ public partial class SmGuiControl : Control
     private             int                 lastWidth;
     private             int                 lastHeight;
     private             Rid                 lastTextureRid;
-    private             int                 width  = 1280;
-    private             int                 height = 720;
     private readonly    GodotInputMouse     inputMouse = new();
     
     public SmGuiControl() { }
