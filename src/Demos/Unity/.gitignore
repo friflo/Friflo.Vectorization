@@ -5,8 +5,9 @@
 # --- custom ignore filters
 
 
-Friflo.SmGui.dll
-Friflo.SmGui.Assets.dll
+Assets/Plugins/
+# Friflo.SmGui.dll
+# Friflo.SmGui.Assets.dll
 
 
 

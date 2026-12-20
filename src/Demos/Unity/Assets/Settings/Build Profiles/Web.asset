@@ -7,7 +7,7 @@ BuildProfilePlayerSettings:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Player Settings
-  serializedVersion: 32
+  serializedVersion: 33
   productGUID: 3c72c65a16f0acb438eed22b8b16c24a
   AndroidProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
@@ -54,7 +54,7 @@ BuildProfilePlayerSettings:
   m_ActiveColorSpace: 1
   unsupportedMSAAFallback: 0
   m_SpriteBatchMaxVertexCount: 65535
-  m_SpriteBatchVertexThreshold: 300
+  m_SpriteBatchVertexThreshold: 512
   m_MTRendering: 1
   mipStripping: 0
   numberOfMipsStripped: 0
@@ -82,10 +82,10 @@ BuildProfilePlayerSettings:
     4:
       overlapping: 0
       appearance: 0
-    1:
+    2:
       overlapping: 0
       appearance: 0
-    2:
+    1:
       overlapping: 0
       appearance: 0
   androidSystemBarsBehavior: 2
@@ -97,10 +97,13 @@ BuildProfilePlayerSettings:
   androidDefaultWindowHeight: 1080
   androidMinimumWindowWidth: 400
   androidMinimumWindowHeight: 300
+  iosMinimumWindowWidth: 0
+  iosMinimumWindowHeight: 0
   androidFullscreenMode: 1
   androidAutoRotationBehavior: 1
   androidPredictiveBackSupport: 1
   androidApplicationEntry: 1
+  androidInputEmulation: 0
   defaultIsNativeResolution: 1
   macRetinaSupport: 1
   runInBackground: 0
@@ -212,6 +215,7 @@ BuildProfilePlayerSettings:
   keepLoadedShadersAlive: 0
   StripUnusedMeshComponents: 0
   strictShaderVariantMatching: 0
+  warnAboutOutOfDateShaders: 1
   VertexChannelCompressionMask: 4054
   iPhoneSdkVersion: 988
   iOSTargetOSVersionString: 16.0
@@ -893,6 +897,7 @@ BuildProfilePlayerSettings:
   il2cppStacktraceInformation: {}
   managedStrippingLevel: {}
   incrementalIl2cppBuild: {}
+  invariantGlobalization: {}
   suppressCommonWarnings: 1
   allowUnsafeCode: 0
   useDeterministicCompilation: 1
@@ -984,11 +989,11 @@ BuildProfilePlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: 
+  cloudProjectId: 7a97a151-258f-4df8-80b5-929202621499
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: 
-  organizationId: 
+  projectName: Unity 2026-12-20_06-31-54
+  organizationId: ullrich-praetz
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
@@ -1031,6 +1036,8 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
     - rid: 7586966952423456773
       type: {class: WebGLPlatformSettings, ns: UnityEditor.WebGL, asm: UnityEditor.WebGL.Extensions}
       data:
