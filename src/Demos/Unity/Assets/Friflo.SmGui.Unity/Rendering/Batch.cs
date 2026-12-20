@@ -93,7 +93,11 @@ public sealed class UnityBatch : SmBatch
             
             block.SetMatrix(UnityGuiPipeline.ProjectionId, unityMatrix);
 
-            var indexOffset = (int)(drawCmd.vertexView.offset / 4 * 6);
+            var baseVertex = (int)drawCmd.vertexView.offset;
+            var indexOffset = (int)drawCmd.indexView.offset;
+            block.SetInt(UnityGuiPipeline.BaseVertexId, baseVertex);
+            block.SetInt(UnityGuiPipeline.IndexOffsetId, indexOffset);
+
             cmdBuf.SetGlobalBuffer(UnityGuiPipeline.VertexBufferId, vertexBuffer.buffer);
             cmdBuf.DrawProcedural(
                 indexBuffer.buffer,
@@ -104,7 +108,6 @@ public sealed class UnityBatch : SmBatch
                 (int)drawCmd.indexView.length,
                 1,
                 block);
-            _ = indexOffset;
         }
 
         cmdBuf.DisableScissorRect();

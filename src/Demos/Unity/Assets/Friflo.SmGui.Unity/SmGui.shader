@@ -3,7 +3,8 @@
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
-        _Projection ("Projection", Matrix) = "identity" {}
+        _BaseVertex  ("Base Vertex",  Int) = 0
+        _IndexOffset ("Index Offset", Int) = 0
     }
 
     SubShader
@@ -29,11 +30,16 @@
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            struct Vertex2d
+            {
+                float2 pos;
+                float2 uv;
+                uint color;
+            };
+
             struct Attributes
             {
-                float2 in_pos : POSITION;
-                float2 in_uv : TEXCOORD0;
-                uint in_color : TEXCOORD1;
+                uint vertexID : SV_VertexID;
             };
 
             struct Varyings
@@ -45,20 +51,25 @@
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+            StructuredBuffer<Vertex2d> _SmGuiVertices;
             float4x4 _Projection;
+            uint _BaseVertex;
+            uint _IndexOffset;
 
             Varyings vert(Attributes IN)
             {
                 Varyings OUT;
+                // Read vertex from procedural buffer with per-draw base offset.
+                Vertex2d v = _SmGuiVertices[_BaseVertex + IN.vertexID];
                 // Unpack packed 32-bit color identically to the Godot shader.
-                OUT.frag_uv = IN.in_uv;
+                OUT.frag_uv = v.uv;
                 OUT.frag_color = half4(
-                    float(IN.in_color & 0xffu) / 255.0,
-                    float((IN.in_color >> 8u) & 0xffu) / 255.0,
-                    float((IN.in_color >> 16u) & 0xffu) / 255.0,
-                    float((IN.in_color >> 24u) & 0xffu) / 255.0
+                    float (v.color & 0xffu) / 255.0,
+                    float((v.color >> 8u) & 0xffu) / 255.0,
+                    float((v.color >> 16u) & 0xffu) / 255.0,
+                    float((v.color >> 24u) & 0xffu) / 255.0
                 );
-                OUT.positionHCS = mul(_Projection, float4(IN.in_pos, 0.0, 1.0));
+                OUT.positionHCS = mul(_Projection, float4(v.pos, 0.0, 1.0));
                 return OUT;
             }
 

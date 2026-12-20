@@ -19,8 +19,10 @@ public sealed class UnityGuiPipeline
     internal readonly   Material    nearestMaterial;
 
     internal static readonly int MainTexId      = Shader.PropertyToID("_MainTex");
-    internal static readonly int ProjectionId   = Shader.PropertyToID("_ProjectionMatrix");
+    internal static readonly int ProjectionId   = Shader.PropertyToID("_Projection");
     internal static readonly int VertexBufferId = Shader.PropertyToID("_SmGuiVertices");
+    internal static readonly int BaseVertexId   = Shader.PropertyToID("_BaseVertex");
+    internal static readonly int IndexOffsetId  = Shader.PropertyToID("_IndexOffset");
 
     internal UnityGuiPipeline(Shader shader)
     {
