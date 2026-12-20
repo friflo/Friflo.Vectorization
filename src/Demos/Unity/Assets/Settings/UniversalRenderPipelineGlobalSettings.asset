@@ -80,7 +80,7 @@ MonoBehaviour:
       - rid: 1694311474776506368
       - rid: 1694311474776506369
       - rid: 1694311474776506370
-      - rid: 4808894883140206593
+      - rid: 4808894887146291201
     m_RuntimeSettings:
       m_List:
       - rid: 6852985685364965378
@@ -154,7 +154,7 @@ MonoBehaviour:
       data:
         version: 1
         useReflectionProbeRotation: 1
-    - rid: 4808894883140206593
+    - rid: 4808894887146291201
       type: {class: DynamicAmbientProbeResources, ns: UnityEngine.Rendering, asm: Unity.DynamicAmbientProbe.Runtime}
       data:
         m_Version: 1
@@ -498,7 +498,7 @@ MonoBehaviour:
       type: {class: URPDefaultVolumeProfileSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:
         m_Version: 0
-        m_VolumeProfile: {fileID: 11400000, guid: 6e3716ad6c0c0e747b9993edb6e7d6f4, type: 2}
+        m_VolumeProfile: {fileID: 11400000, guid: ab09877e2e707104187f6f83e2f62510, type: 2}
     - rid: 6852985685364965385
       type: {class: RenderGraphSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:

@@ -989,10 +989,10 @@ BuildProfilePlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: 7a97a151-258f-4df8-80b5-929202621499
+  cloudProjectId: ce7bfdcc-5761-4f20-bff7-5126bcc69087
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: Unity 2026-12-20_06-31-54
+  projectName: Unity 2026-12-20_10-46-34
   organizationId: ullrich-praetz
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

@@ -10,18 +10,14 @@ Assets/Plugins/
 
 global.json
 Nuget.config
-Assets/**/*.meta
+Assets/Friflo.SmGui.Unity/**/*.meta
 Packages/net.passenger-ide.unity/
 
 /Export/
 /[Aa]ssets/[Tt]utorial[Ii]nfo/
 /[Aa]ssets/[Tt]utorial[Ii]nfo.meta
 
-
-
-
-# --- ignore filters by Gemini
-
+# --- Unity standard ignores
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
@@ -30,9 +26,6 @@ Packages/net.passenger-ide.unity/
 /[Ll]ogs/
 /[Mm]emoryCaptures/
 /[Uu]ser[Ss]ettings/
-
-# Asset meta data should only be ignored when the corresponding asset is not tracked
-# !/[Aa]ssets/**/*.meta
 
 # Uncomment this line if you wish to ignore the asset store downloaded path
 # /[Aa]ssets/AssetStoreTools*
