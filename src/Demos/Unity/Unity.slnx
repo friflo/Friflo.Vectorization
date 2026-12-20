@@ -1,0 +1,46 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Analysis" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="StandaloneWindows64+Analysis" />
+    <BuildType Name="StandaloneWindows64+Checked" />
+    <BuildType Name="StandaloneWindows64+Debug" />
+    <BuildType Name="StandaloneWindows64+Instrumented" />
+    <BuildType Name="StandaloneWindows64+Release" />
+    <BuildType Name="StandaloneWindows64+Tests" />
+  </Configurations>
+  <Folder Name="/Library/" />
+  <Folder Name="/Library/PackageCache/" />
+  <Folder Name="/Library/PackageCache/com.unity.burst@626e66ab421b/" />
+  <Folder Name="/Library/PackageCache/com.unity.burst@626e66ab421b/Runtime/">
+    <Project Path="Library/PackageCache/com.unity.burst@626e66ab421b/Runtime/Unity.Burst.gen.csproj" />
+  </Folder>
+  <Folder Name="/Library/PackageCache/com.unity.collections@866ad6d7a02e/" />
+  <Folder Name="/Library/PackageCache/com.unity.collections@866ad6d7a02e/Unity.Collections/">
+    <Project Path="Library/PackageCache/com.unity.collections@866ad6d7a02e/Unity.Collections/Unity.Collections.gen.csproj" />
+  </Folder>
+  <Folder Name="/Library/PackageCache/com.unity.inputsystem@bdf7bfcba1ff/" />
+  <Folder Name="/Library/PackageCache/com.unity.inputsystem@bdf7bfcba1ff/InputSystem/">
+    <Project Path="Library/PackageCache/com.unity.inputsystem@bdf7bfcba1ff/InputSystem/Unity.InputSystem.gen.csproj" />
+  </Folder>
+  <Folder Name="/Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/" />
+  <Folder Name="/Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/">
+    <Project Path="Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/Unity.RenderPipelines.Core.Runtime.gen.csproj" />
+  </Folder>
+  <Folder Name="/Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/InternalBridge/">
+    <Project Path="Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/InternalBridge/Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime.gen.csproj" />
+  </Folder>
+  <Folder Name="/Library/PackageCache/com.unity.ugui@db1197d25b2d/" />
+  <Folder Name="/Library/PackageCache/com.unity.ugui@db1197d25b2d/Editor/" />
+  <Folder Name="/Library/PackageCache/com.unity.ugui@db1197d25b2d/Editor/UGUI/">
+    <Project Path="Library/PackageCache/com.unity.ugui@db1197d25b2d/Editor/UGUI/UnityEditor.UI.gen.csproj" />
+  </Folder>
+  <Folder Name="/Library/PackageCache/com.unity.ugui@db1197d25b2d/Runtime/" />
+  <Folder Name="/Library/PackageCache/com.unity.ugui@db1197d25b2d/Runtime/UGUI/">
+    <Project Path="Library/PackageCache/com.unity.ugui@db1197d25b2d/Runtime/UGUI/UnityEngine.UI.gen.csproj" />
+  </Folder>
+  <Folder Name="/Packages/" />
+  <Project Path="Assets/Friflo.SmGui.Unity/Friflo.SmGui.Unity.gen.csproj" />
+  <Project Path="Main.EntryPoint.csproj" />
+</Solution>
