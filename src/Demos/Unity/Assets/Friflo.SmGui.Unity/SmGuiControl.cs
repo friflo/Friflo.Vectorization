@@ -1,5 +1,6 @@
 using Friflo.SmGui.Godot;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // ReSharper disable EmptyConstructor
 // ReSharper disable ReplaceWithFieldKeyword
@@ -14,7 +15,7 @@ namespace Friflo.SmGui.Unity;
 
 
 // backend:  https://unity.com
-[ExecuteAlways]
+// [ExecuteAlways]
 public sealed class SmGuiControl : MonoBehaviour
 {
     [SerializeField] public Color           ClearColor          = new(0f, 0f, 0f, 1f);
@@ -36,6 +37,7 @@ public sealed class SmGuiControl : MonoBehaviour
     private             int               lastHeight;
     private             Texture?          lastTexture;
     private             bool              receivedMouseInput;
+    private             CommandBuffer?    cmdBuf;
 
     private UnityGuiBackend CreateDefaultBackend()
     {
@@ -45,6 +47,8 @@ public sealed class SmGuiControl : MonoBehaviour
 
     private void OnDestroy()
     {
+        cmdBuf?.Release();
+        cmdBuf = null;
         App?.Dispose();
         App = null;
         batch?.Dispose();
@@ -68,6 +72,11 @@ public sealed class SmGuiControl : MonoBehaviour
                 app = new DefaultGuiApp(Backend);
             }
             app?.RenderApp(batch, renderWidth, renderHeight);
+            
+            cmdBuf ??= new CommandBuffer { name = "SmGui" };
+            cmdBuf.Clear();
+            batch.DrawCommandList(cmdBuf, renderWidth, renderHeight, ClearColor);
+            Graphics.ExecuteCommandBuffer(cmdBuf);
 
             UpdateOutputState(renderWidth, renderHeight);
             if (receivedMouseInput) {

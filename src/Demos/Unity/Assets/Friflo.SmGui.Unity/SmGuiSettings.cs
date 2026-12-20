@@ -2,43 +2,41 @@
 // See LICENSE file in the project root for full license information.
 
 
+using System;
+using UnityEngine;
+// ReSharper disable InconsistentNaming
+
 namespace Friflo.SmGui.Unity;
 
 
-public partial class SmGuiSettings
+public sealed class SmGuiSettings
 {
-    /// <summary> Is disposed on <see cref="Node.NotificationWMCloseRequest"/></summary>
-    protected                       UnityGuiPipeline?   GuiPipeline { get; set; }
-    public static readonly          IGuiAssets          DefaultGuiAssets = new DefaultGuiAssets();    
-    
-    private static SmGuiSettings?   Singleton;
-    
-    protected SmGuiSettings() {
-        Singleton = this;
+    public static readonly IGuiAssets DefaultGuiAssets = new DefaultGuiAssets();
+    private static readonly Lazy<SmGuiSettings> Instance = new(Create);
+
+    internal UnityGuiPipeline? GuiPipeline { get; set; }
+
+    private SmGuiSettings() { }
+
+    // Create lazily on first access and hook cleanup once.
+    private static SmGuiSettings Create()
+    {
+        var settings = new SmGuiSettings();
+        Application.quitting += settings.ShutdownBackend;
+        return settings;
     }
-    
-    private const string Msg = "SmGuiSettings not initialized. See: SmGuiSettings";
 
     internal static UnityGuiPipeline GetPipeline()
     {
-        var shared = Singleton ??= new SmGuiSettings(); //  throw new InvalidOperationException(Msg);
-        return shared.GuiPipeline ??= new UnityGuiPipeline(null);
-    }
-    
-    /*
-    public override void _Notification(int what)
-    {
-        if (what == NotificationWMCloseRequest) {
-            ShutdownBackend();
-        }
+        var settings = Instance.Value;
+        var shader = Shader.Find("Hidden/Friflo/SmGui")
+                     ?? throw new InvalidOperationException("Shader 'Hidden/Friflo/SmGui' not found.");
+        return settings.GuiPipeline ??= new UnityGuiPipeline(shader);
     }
 
-    public override void _ExitTree() {
-        ShutdownBackend();
-    } */
-    
-    protected void ShutdownBackend()
+    private void ShutdownBackend()
     {
+        Application.quitting -= ShutdownBackend;
         GuiPipeline?.Dispose();
         GuiPipeline = null;
     }

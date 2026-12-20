@@ -10,7 +10,7 @@ Assets/Plugins/
 
 global.json
 Nuget.config
-Assets/Friflo.SmGui.Unity/**/*.meta
+# Assets/Friflo.SmGui.Unity/**/*.meta
 Packages/net.passenger-ide.unity/
 
 /Export/
