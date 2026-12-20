@@ -3,6 +3,7 @@
 
 
 using System;
+using JetBrains.Annotations;
 using UnityEngine;
 // ReSharper disable InconsistentNaming
 
@@ -12,32 +13,35 @@ namespace Friflo.SmGui.Unity;
 public sealed class SmGuiSettings
 {
     public static readonly IGuiAssets DefaultGuiAssets = new DefaultGuiAssets();
-    private static readonly Lazy<SmGuiSettings> Instance = new(Create);
+    [CanBeNull] public static SmGuiSettings Instance = new();
 
-    internal UnityGuiPipeline? GuiPipeline { get; set; }
+    internal UnityGuiPipeline? GuiPipeline { get; private set; }
 
-    private SmGuiSettings() { }
-
-    // Create lazily on first access and hook cleanup once.
-    private static SmGuiSettings Create()
+    private SmGuiSettings()
     {
-        var settings = new SmGuiSettings();
-        Application.quitting += settings.ShutdownBackend;
-        return settings;
+        Debug.Log("SmGuiSettings - Create");
+        // Hook shutdown once when the singleton is constructed.
+        Application.quitting += Shutdown;
     }
 
     internal static UnityGuiPipeline GetPipeline()
     {
-        var settings = Instance.Value;
+        var settings = Instance ??= new SmGuiSettings();
+        if (settings.GuiPipeline != null) {
+            return settings.GuiPipeline;
+        }
         var shader = Shader.Find("Hidden/Friflo/SmGui")
                      ?? throw new InvalidOperationException("Shader 'Hidden/Friflo/SmGui' not found.");
-        return settings.GuiPipeline ??= new UnityGuiPipeline(shader);
+        settings.GuiPipeline = new UnityGuiPipeline(shader);
+        return settings.GuiPipeline;
     }
 
-    private void ShutdownBackend()
+    private void Shutdown()
     {
-        Application.quitting -= ShutdownBackend;
+        Debug.Log("SmGuiSettings - Shutdown");
+        Application.quitting -= Shutdown;
         GuiPipeline?.Dispose();
         GuiPipeline = null;
+        Instance = null;
     }
 }
