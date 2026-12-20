@@ -6,6 +6,9 @@
 
 
 Friflo.SmGui.dll
+Friflo.SmGui.Assets.dll
+
+
 
 global.json
 Nuget.config
