@@ -88,7 +88,11 @@ public sealed class UnityBatch : SmBatch
             var flipped = SystemInfo.graphicsUVStartsAtTop
                 ? drawCmd.projection * FlipYMatrix
                 : drawCmd.projection;
-            block.SetMatrix(UnityGuiPipeline.ProjectionId, flipped);
+            
+            var unityMatrix = MemoryMarshal.Cast<System.Numerics.Matrix4x4, Matrix4x4>(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1))[0];
+            // TODO   Transpose only if the shader expects the opposite matrix layout.
+            
+            block.SetMatrix(UnityGuiPipeline.ProjectionId, unityMatrix);
 
             var indexOffset = (int)(drawCmd.vertexView.offset / 4 * 6);
             cmdBuf.SetGlobalBuffer(UnityGuiPipeline.VertexBufferId, vertexBuffer.buffer);

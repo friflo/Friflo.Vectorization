@@ -4,19 +4,18 @@
 
 # --- custom ignore filters
 
-
 Assets/Plugins/
 # Friflo.SmGui.dll
 # Friflo.SmGui.Assets.dll
-
-
 
 global.json
 Nuget.config
 Assets/**/*.meta
 
+/Export/
 /[Aa]ssets/[Tt]utorial[Ii]nfo/
 /[Aa]ssets/[Tt]utorial[Ii]nfo.meta
+
 
 
 
