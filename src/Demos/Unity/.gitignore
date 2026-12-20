@@ -4,6 +4,9 @@
 
 # --- custom ignore filters
 
+
+Friflo.SmGui.dll
+
 global.json
 Nuget.config
 Assets/**/*.meta
