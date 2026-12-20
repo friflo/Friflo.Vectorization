@@ -19,7 +19,6 @@ namespace Friflo.SmGui.Unity;
 public sealed class UnityBatch : SmBatch
 {
     public              RTHandle?       OutputTexture   => outputTexture;
-    public              RenderTexture?  TextureHandle   => outputTexture?.rt;
 
     private readonly    Material        material;
     private readonly    Material        nearestMaterial;
