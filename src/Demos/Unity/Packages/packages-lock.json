@@ -102,6 +102,14 @@
         "com.unity.modules.ui": "1.0.0"
       }
     },
+    "net.passenger-ide.unity": {
+      "version": "file:net.passenger-ide.unity",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.ide.visualstudio": "2.0.30"
+      }
+    },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",
       "depth": 0,
