@@ -26,7 +26,6 @@ public sealed class UnityBatch : SmBatch
     private readonly    Material        nearestMaterial;
 
     private readonly    Generic.Dictionary<(Texture Texture, FilterMode Filter), MaterialPropertyBlock> propertyBlockCache = new();
-    private readonly    Generic.List<MaterialPropertyBlock> propertyBlockPool = new();
 
     private             RenderTexture?  outputTexture;
     private             int             targetWidth;
@@ -134,7 +133,6 @@ public sealed class UnityBatch : SmBatch
         var created = new MaterialPropertyBlock();
         created.SetTexture(UnityGuiPipeline.MainTexId, tex);
         propertyBlockCache[key] = created;
-        propertyBlockPool.Add(created);
         return created;
     }
 
@@ -172,7 +170,6 @@ public sealed class UnityBatch : SmBatch
     public override void Dispose()
     {
         propertyBlockCache.Clear();
-        propertyBlockPool.Clear();
 
         FreeOffscreenTarget();
 
