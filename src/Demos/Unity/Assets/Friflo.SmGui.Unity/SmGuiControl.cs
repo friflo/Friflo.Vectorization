@@ -23,6 +23,7 @@ namespace Friflo.SmGui.Unity;
 // backend:  https://unity.com
 [RequireComponent(typeof(RectTransform))]
 [DisallowMultipleComponent]
+[Icon("Assets/Friflo.SmGui.Unity/Editor/Icons/friflo.png")]
 public sealed class SmGuiControl : MonoBehaviour,
     IPointerDownHandler,
     IPointerUpHandler,
