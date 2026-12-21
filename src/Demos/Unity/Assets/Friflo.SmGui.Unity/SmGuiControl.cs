@@ -71,9 +71,9 @@ public sealed class SmGuiControl : MonoBehaviour,
         outputImage ??= GetComponent<RawImage>();
         
         // Keep vertex colors in gamma space for custom UI shader conversion.
-        if (TryGetComponent<Canvas>(out var canvas)) {
-            // canvas.vertexColorAlwaysGammaSpace = true;   // todo check this
-        }
+        //  if (TryGetComponent<Canvas>(out var canvas)) {
+        //      canvas.vertexColorAlwaysGammaSpace = true;   // todo check this
+        //  }
     }
 
     private void OnDestroy()
