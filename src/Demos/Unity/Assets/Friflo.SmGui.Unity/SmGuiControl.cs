@@ -189,7 +189,7 @@ public sealed class SmGuiControl : MonoBehaviour,
             return;
         }
 
-        Texture tex = batch.OutputTexture?.rt ?? (Texture)batch.OutputTexture;
+        var tex = batch.OutputTexture;
         bool sizeChanged = lastWidth != width || lastHeight != height;
         if (sizeChanged || lastTexture != tex || !Application.isPlaying) {
             lastWidth   = width;

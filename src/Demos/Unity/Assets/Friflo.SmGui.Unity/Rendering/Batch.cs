@@ -18,7 +18,7 @@ namespace Friflo.SmGui.Unity;
 
 public sealed class UnityBatch : SmBatch
 {
-    public              RTHandle?       OutputTexture   => outputTexture;
+    public              RenderTexture?  OutputTexture   => outputTexture;
 
     private readonly    Material        material;
     private readonly    Material        nearestMaterial;
@@ -26,7 +26,7 @@ public sealed class UnityBatch : SmBatch
     private readonly    Generic.Dictionary<(Texture Texture, FilterMode Filter), MaterialPropertyBlock> propertyBlockCache = new();
     private readonly    Generic.List<MaterialPropertyBlock> propertyBlockPool = new();
 
-    private             RTHandle?       outputTexture;
+    private             RenderTexture   outputTexture;
     private             int             targetWidth;
     private             int             targetHeight;
 
@@ -153,7 +153,9 @@ public sealed class UnityBatch : SmBatch
             useMipMap       = false
         };
 
-        outputTexture = RTHandles.Alloc(desc, name: "SmGuiOutputTexture");
+        var rt = new RenderTexture(desc) { name = "SmGuiOutputTexture" };
+        rt.Create();
+        outputTexture = rt;
         return outputTexture != null;
     }
 
