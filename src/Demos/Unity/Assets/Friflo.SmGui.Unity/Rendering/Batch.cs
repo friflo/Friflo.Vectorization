@@ -147,12 +147,15 @@ public sealed class UnityBatch : SmBatch
         FreeOffscreenTarget();
         targetWidth  = width;
         targetHeight = height;
-
+        
         var desc = new RenderTextureDescriptor(width, height) {
-            graphicsFormat  = GraphicsFormat.R8G8B8A8_UNorm,
+            graphicsFormat = GraphicsFormat.R8G8B8A8_SRGB,
             depthBufferBits = 0,
-            msaaSamples     = 1,
-            useMipMap       = false
+            msaaSamples = 1,
+            mipCount = 0,
+            useMipMap = false,
+            autoGenerateMips = false,
+            sRGB = false
         };
 
         var rt = new RenderTexture(desc) { name = "SmGuiOutputTexture" };

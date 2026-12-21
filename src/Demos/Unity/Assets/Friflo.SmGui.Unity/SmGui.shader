@@ -46,7 +46,7 @@
             {
                 float4 positionHCS : SV_POSITION;
                 float2 frag_uv : TEXCOORD0;
-                half4 frag_color : TEXCOORD1;
+                float4 frag_color : TEXCOORD1;
             };
 
             TEXTURE2D(_MainTex);
@@ -56,6 +56,14 @@
             uint _BaseVertex;
             uint _IndexOffset;
 
+            // Convert sRGB color channels to linear space for Unity's linear pipeline.
+            float3 UnpackSrgbToLinearApprox(float3 c)
+            {
+                float3 lo = c / 12.92;
+                float3 hi = c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878);
+                return lerp(lo, hi, step(0.04045, c));
+            }
+
             Varyings vert(Attributes IN)
             {
                 Varyings OUT;
@@ -63,17 +71,19 @@
                 Vertex2d v = _SmGuiVertices[_BaseVertex + IN.vertexID];
                 // Unpack packed 32-bit color identically to the Godot shader.
                 OUT.frag_uv = v.uv;
-                OUT.frag_color = half4(
+                float4 srgbColor = float4(
                     float (v.color & 0xffu) / 255.0,
                     float((v.color >> 8u) & 0xffu) / 255.0,
                     float((v.color >> 16u) & 0xffu) / 255.0,
                     float((v.color >> 24u) & 0xffu) / 255.0
                 );
+                // Convert packed sRGB vertex color to linear space while keeping alpha untouched.
+                OUT.frag_color = float4(UnpackSrgbToLinearApprox(srgbColor.rgb), srgbColor.a);
                 OUT.positionHCS = mul(_Projection, float4(v.pos, 0.0, 1.0));
                 return OUT;
             }
 
-            half4 frag(Varyings IN) : SV_Target
+            float4 frag(Varyings IN) : SV_Target
             {
                 // Match uTexture * frag_color from the Godot fragment stage.
                 return SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.frag_uv) * IN.frag_color;

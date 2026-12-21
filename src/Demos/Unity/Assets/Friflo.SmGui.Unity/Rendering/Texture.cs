@@ -23,7 +23,8 @@ public sealed class UnityOffscreenTexture : NativeTexture
         : base(name, rgbaPixels, width, height)
     {
         if (width > 0 && height > 0) {
-            texture = new Texture2D(width, height, GraphicsFormat.R8G8B8A8_UNorm, TextureCreationFlags.None) {
+            // Use SRGB format so sampling sRGB pixel buffers matches the unchanged shader.
+            texture = new Texture2D(width, height, GraphicsFormat.R8G8B8A8_SRGB, TextureCreationFlags.None) {
                 name = name,
                 filterMode = filterMode,
                 wrapMode = TextureWrapMode.Clamp
