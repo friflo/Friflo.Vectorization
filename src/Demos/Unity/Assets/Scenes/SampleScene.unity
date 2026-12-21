@@ -429,7 +429,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e80e8335940386548bb1229e18b727ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Friflo.SmGui.Unity::Friflo.SmGui.Unity.SmGuiControl
-  ClearColor: {r: 0.18967573, g: 0.36246216, b: 0.66771483, a: 1}
+  ClearColor: {r: 0, g: 0, b: 0, a: 0}
   Mode: 0
   outputImage: {fileID: 693529310}
 --- !u!224 &693529309
