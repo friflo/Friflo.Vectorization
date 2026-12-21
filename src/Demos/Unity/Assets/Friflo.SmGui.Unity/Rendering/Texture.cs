@@ -13,7 +13,7 @@ namespace Friflo.SmGui.Unity;
 
 public sealed class UnityOffscreenTexture : NativeTexture
 {
-    private             Texture2D?    texture;
+    private             Texture2D?  texture;
     private             bool        isDisposed;
 
     public              Texture2D?  Texture     => isDisposed ? null : texture;

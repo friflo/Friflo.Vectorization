@@ -3,6 +3,7 @@
 
 #nullable enable
 
+using System;
 using UnityEngine;
 
 // ReSharper disable RedundantArgumentDefaultValue
@@ -16,7 +17,6 @@ public sealed class UnityGuiPipeline
     public              bool        IsDisposed => isDisposed;
     private             bool        isDisposed;
 
-    internal readonly   Shader      shader;
     internal readonly   Material    linearMaterial;
     internal readonly   Material    nearestMaterial;
 
@@ -26,9 +26,10 @@ public sealed class UnityGuiPipeline
     internal static readonly int BaseVertexId   = Shader.PropertyToID("_BaseVertex");
     internal static readonly int IndexOffsetId  = Shader.PropertyToID("_IndexOffset");
 
-    internal UnityGuiPipeline(Shader shader)
+    internal UnityGuiPipeline()
     {
-        this.shader     = shader;
+        var shader = Shader.Find("Hidden/Friflo/SmGui")
+                     ?? throw new InvalidOperationException("Shader 'Hidden/Friflo/SmGui' not found.");
         linearMaterial  = new Material(shader) { name = "SmGuiLinearMat" };
         nearestMaterial = new Material(shader) { name = "SmGuiNearestMat" };
     }
@@ -40,10 +41,10 @@ public sealed class UnityGuiPipeline
         }
         isDisposed = true;
         if (nearestMaterial != null) {
-            Object.DestroyImmediate(nearestMaterial);
+            UnityEngine.Object.DestroyImmediate(nearestMaterial);
         }
         if (linearMaterial != null) {
-            Object.DestroyImmediate(linearMaterial);
+            UnityEngine.Object.DestroyImmediate(linearMaterial);
         }
     }
 }

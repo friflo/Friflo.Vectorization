@@ -3,7 +3,6 @@
 
 #nullable enable
 
-using System;
 using JetBrains.Annotations;
 using UnityEngine;
 
@@ -11,13 +10,11 @@ using UnityEngine;
 namespace Friflo.SmGui.Unity;
 
 
-
 public sealed class SmGuiSettings
 {
-                public  static readonly IGuiAssets DefaultGuiAssets = new DefaultGuiAssets();
-    [CanBeNull] private static          SmGuiSettings Instance = new();
-
-                private                 UnityGuiPipeline? guiPipeline;
+                public  static readonly IGuiAssets          DefaultGuiAssets = new DefaultGuiAssets();
+    [CanBeNull] private static          SmGuiSettings       Instance = new();
+                private                 UnityGuiPipeline?   guiPipeline;
 
     private SmGuiSettings()
     {
@@ -32,9 +29,7 @@ public sealed class SmGuiSettings
         if (settings.guiPipeline != null) {
             return settings.guiPipeline;
         }
-        var shader = Shader.Find("Hidden/Friflo/SmGui")
-                     ?? throw new InvalidOperationException("Shader 'Hidden/Friflo/SmGui' not found.");
-        settings.guiPipeline = new UnityGuiPipeline(shader);
+        settings.guiPipeline = new UnityGuiPipeline();
         return settings.guiPipeline;
     }
 
