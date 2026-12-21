@@ -25,7 +25,7 @@ public sealed class UnityBatch : SmBatch
     private readonly    Material        material;
     private readonly    Material        nearestMaterial;
 
-    private readonly    Generic.Dictionary<(Texture Texture, FilterMode Filter), MaterialPropertyBlock> propertyBlockCache = new();
+    private readonly    Generic.Dictionary<(Texture Texture, FilterMode Filter, Material Material), MaterialPropertyBlock> propertyBlockCache = new();
 
     private             RenderTexture?  outputTexture;
     private             int             targetWidth;
@@ -126,7 +126,7 @@ public sealed class UnityBatch : SmBatch
 
         var tex    = offscreenTex.Texture;
         var filter = cmd.samplerFilter == SamplerFilter.Nearest ? FilterMode.Point : FilterMode.Bilinear;
-        var key    = (tex, filter);
+        var key    = (tex, filter, activeMaterial);
 
         if (propertyBlockCache.TryGetValue(key, out var cached)) {
             return cached;
