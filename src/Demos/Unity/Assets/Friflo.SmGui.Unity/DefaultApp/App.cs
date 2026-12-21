@@ -3,13 +3,13 @@
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Godot;
 
-internal sealed class DefaultGuiApp : SmGuiApp
+public sealed class DefaultGuiApp : SmGuiApp
 {
     private  readonly   DefaultGuiView    localView;
     /// shared by all sessions - plain field, no lock: all sessions run on the loop thread.
-    internal            float           sharedSlider = 50;
+    public            float           sharedSlider = 50;
 
-    internal DefaultGuiApp(SmGuiBackend backend) : base(backend)
+    public DefaultGuiApp(SmGuiBackend backend) : base(backend)
     {
         // assign view factory for remote sessions
         ViewFactory = session => new DefaultGuiView(this, session);

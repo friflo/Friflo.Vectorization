@@ -23,6 +23,7 @@ namespace Friflo.SmGui.Unity;
 
 // backend:  https://unity.com
 [RequireComponent(typeof(RectTransform))]
+[DisallowMultipleComponent]
 public sealed class SmGuiControl : MonoBehaviour,
     IPointerDownHandler,
     IPointerUpHandler,
@@ -80,7 +81,7 @@ public sealed class SmGuiControl : MonoBehaviour,
     {
         cmdBuf?.Release();
         cmdBuf = null;
-        App?.Dispose();
+        App?.Shutdown();
         App = null;
         batch?.Dispose();
         batch = null;
