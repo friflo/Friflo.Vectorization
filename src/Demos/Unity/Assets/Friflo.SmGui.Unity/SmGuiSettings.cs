@@ -3,18 +3,18 @@
 
 #nullable enable
 
-using JetBrains.Annotations;
 using UnityEngine;
 
 // ReSharper disable InconsistentNaming
+// ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
 
 
 public sealed class SmGuiSettings
 {
-                public  static readonly IGuiAssets          DefaultGuiAssets = new DefaultGuiAssets();
-    [CanBeNull] private static          SmGuiSettings       Instance = new();
-                private                 UnityGuiPipeline?   guiPipeline;
+    public  static readonly IGuiAssets          DefaultGuiAssets = new DefaultGuiAssets();
+    private static          SmGuiSettings?      Instance = new();
+    private                 UnityGuiPipeline?   guiPipeline;
 
     private SmGuiSettings()
     {
