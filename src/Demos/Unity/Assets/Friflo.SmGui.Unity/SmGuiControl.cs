@@ -24,35 +24,40 @@ namespace Friflo.SmGui.Unity;
 // backend:  https://unity.com
 [RequireComponent(typeof(RectTransform))]
 public sealed class SmGuiControl : MonoBehaviour,
-    IPointerDownHandler, IPointerUpHandler, IPointerMoveHandler,
-    IScrollHandler, ISelectHandler, IDeselectHandler
+    IPointerDownHandler,
+    IPointerUpHandler,
+    IPointerMoveHandler,
+    IScrollHandler,
+    ISelectHandler,
+    IDeselectHandler
 {
     public enum PresentationMode { OverlayHud, WorldCanvas }
 
-    [SerializeField] public Color           ClearColor          = new(1f, 0f, 0f, 1f);
-    [SerializeField] public PresentationMode Mode               = PresentationMode.OverlayHud;
-    [SerializeField] private RawImage?      outputImage;
-             public UnityGuiBackend   Backend {
+    [SerializeField] public     Color               ClearColor  = new(0f, 0f, 0f, 1f);
+    [SerializeField] public     PresentationMode    Mode        = PresentationMode.OverlayHud;
+    [SerializeField] private    RawImage?           outputImage;
+    
+    public          UnityGuiBackend     Backend {
                                             get => guiBackend ??= CreateDefaultBackend();
                                             set => guiBackend = value;
                                         }
-             public SmGuiApp?         App {
+    public          SmGuiApp?           App {
                                             get => app;
                                             set { app = value; appAssigned = true; }
                                         }
-             public static bool       IsPlayer => Application.isPlaying;
+    public static   bool                IsPlayer => Application.isPlaying;
 
-    private             UnityGuiBackend?  guiBackend;
-    private             UnityBatch?       batch;
-    private             SmGuiApp?         app;
-    private             bool              appAssigned;
-    private             int               lastWidth;
-    private             int               lastHeight;
-    private             Texture?          lastTexture;
-    private             bool              receivedMouseInput;
-    private             bool              isFocused;
-    private             CommandBuffer?    cmdBuf;
-    private             RectTransform?    rectTransform;
+    private         UnityGuiBackend?    guiBackend;
+    private         UnityBatch?         batch;
+    private         SmGuiApp?           app;
+    private         bool                appAssigned;
+    private         int                 lastWidth;
+    private         int                 lastHeight;
+    private         Texture?            lastTexture;
+    private         bool                receivedMouseInput;
+    private         bool                isFocused;
+    private         CommandBuffer?      cmdBuf;
+    private         RectTransform?      rectTransform;
 
     private UnityGuiBackend CreateDefaultBackend()
     {
