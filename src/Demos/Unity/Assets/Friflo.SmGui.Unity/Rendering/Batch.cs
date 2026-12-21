@@ -1,6 +1,8 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+#nullable enable
+
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
@@ -26,7 +28,7 @@ public sealed class UnityBatch : SmBatch
     private readonly    Generic.Dictionary<(Texture Texture, FilterMode Filter), MaterialPropertyBlock> propertyBlockCache = new();
     private readonly    Generic.List<MaterialPropertyBlock> propertyBlockPool = new();
 
-    private             RenderTexture   outputTexture;
+    private             RenderTexture?  outputTexture;
     private             int             targetWidth;
     private             int             targetHeight;
 
@@ -93,8 +95,8 @@ public sealed class UnityBatch : SmBatch
             
             block.SetMatrix(UnityGuiPipeline.ProjectionId, unityMatrix);
 
-            var baseVertex = (int)drawCmd.vertexView.offset;
-            var indexOffset = (int)drawCmd.indexView.offset;
+            var baseVertex  = drawCmd.vertexView.offset;
+            var indexOffset = drawCmd.indexView.offset;
             block.SetInt(UnityGuiPipeline.BaseVertexId, baseVertex);
             block.SetInt(UnityGuiPipeline.IndexOffsetId, indexOffset);
 
@@ -105,7 +107,7 @@ public sealed class UnityBatch : SmBatch
                 activeMaterial,
                 0,
                 MeshTopology.Triangles,
-                (int)drawCmd.indexView.length,
+                drawCmd.indexView.length,
                 1,
                 block);
         }
