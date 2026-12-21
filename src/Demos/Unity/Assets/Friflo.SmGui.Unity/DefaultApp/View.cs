@@ -1,6 +1,6 @@
 // ReSharper disable CheckNamespace
 // ReSharper disable ConvertToPrimaryConstructor
-namespace Friflo.SmGui.Godot;
+namespace Friflo.SmGui.Unity;
 
 
 internal sealed class DefaultGuiView : GuiView

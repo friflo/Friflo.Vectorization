@@ -3,7 +3,6 @@
 
 #nullable enable
 
-using Friflo.SmGui.Godot;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
