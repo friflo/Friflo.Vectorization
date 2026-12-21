@@ -61,6 +61,9 @@ public sealed class UnityBatch : SmBatch
         var vertexBuffer = (UnityOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
         var indexBuffer  = (UnityOffscreenBuffer<uint>)gpuIndexBuffer;
 
+        // Bind the vertex buffer once before issuing procedural draw calls.
+        cmdBuf.SetGlobalBuffer(UnityGuiPipeline.VertexBufferId, vertexBuffer.buffer);
+
         var scissor = new Rect(0, 0, viewportWidth, viewportHeight);
         cmdBuf.EnableScissorRect(scissor);
 
@@ -99,7 +102,6 @@ public sealed class UnityBatch : SmBatch
             block.SetInt(UnityGuiPipeline.BaseVertexId, baseVertex);
             block.SetInt(UnityGuiPipeline.IndexOffsetId, indexOffset);
 
-            cmdBuf.SetGlobalBuffer(UnityGuiPipeline.VertexBufferId, vertexBuffer.buffer);
             cmdBuf.DrawProcedural(
                 indexBuffer.buffer,
                 Matrix4x4.identity,
