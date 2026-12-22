@@ -19,7 +19,7 @@ internal sealed class DefaultGuiView : GuiView
         using (gui.BeginWindow("Default GUI", new(50, 100), new(800, 450)))
         {
             gui.Label("Setup your custom GUI", Color32.Teal);
-            gui.Label("Click > Add GUI Script");
+            gui.Label("At 'New Script'  Click 'Add'");
         }
         
         using (gui.BeginWindow("Performance", new(900, 100), new(400, 600))) {
