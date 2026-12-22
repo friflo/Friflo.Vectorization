@@ -23,7 +23,7 @@ public sealed partial class SmGuiControl
     private void SyncWorldPose()
     {
         if (Application.isPlaying) { return; }
-        var canvas = GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+        var canvas = GetCanvas();
         if (canvas == null) { return; }
         var mode = canvas.renderMode;
         if (mode == RenderMode.WorldSpace) {
@@ -42,7 +42,7 @@ public sealed partial class SmGuiControl
 
     private void CaptureWorldPose()
     {
-        var canvas = GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+        var canvas = GetCanvas();
         var rt = rectTransform ??= GetComponent<RectTransform>();
         if (canvas == null || canvas.renderMode != RenderMode.WorldSpace || rt.sizeDelta.x <= 0f || rt.sizeDelta.y <= 0f) { return; }
         worldSizeDelta = rt.sizeDelta;

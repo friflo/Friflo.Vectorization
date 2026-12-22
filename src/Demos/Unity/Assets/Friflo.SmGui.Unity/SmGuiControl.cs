@@ -109,10 +109,14 @@ public sealed partial class SmGuiControl : MonoBehaviour,
             }
         }
     }
+    
+    internal Canvas GetCanvas() {
+        return GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+    }
 
     private Vector2Int GetTargetSize()
     {
-        var canvas = GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+        var canvas = GetCanvas();
         if (canvas != null && canvas.renderMode == RenderMode.WorldSpace) {
             return new Vector2Int(Mathf.Max(1, canvasSize.x), Mathf.Max(1, canvasSize.y));
         }
