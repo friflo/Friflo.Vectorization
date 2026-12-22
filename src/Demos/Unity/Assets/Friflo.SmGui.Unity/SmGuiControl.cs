@@ -56,6 +56,7 @@ public sealed partial class SmGuiControl : MonoBehaviour,
     {
         rectTransform = GetComponent<RectTransform>();
         outputImage ??= GetComponent<RawImage>();
+        CaptureWorldPose();
         
         // Keep vertex colors in gamma space for custom UI shader conversion.
         //  if (TryGetComponent<Canvas>(out var canvas)) {
@@ -68,7 +69,7 @@ public sealed partial class SmGuiControl : MonoBehaviour,
         cmdBuf?.Release();
         cmdBuf = null;
         App?.Shutdown();
-        App = null;
+        app = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();
@@ -78,6 +79,7 @@ public sealed partial class SmGuiControl : MonoBehaviour,
     private void Update()
     {
         using var stats = new FrameStatsScope(batch);
+        SyncWorldPose();
 
         var size = GetTargetSize();
         int renderWidth  = size.x;
@@ -107,7 +109,7 @@ public sealed partial class SmGuiControl : MonoBehaviour,
             }
         }
     }
-    
+
     private Vector2Int GetTargetSize()
     {
         var canvas = GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
