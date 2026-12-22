@@ -10,8 +10,21 @@ Select Build Profile:
 	- Select Windows
 	- Click: Switch Profile
 	
-	
-	
+
+
+### Enable mouse input
+
+- Add:  Event System Component
+	- Click: Add Default Input Modules
+
+- Ensure at at:  Input System UI Input Module
+  	-	Assign Action Assets:  InputSystem_Actions
+
+- Add: 	Graphic Raycaster Component
+
+- Ensure at Raw Image Component
+  	- Raycast Target: true
+
 	
 ### Project creation
 
