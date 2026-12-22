@@ -111,6 +111,7 @@ internal static class CreateGuiScripts
 		
 		#nullable enable
 		
+		[ExecuteAlways]
 		public class _CLASS_ : MonoBehaviour
 		{
 		    private SmGuiControl? control;
