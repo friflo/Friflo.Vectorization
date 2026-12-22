@@ -35,7 +35,13 @@ public sealed class SmGuiControlEditor : UnityEditor.Editor
         var canvas       = control.GetCanvas();
         bool isWorldSpace = canvas != null && canvas.renderMode == RenderMode.WorldSpace;
 
-        if (clearColorProp != null) { EditorGUILayout.PropertyField(clearColorProp); }
+        if (clearColorProp != null) {
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.PrefixLabel(clearColorProp.displayName);
+            GUILayout.FlexibleSpace();
+            EditorGUILayout.PropertyField(clearColorProp, GUIContent.none, GUILayout.Width(50));
+            EditorGUILayout.EndHorizontal();
+        }
 
         // Disable canvasSize outside WorldSpace so users see it has no effect there.
         EditorGUI.BeginDisabledGroup(!isWorldSpace);
