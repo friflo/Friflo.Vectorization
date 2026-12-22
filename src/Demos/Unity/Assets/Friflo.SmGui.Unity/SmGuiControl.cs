@@ -99,6 +99,7 @@ public sealed partial class SmGuiControl : MonoBehaviour,
                 app = new DefaultGuiApp(Backend);
             }
             app?.RenderApp(batch, renderWidth, renderHeight);
+            inputMouse?.SetMouseCursor(guiBackend);
 
             cmdBuf ??= new CommandBuffer { name = "SmGui" };
             cmdBuf.Clear();

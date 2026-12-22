@@ -3,6 +3,7 @@
 
 #nullable enable
 
+using UnityEngine;
 using UnityEngine.EventSystems;
 using Vector2   = System.Numerics.Vector2;
 
@@ -63,25 +64,32 @@ public sealed class UnityInputMouse
         return smButton != default;
     }
     
-    /*
+    private MouseCursor lastCursor;
+    
     public void SetMouseCursor(SmGuiBackend? backend)
     {
-        if (backend == null) return;
+        if (backend == null) {
+            return;
+        }
         var cursor = backend.input.CurrentCursor;
-            
-        var shape = cursor switch  {
-            MouseCursor.Arrow       => CursorShape.Arrow,
-            MouseCursor.ResizeN     => CursorShape.Vsize,
-            MouseCursor.ResizeS     => CursorShape.Vsize,
-            MouseCursor.ResizeE     => CursorShape.Hsize,
-            MouseCursor.ResizeW     => CursorShape.Hsize,
-            MouseCursor.ResizeNW    => CursorShape.Fdiagsize,
-            MouseCursor.ResizeSE    => CursorShape.Fdiagsize,
-            MouseCursor.ResizeNE    => CursorShape.Bdiagsize,
-            MouseCursor.ResizeSW    => CursorShape.Bdiagsize,
-            _                       => CursorShape.Arrow
+
+        if (cursor == lastCursor) {
+            return;
+        }
+        lastCursor = cursor;
+        
+        var pipeline = SmGuiPipeline.Instance;
+
+        Texture2D? texture = cursor switch {
+            MouseCursor.ResizeN  or MouseCursor.ResizeS     => pipeline.resizeNS,
+            MouseCursor.ResizeE  or MouseCursor.ResizeW     => pipeline.resizeWE,
+            MouseCursor.ResizeNE or MouseCursor.ResizeSW    => pipeline.resizeNESW,
+            MouseCursor.ResizeNW or MouseCursor.ResizeSE    => pipeline.resizeNWSE,
+            _                                               => null
         };
-        // in Godot the CursorShape is not a permanent state. It must always be set
-        DisplayServer.CursorSetShape(shape);
-    } */
+
+        var hotspot = texture != null ? new UnityEngine.Vector2(texture.width * 0.5f, texture.height * 0.5f) : UnityEngine.Vector2.zero;
+        Cursor.SetCursor(texture, hotspot, CursorMode.Auto);
+        Debug.Log(cursor);
+    }
 }

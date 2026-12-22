@@ -10,8 +10,10 @@
 using System;
 using UnityEngine;
 
+// ReSharper disable InconsistentNaming
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
+
 
 // Asset-backed pipeline resource shared across all SmGuiControl instances.
 // [CreateAssetMenu(menuName = "Friflo/SmGui/Gui Pipeline", fileName = "SmGuiPipeline")]
@@ -20,6 +22,11 @@ public sealed class SmGuiPipeline : ScriptableObject
     [SerializeField] private    Shader?     shader;
     [SerializeField] private    Material?   linearMaterial;
     [SerializeField] private    Material?   nearestMaterial;
+    
+    [SerializeField] internal   Texture2D?  resizeNS;
+    [SerializeField] internal   Texture2D?  resizeWE;
+    [SerializeField] internal   Texture2D?  resizeNESW;
+    [SerializeField] internal   Texture2D?  resizeNWSE;
 
     internal readonly           IGuiAssets  assets      = new DefaultGuiAssets();
     internal                    bool        IsDisposed  => _instance == null;
@@ -49,6 +56,15 @@ public sealed class SmGuiPipeline : ScriptableObject
 
     internal Material LinearMaterial  => linearMaterial!;
     internal Material NearestMaterial => nearestMaterial!;
+    
+    private void Awake()
+    {
+        // Load fallback cursor textures from Assets/Resources if not assigned in the Inspector.
+        resizeNS    ??= Resources.Load<Texture2D>("ResizeNS");
+        resizeWE    ??= Resources.Load<Texture2D>("ResizeWE");
+        resizeNESW  ??= Resources.Load<Texture2D>("ResizeNESW");
+        resizeNWSE  ??= Resources.Load<Texture2D>("ResizeNWSE");
+    }
 
     private void Dispose()
     {
