@@ -110,11 +110,11 @@ public sealed partial class SmGuiControl : MonoBehaviour,
     
     private Vector2Int GetTargetSize()
     {
-        var canvas = GetComponent<Canvas>();
-        if (canvas.renderMode == RenderMode.WorldSpace) {
-            return new Vector2Int(Screen.width, Screen.height);
+        var canvas = GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+        if (canvas != null && canvas.renderMode == RenderMode.WorldSpace) {
+            return new Vector2Int(Mathf.Max(1, canvasSize.x), Mathf.Max(1, canvasSize.y));
         }
-        return canvasSize;
+        return new Vector2Int(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
     }
 
     private void UpdateOutputState(int width, int height)
