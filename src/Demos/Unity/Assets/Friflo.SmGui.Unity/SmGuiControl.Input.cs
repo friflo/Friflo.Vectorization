@@ -42,7 +42,7 @@ public sealed partial class SmGuiControl
         receivedMouseInput = true;
         bool isMove = !isDown && !isUp;
         
-        Debug.Log($"pos: {mousePos} isMove: {isMove} isDown: {isDown} isUp: {isUp}");
+        // Debug.Log($"pos: {mousePos} isMove: {isMove} isDown: {isDown} isUp: {isUp}");
         inputMouse?.UpdateInput(guiBackend, eventData, mousePos, isMove, isDown, isUp);
     }
 
