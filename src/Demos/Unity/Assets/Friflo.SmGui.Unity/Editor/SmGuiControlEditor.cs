@@ -9,50 +9,73 @@ using UnityEngine;
 #nullable enable
 
 // ReSharper disable CheckNamespace
-namespace Friflo.SmGui.Unity.Editor
+namespace Friflo.SmGui.Unity.Editor;
+
+[CustomEditor(typeof(SmGuiControl))]
+public sealed class SmGuiControlEditor : UnityEditor.Editor
 {
-    [CustomEditor(typeof(SmGuiControl))]
-    public sealed class SmGuiControlEditor : UnityEditor.Editor
+    private SerializedProperty? clearColorProp;
+    private SerializedProperty? canvasSizeProp;
+    private SerializedProperty? outputImageProp;
+    private SerializedProperty? newScriptProp;
+
+    private void OnEnable()
     {
-        private SerializedProperty? clearColorProp;
-        private SerializedProperty? canvasSizeProp;
-        private SerializedProperty? outputImageProp;
+        clearColorProp  = serializedObject.FindProperty("ClearColor");
+        canvasSizeProp  = serializedObject.FindProperty("canvasSize");
+        outputImageProp = serializedObject.FindProperty("outputImage");
+        newScriptProp   = serializedObject.FindProperty("newScriptName");
+    }
 
-        private void OnEnable()
-        {
-            clearColorProp  = serializedObject.FindProperty("ClearColor");
-            canvasSizeProp  = serializedObject.FindProperty("canvasSize");
-            outputImageProp = serializedObject.FindProperty("outputImage");
-        }
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
 
-        public override void OnInspectorGUI()
-        {
-            serializedObject.Update();
+        var control      = (SmGuiControl)target;
+        var canvas       = control.GetCanvas();
+        bool isWorldSpace = canvas != null && canvas.renderMode == RenderMode.WorldSpace;
 
-            var control      = (SmGuiControl)target;
-            var canvas       = control.GetCanvas();
-            bool isWorldSpace = canvas != null && canvas.renderMode == RenderMode.WorldSpace;
+        if (clearColorProp != null) { EditorGUILayout.PropertyField(clearColorProp); }
 
-            if (clearColorProp != null) { EditorGUILayout.PropertyField(clearColorProp); }
+        // Disable canvasSize outside WorldSpace so users see it has no effect there.
+        EditorGUI.BeginDisabledGroup(!isWorldSpace);
+        if (canvasSizeProp != null) { EditorGUILayout.PropertyField(canvasSizeProp); }
+        EditorGUI.EndDisabledGroup();
 
-            // Disable canvasSize outside WorldSpace so users see it has no effect there.
-            EditorGUI.BeginDisabledGroup(!isWorldSpace);
-            if (canvasSizeProp != null) { EditorGUILayout.PropertyField(canvasSizeProp); }
-            EditorGUI.EndDisabledGroup();
+        if (outputImageProp != null) { EditorGUILayout.PropertyField(outputImageProp); }
 
-            if (outputImageProp != null) { EditorGUILayout.PropertyField(outputImageProp); }
+        // Draw remaining serialized fields while skipping the script reference.
+        DrawPropertiesExcluding(serializedObject, "m_Script", "ClearColor", "canvasSize", "outputImage", "newScriptName");
+        
+        AddScriptsUI(control);
+    }
+    
+    private void AddScriptsUI(SmGuiControl control)
+    {
+        var go          = control.gameObject;
+        var scriptName  = newScriptProp?.stringValue ?? "MyGui";
 
-            // Draw remaining serialized fields while skipping the script reference.
-            DrawPropertiesExcluding(serializedObject, "m_Script", "ClearColor", "canvasSize", "outputImage");
-
-            EditorGUILayout.Space();
-            if (GUILayout.Button("Add GUI Script")) {
-                var script = "MyGuiTest";
-                CreateGuiScripts.Create(script);
-                CreateGuiScripts.Queue(control.gameObject, script);
+        foreach (var comp in go.GetComponents<Component>()) {
+            if (comp == null) { continue; }
+            if (comp is SmGuiControl) { continue; }
+            if (comp.GetType().Name == scriptName) {
+                return;
             }
-            serializedObject.ApplyModifiedProperties();
         }
+        
+        EditorGUILayout.Space();
+
+        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.PrefixLabel("New Script");
+        if (newScriptProp != null) {
+            newScriptProp.stringValue = EditorGUILayout.TextField(newScriptProp.stringValue);
+        }
+        if (GUILayout.Button("Add", GUILayout.Width(50))) {
+            CreateGuiScripts.Create(scriptName);
+            CreateGuiScripts.Queue(control.gameObject, scriptName);
+        }
+        EditorGUILayout.EndHorizontal();
+        serializedObject.ApplyModifiedProperties();
     }
 }
 

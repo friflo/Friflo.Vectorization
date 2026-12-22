@@ -14,12 +14,14 @@ namespace Friflo.SmGui.Unity;
 public sealed partial class SmGuiControl
 {
 #if UNITY_EDITOR
-    [SerializeField, HideInInspector] private Vector2     worldSizeDelta;
-    [SerializeField, HideInInspector] private Vector3     worldPos;
-    [SerializeField, HideInInspector] private Quaternion  worldRot = Quaternion.identity;
-    [SerializeField, HideInInspector] private Vector3     worldScale = Vector3.one;
-    [SerializeField, HideInInspector] private bool        hasWorldPose;
-    [SerializeField, HideInInspector] private RenderMode  prevRenderMode;
+    [SerializeField, HideInInspector] private   Vector2     worldSizeDelta;
+    [SerializeField, HideInInspector] private   Vector3     worldPos;
+    [SerializeField, HideInInspector] private   Quaternion  worldRot = Quaternion.identity;
+    [SerializeField, HideInInspector] private   Vector3     worldScale = Vector3.one;
+    [SerializeField, HideInInspector] private   bool        hasWorldPose;
+    [SerializeField, HideInInspector] private   RenderMode  prevRenderMode;
+    //
+    [SerializeField, HideInInspector] internal  string      newScriptName = "MyGui";
     
     private void SyncWorldPose()
     {
