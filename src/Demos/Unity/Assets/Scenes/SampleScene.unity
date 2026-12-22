@@ -406,10 +406,10 @@ GameObject:
   - component: {fileID: 693529309}
   - component: {fileID: 693529308}
   - component: {fileID: 693529315}
-  - component: {fileID: 693529312}
   - component: {fileID: 693529314}
   - component: {fileID: 693529311}
   - component: {fileID: 693529310}
+  - component: {fileID: 693529312}
   - component: {fileID: 693529316}
   - component: {fileID: 693529317}
   m_Layer: 0
