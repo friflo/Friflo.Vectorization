@@ -1,9 +1,10 @@
+// ReSharper disable RedundantUsingDirective
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
 #nullable enable
 
-
+using System.Diagnostics;
 using UnityEngine;
 
 // ReSharper disable CheckNamespace
@@ -51,9 +52,9 @@ public sealed partial class SmGuiControl
         worldScale = rt.localScale;
         hasWorldPose = true;
     }
+    
 #else
-    private void SyncWorldPose() { }
-    private void CaptureWorldPose() { }
+    [Conditional("UNITY_EDITOR")]   private void SyncWorldPose() {}
+    [Conditional("UNITY_EDITOR")]   private void CaptureWorldPose() {}
 #endif
-
 }
