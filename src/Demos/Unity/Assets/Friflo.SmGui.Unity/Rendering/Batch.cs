@@ -35,8 +35,8 @@ public sealed class UnityBatch : SmBatch
         : base(default, backend, maxVertices, null)
     {
         var pipeline    = backend.pipeline;
-        material        = pipeline.linearMaterial;
-        nearestMaterial = pipeline.nearestMaterial;
+        material        = SmGuiPipeline.Instance.LinearMaterial;
+        nearestMaterial = SmGuiPipeline.Instance.NearestMaterial;
     }
 
     protected override void InitBatch() { }
@@ -62,7 +62,7 @@ public sealed class UnityBatch : SmBatch
         var indexBuffer  = (UnityOffscreenBuffer<uint>)gpuIndexBuffer;
 
         // Bind the vertex buffer once before issuing procedural draw calls.
-        cmdBuf.SetGlobalBuffer(UnityGuiPipeline.VertexBufferId, vertexBuffer.buffer);
+        cmdBuf.SetGlobalBuffer(SmGuiPipeline.VertexBufferId, vertexBuffer.buffer);
 
         var scissor = new Rect(0, 0, viewportWidth, viewportHeight);
         cmdBuf.EnableScissorRect(scissor);
@@ -95,12 +95,12 @@ public sealed class UnityBatch : SmBatch
             var unityMatrix = MemoryMarshal.Cast<System.Numerics.Matrix4x4, Matrix4x4>(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1))[0];
             // TODO   Transpose only if the shader expects the opposite matrix layout.
             
-            block.SetMatrix(UnityGuiPipeline.ProjectionId, unityMatrix);
+            block.SetMatrix(SmGuiPipeline.ProjectionId, unityMatrix);
 
             var baseVertex  = drawCmd.vertexView.offset;
             var indexOffset = drawCmd.indexView.offset;
-            block.SetInt(UnityGuiPipeline.BaseVertexId, baseVertex);
-            block.SetInt(UnityGuiPipeline.IndexOffsetId, indexOffset);
+            block.SetInt(SmGuiPipeline.BaseVertexId, baseVertex);
+            block.SetInt(SmGuiPipeline.IndexOffsetId, indexOffset);
 
             cmdBuf.DrawProcedural(
                 indexBuffer.buffer,
@@ -133,7 +133,7 @@ public sealed class UnityBatch : SmBatch
         }
 
         var created = new MaterialPropertyBlock();
-        created.SetTexture(UnityGuiPipeline.MainTexId, tex);
+        created.SetTexture(SmGuiPipeline.MainTexId, tex);
         propertyBlockCache[key] = created;
         return created;
     }

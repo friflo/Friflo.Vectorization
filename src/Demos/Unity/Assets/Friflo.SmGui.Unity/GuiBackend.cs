@@ -13,12 +13,13 @@ namespace Friflo.SmGui.Unity;
 
 public sealed class UnityGuiBackend : SmGuiBackend
 {
-    private             bool                isDisposed;
-    internal readonly   UnityGuiPipeline    pipeline;
+    private             bool            isDisposed;
+    internal readonly   SmGuiPipeline   pipeline;
 
-    public UnityGuiBackend(IGuiAssets assets, UnityGuiPipeline pipeline) : base(assets)
+    public UnityGuiBackend(IGuiAssets? assets = null)
+        : base(assets ?? SmGuiPipeline.Instance.assets)
     {
-        this.pipeline = pipeline;
+        pipeline = SmGuiPipeline.Instance;
     }
 
     public override void Dispose()

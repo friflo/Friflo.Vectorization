@@ -23,6 +23,7 @@ namespace Friflo.SmGui.Unity;
 // backend:  https://unity.com
 [RequireComponent(typeof(RectTransform))]
 [DisallowMultipleComponent]
+[ExecuteAlways]
 [Icon("Assets/Friflo.SmGui.Unity/Editor/Icons/friflo.png")]
 public sealed class SmGuiControl : MonoBehaviour,
     IPointerDownHandler,
@@ -39,7 +40,7 @@ public sealed class SmGuiControl : MonoBehaviour,
     [SerializeField] private    RawImage?           outputImage;
     
     public          UnityGuiBackend     Backend {
-                                            get => guiBackend ??= CreateDefaultBackend();
+                                            get => guiBackend ??= new UnityGuiBackend();
                                             set => guiBackend = value;
                                         }
     public          SmGuiApp?           App {
@@ -59,12 +60,6 @@ public sealed class SmGuiControl : MonoBehaviour,
     private         bool                isFocused;
     private         CommandBuffer?      cmdBuf;
     private         RectTransform?      rectTransform;
-
-    private UnityGuiBackend CreateDefaultBackend()
-    {
-        var backend = new UnityGuiBackend(SmGuiSettings.DefaultGuiAssets, SmGuiSettings.GetPipeline());
-        return backend;
-    }
 
     private void Awake()
     {
