@@ -47,7 +47,9 @@ namespace Friflo.SmGui.Unity.Editor
 
             EditorGUILayout.Space();
             if (GUILayout.Button("Add GUI Script")) {
-                // TODO
+                var script = "MyGuiTest";
+                CreateGuiScripts.Create(script);
+                CreateGuiScripts.Queue(control.gameObject, script);
             }
             serializedObject.ApplyModifiedProperties();
         }
