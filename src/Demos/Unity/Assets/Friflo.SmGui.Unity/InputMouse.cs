@@ -90,6 +90,6 @@ public sealed class UnityInputMouse
 
         var hotspot = texture != null ? new UnityEngine.Vector2(texture.width * 0.5f, texture.height * 0.5f) : UnityEngine.Vector2.zero;
         Cursor.SetCursor(texture, hotspot, CursorMode.Auto);
-        Debug.Log(cursor);
+        // Debug.Log(cursor);
     }
 }
