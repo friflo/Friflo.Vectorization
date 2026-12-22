@@ -52,6 +52,7 @@ public sealed partial class SmGuiControl : MonoBehaviour,
     private         CommandBuffer?      cmdBuf;
     private         RectTransform?      rectTransform;
     private         UnityInputMouse?    inputMouse;
+    private         UnityInputKeys?     inputKeys;
 
     private void Awake()
     {
