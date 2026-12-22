@@ -76,7 +76,7 @@ public sealed class SmGuiControlEditor : UnityEditor.Editor
         if (newScriptProp != null) {
             newScriptProp.stringValue = EditorGUILayout.TextField(newScriptProp.stringValue);
         }
-        if (GUILayout.Button("Add", GUILayout.Width(50))) {
+        if (GUILayout.Button("Create")) {
             CreateGuiScripts.Create(scriptName);
             CreateGuiScripts.Queue(control.gameObject, scriptName);
         }
