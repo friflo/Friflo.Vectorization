@@ -158,7 +158,7 @@ public sealed class UnityBatch : SmBatch
             sRGB = false
         };
 
-        var rt = new RenderTexture(desc) { name = "SmGuiOutputTexture" };
+        var rt = new RenderTexture(desc) { name = "SmGuiOutputTexture", hideFlags = HideFlags.HideAndDontSave };
         rt.Create();
         outputTexture = rt;
         return outputTexture != null;
