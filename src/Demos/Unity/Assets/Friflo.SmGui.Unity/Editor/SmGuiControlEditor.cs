@@ -52,7 +52,10 @@ public sealed class SmGuiControlEditor : UnityEditor.Editor
 
         // Draw remaining serialized fields while skipping the script reference.
         DrawPropertiesExcluding(serializedObject, "m_Script", "ClearColor", "canvasSize", "outputImage", "newScriptName");
-        
+
+        // Persist modified SerializedProperty values back to the target object.
+        serializedObject.ApplyModifiedProperties();
+
         AddScriptsUI(control);
     }
     
