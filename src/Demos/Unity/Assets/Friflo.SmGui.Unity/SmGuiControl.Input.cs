@@ -5,6 +5,7 @@
 
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
@@ -35,35 +36,50 @@ public sealed partial class SmGuiControl
 
     private void ForwardPointer(PointerEventData eventData, bool isDown, bool isUp)
     {
-        if (rectTransform == null || !TryGetLocalUv(eventData, out var uv)) {
+        if (rectTransform == null || !TryGetGuiMousePos(eventData, out var mousePos)) {
             return;
         }
         receivedMouseInput = true;
         bool isMove = !isDown && !isUp && eventData.delta.sqrMagnitude > 0f;
         isMove = true;
-        var size = GetTargetSize();
         
-        var pos = new System.Numerics.Vector2(uv.x, uv.y);
-        Debug.Log($"pos: {pos} isMove: {isMove} isDown: {isDown} isUp: {isUp}");
-        inputMouse?.UpdateInput(guiBackend, eventData, pos, isMove, isDown, isUp);
+        Debug.Log($"pos: {mousePos} isMove: {isMove} isDown: {isDown} isUp: {isUp}");
+        inputMouse?.UpdateInput(guiBackend, eventData, mousePos, isMove, isDown, isUp);
         
         // Debug.Log($"uv: {uv} isDown: {isDown} isUp: {isUp}");
     }
 
-    private bool TryGetLocalUv(PointerEventData eventData, out Vector2 uv)
+    private bool TryGetGuiMousePos(PointerEventData eventData, out System.Numerics.Vector2 uv)
     {
         uv = default;
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                rectTransform!, eventData.position, eventData.pressEventCamera, out var local)) {
+
+        var size = GetTargetSize();
+        if (size.x <= 0f || size.y <= 0f) { return false; }
+
+        if (transform is not RectTransform rt) { return false; }
+
+        // Resolve the camera used by the Canvas raycast so World Space and Screen Space - Camera match.
+        var canvas = eventData.pointerPressRaycast.module is GraphicRaycaster raycaster
+            ? raycaster.GetComponent<Canvas>()
+            : GetComponentInParent<Canvas>();
+        var cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? (eventData.pressEventCamera != null ? eventData.pressEventCamera : canvas.worldCamera)
+            : null;
+
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, eventData.position, cam, out var localPoint)) {
             return false;
         }
-        var rect = rectTransform!.rect;
-        if (rect.width <= 0f || rect.height <= 0f) {
-            return false;
-        }
-        uv = new Vector2(
-            (local.x - rect.xMin) / rect.width,
-            (local.y - rect.yMin) / rect.height);
+
+        var rect = rt.rect;
+        if (rect.width <= 0f || rect.height <= 0f) { return false; }
+
+        // Normalize local coordinates to [0, 1] and flip Y for top-left GUI textures.
+        float u = (localPoint.x - rect.xMin) / rect.width;
+        float v = 1f - ((localPoint.y - rect.yMin) / rect.height);
+
+        if (u < 0f || u > 1f || v < 0f || v > 1f) { return false; }
+
+        uv = new System.Numerics.Vector2(u * size.x, v * size.y);
         return true;
     }
 
