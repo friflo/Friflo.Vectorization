@@ -10,9 +10,9 @@ using UnityEngine;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
 
-public class UnityInputKeys
+public static class UnityInputKeys
 {
-    public void UpdateInput(SmGuiBackend? backend, Event ev)
+    public static void UpdateInput(SmGuiBackend? backend, Event ev)
     {
         if (backend == null) {
             return;

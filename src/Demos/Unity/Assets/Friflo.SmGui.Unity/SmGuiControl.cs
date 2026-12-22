@@ -52,7 +52,6 @@ public sealed partial class SmGuiControl : MonoBehaviour,
     private         CommandBuffer?      cmdBuf;
     private         RectTransform?      rectTransform;
     private         UnityInputMouse?    inputMouse;
-    private         UnityInputKeys?     inputKeys;
 
     private void Awake()
     {
@@ -77,6 +76,10 @@ public sealed partial class SmGuiControl : MonoBehaviour,
         batch = null;
         guiBackend?.Dispose();
         guiBackend = null;
+    }
+    
+    private void OnGUI() {
+        UnityInputKeys.UpdateInput(guiBackend, Event.current);
     }
 
     private void Update()
