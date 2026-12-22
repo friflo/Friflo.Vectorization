@@ -33,10 +33,8 @@ public sealed class SmGuiControl : MonoBehaviour,
     ISelectHandler,
     IDeselectHandler
 {
-    public enum PresentationMode { OverlayHud, WorldCanvas }
-
     [SerializeField] public     Color               ClearColor  = new(0f, 0f, 0f, 1f);
-    [SerializeField] public     PresentationMode    Mode        = PresentationMode.OverlayHud;
+    [SerializeField] private    Vector2Int          canvasSize  = new(1920, 1080);
     [SerializeField] private    RawImage?           outputImage;
     
     public          UnityGuiBackend     Backend {
@@ -88,8 +86,9 @@ public sealed class SmGuiControl : MonoBehaviour,
     {
         using var stats = new FrameStatsScope(batch);
 
-        int renderWidth  = GetTargetWidth();
-        int renderHeight = GetTargetHeight();
+        var size = GetTargetSize();
+        int renderWidth  = size.x;
+        int renderHeight = size.y;
 
         var backend = Backend;
         if (!backend.pipeline.IsDisposed) {
@@ -169,21 +168,14 @@ public sealed class SmGuiControl : MonoBehaviour,
         // Feed Input.inputString / KeyCode transitions into backend here.
         _ = backend;
     }
-
-    private int GetTargetWidth()
+    
+    private Vector2Int GetTargetSize()
     {
-        if (Mode == PresentationMode.WorldCanvas && rectTransform != null && rectTransform.rect.width > 1f) {
-            return Mathf.RoundToInt(rectTransform.rect.width);
+        var canvas = GetComponent<Canvas>();
+        if (canvas.renderMode == RenderMode.WorldSpace) {
+            return new Vector2Int(Screen.width, Screen.height);
         }
-        return Screen.width;
-    }
-
-    private int GetTargetHeight()
-    {
-        if (Mode == PresentationMode.WorldCanvas && rectTransform != null && rectTransform.rect.height > 1f) {
-            return Mathf.RoundToInt(rectTransform.rect.height);
-        }
-        return Screen.height;
+        return canvasSize;
     }
 
     private void UpdateOutputState(int width, int height)
