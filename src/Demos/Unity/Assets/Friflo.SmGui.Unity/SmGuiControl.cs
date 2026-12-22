@@ -51,9 +51,11 @@ public sealed partial class SmGuiControl : MonoBehaviour,
     private         bool                isFocused;
     private         CommandBuffer?      cmdBuf;
     private         RectTransform?      rectTransform;
+    private         UnityInputMouse?    inputMouse;
 
     private void Awake()
     {
+        inputMouse = new UnityInputMouse(this);
         rectTransform = GetComponent<RectTransform>();
         outputImage ??= GetComponent<RawImage>();
         CaptureWorldPose();

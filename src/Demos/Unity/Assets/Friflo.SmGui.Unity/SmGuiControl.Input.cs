@@ -39,8 +39,15 @@ public sealed partial class SmGuiControl
             return;
         }
         receivedMouseInput = true;
-        // Map normalized UV to SmGui surface coordinates and feed backend pointer state.
-        _ = (uv, isDown, isUp);
+        bool isMove = !isDown && !isUp && eventData.delta.sqrMagnitude > 0f;
+        isMove = true;
+        var size = GetTargetSize();
+        
+        var pos = new System.Numerics.Vector2(uv.x, uv.y);
+        Debug.Log($"pos: {pos} isMove: {isMove} isDown: {isDown} isUp: {isUp}");
+        inputMouse?.UpdateInput(guiBackend, eventData, pos, isMove, isDown, isUp);
+        
+        // Debug.Log($"uv: {uv} isDown: {isDown} isUp: {isUp}");
     }
 
     private bool TryGetLocalUv(PointerEventData eventData, out Vector2 uv)
