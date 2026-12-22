@@ -43,8 +43,24 @@ internal static class CreateGuiScripts
 		var type = AppDomain.CurrentDomain.GetAssemblies()
 			.SelectMany(a => a.GetTypes())
 			.FirstOrDefault(t => typeof(Component).IsAssignableFrom(t) && t.Name == name);
-		if (type != null && !go.GetComponent(type)) {
-			Undo.AddComponent(go, type);
+		
+		
+		if (type != null && !go.GetComponent(type))
+		{
+			var added = Undo.AddComponent(go, type);
+			var control = go.GetComponent<SmGuiControl>();
+			if (added && control) {
+				// Move the new component right below SmGuiControl.
+				var comps = go.GetComponents<Component>();
+				int src = Array.IndexOf(comps, added);
+				int dst = Array.IndexOf(comps, control) + 1;
+				while (src > dst && UnityEditorInternal.ComponentUtility.MoveComponentUp(added)) {
+					src--;
+				}
+				while (src < dst && UnityEditorInternal.ComponentUtility.MoveComponentDown(added)) {
+					src++;
+				}
+			}
 		}
 	}
 	
