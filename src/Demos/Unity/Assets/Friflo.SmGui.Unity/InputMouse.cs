@@ -21,23 +21,22 @@ public sealed class UnityInputMouse
         this.control = control;
     }
         
-    public bool UpdateInput(SmGuiBackend? backend, PointerEventData ev, Vector2 mousePos, bool isMove, bool isUp, bool isDown)
+    public void UpdateInput(SmGuiBackend? backend, PointerEventData ev, Vector2 mousePos, bool isMove, bool isDown, bool isUp)
     {
-        if (backend == null) return false;
+        if (backend == null) return;
         
         if (isMove) {
             backend.AddMousePositionState(mousePos.X, mousePos.Y);
-            return true;
+            return;
         }
         if (isUp || isDown) {
-
             if (TryMapMouseButton(ev.button, out var smButton)) {
                 var action = isDown ? SmEventType.MouseButtonDown : SmEventType.MouseButtonUp;
                 backend.AddEvent(new SmEvent(action, smButton, mousePos));
-                return true;
+                return;
             }
             if (!isDown) {
-                return true;
+                return;
             }
             /* var wheel = new Vector2();
             switch (mouseButton.ButtonIndex) {
@@ -49,9 +48,7 @@ public sealed class UnityInputMouse
                     return true;
             }
             backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel }); */
-            return true;
         }
-        return false;
     }
 
 
