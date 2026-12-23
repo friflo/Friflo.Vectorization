@@ -27,7 +27,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     ISelectHandler,
     IDeselectHandler
 {
-    [SerializeField] public     Color       ClearColor  = new(0f, 0f, 0f, 0f); // transparent  
+    [SerializeField] public     Color       ClearColor  = new(0f, 0f, 0f, 0.5f); // semi transparent  
     [SerializeField] internal   Vector2Int  canvasSize  = new(1080, 1080);
     [SerializeField] private    RawImage?   outputImage;
     
