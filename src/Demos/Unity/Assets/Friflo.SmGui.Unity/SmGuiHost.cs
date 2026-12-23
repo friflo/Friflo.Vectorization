@@ -15,7 +15,6 @@ namespace Friflo.SmGui.Unity;
 
 
 // backend:  https://unity.com
-[RequireComponent(typeof(RectTransform))]
 [DisallowMultipleComponent]
 [ExecuteAlways]
 [Icon("Assets/Friflo.SmGui.Unity/Editor/Icons/friflo.png")]
@@ -77,6 +76,13 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (EditorApplication.isPlayingOrWillChangePlaymode || BuildPipeline.isBuildingPlayer)
             return;
         // Keep data flow order: Canvas -> CanvasRenderer -> RawImage (optional GraphicRaycaster).
+        if (!TryGetComponent<RectTransform>(out _)) {
+            // Set initial WorldSpace bounds to match a 10x10 ground reference.
+            var restTrans = Undo.AddComponent<RectTransform>(gameObject);
+            restTrans.sizeDelta = new Vector2(10f, 10f);
+            restTrans.anchoredPosition = new Vector2(restTrans.anchoredPosition.x, 5f);
+        }
+        
         if (!TryGetComponent<Canvas>(out _))
             Undo.AddComponent<Canvas>(gameObject);
 
