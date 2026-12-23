@@ -32,8 +32,6 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
         serializedObject.Update();
 
         var host    = (SmGuiHost)target;
-        var canvas  = host.GetCanvas();
-        bool isWorldSpace = canvas != null && canvas.renderMode == RenderMode.WorldSpace;
 
         if (clearColorProp != null) {
             EditorGUILayout.BeginHorizontal();
@@ -43,10 +41,7 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
             EditorGUILayout.EndHorizontal();
         }
 
-        // Disable canvasSize outside WorldSpace so users see it has no effect there.
-        EditorGUI.BeginDisabledGroup(!isWorldSpace);
-        if (canvasSizeProp != null) { EditorGUILayout.PropertyField(canvasSizeProp); }
-        EditorGUI.EndDisabledGroup();
+        CanvasSizeField(host);
 
         if (outputImageProp != null) { EditorGUILayout.PropertyField(outputImageProp); }
 
@@ -57,6 +52,51 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
         serializedObject.ApplyModifiedProperties();
 
         AddScriptsUI(host);
+    }
+    
+    private void CanvasSizeField(SmGuiHost host)
+    {
+        var canvas = host.GetCanvas();
+        bool isWorldSpace = canvas != null && canvas.renderMode == RenderMode.WorldSpace;
+
+        // Disable canvasSize outside WorldSpace so users see it has no effect there.
+        EditorGUI.BeginDisabledGroup(!isWorldSpace);
+        if (canvasSizeProp != null) {
+            EditorGUILayout.PropertyField(canvasSizeProp);
+
+            if (isWorldSpace && host.transform is RectTransform rt && HasAspectMismatch(rt, canvasSizeProp.vector2IntValue))
+            {
+                EditorGUILayout.HelpBox("Canvas size aspect ratio does not match the RectTransform.", MessageType.Warning);
+
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.PrefixLabel(new GUIContent(" "));
+                if (GUILayout.Button("Adjust Size", EditorStyles.miniButton))
+                {
+                    // Sync width to match the current RectTransform aspect ratio while keeping height.
+                    var size = canvasSizeProp.vector2IntValue;
+                    float rtAspect = rt.rect.height > 0f ? rt.rect.width / rt.rect.height : 16f / 9f;
+                    size.x = Mathf.Max(1, Mathf.RoundToInt(size.y * rtAspect));
+
+                    serializedObject.Update();
+                    canvasSizeProp.vector2IntValue = size;
+                    serializedObject.ApplyModifiedProperties();
+                    host.canvasSize = size;
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+        }
+        EditorGUI.EndDisabledGroup();
+    }
+
+    private static bool HasAspectMismatch(RectTransform rt, Vector2Int canvasSize)
+    {
+        // Avoid false positives when the RectTransform or canvas size is degenerate.
+        if (rt.rect.height <= 0f || canvasSize.y <= 0)
+            return false;
+
+        float rtAspect = rt.rect.width / rt.rect.height;
+        float canvasAspect = (float)canvasSize.x / canvasSize.y;
+        return Mathf.Abs(rtAspect - canvasAspect) > 0.01f;
     }
     
     private void AddScriptsUI(SmGuiHost host)

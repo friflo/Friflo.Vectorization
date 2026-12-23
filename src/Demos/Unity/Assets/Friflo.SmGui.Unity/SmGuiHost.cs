@@ -3,6 +3,7 @@
 
 #nullable enable
 
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
@@ -28,7 +29,7 @@ public partial class SmGuiHost : MonoBehaviour,
     IDeselectHandler
 {
     [SerializeField] public     Color       ClearColor  = new(0f, 0f, 0f, 0f); // transparent  
-    [SerializeField] private    Vector2Int  canvasSize  = new(1920, 1080);
+    [SerializeField] internal   Vector2Int  canvasSize  = new(1920, 1080);
     [SerializeField] private    RawImage?   outputImage;
     
     public          UnityGuiBackend     Backend {
@@ -53,9 +54,10 @@ public partial class SmGuiHost : MonoBehaviour,
     private         CommandBuffer?      cmdBuf;
     private         RectTransform?      rectTransform;
     private         UnityInputMouse?    inputMouse;
-
+    
     private void Awake()
     {
+        EnsureCoreStackInEditor();
         inputMouse = new UnityInputMouse(this);
         rectTransform = GetComponent<RectTransform>();
         outputImage ??= GetComponent<RawImage>();
@@ -65,6 +67,25 @@ public partial class SmGuiHost : MonoBehaviour,
         //  if (TryGetComponent<Canvas>(out var canvas)) {
         //      canvas.vertexColorAlwaysGammaSpace = true;   // todo check this
         //  }
+    }
+
+    private void EnsureCoreStackInEditor()
+    {
+        if (Application.isPlaying)
+            return;
+#if UNITY_EDITOR
+        if (EditorApplication.isPlayingOrWillChangePlaymode || BuildPipeline.isBuildingPlayer)
+            return;
+        // Keep data flow order: Canvas -> CanvasRenderer -> RawImage (optional GraphicRaycaster).
+        if (!TryGetComponent<Canvas>(out _))
+            Undo.AddComponent<Canvas>(gameObject);
+
+        if (!TryGetComponent<CanvasRenderer>(out _))
+            Undo.AddComponent<CanvasRenderer>(gameObject);
+
+        if (!TryGetComponent<RawImage>(out _))
+            Undo.AddComponent<RawImage>(gameObject);
+#endif
     }
 
     private void OnDestroy()
