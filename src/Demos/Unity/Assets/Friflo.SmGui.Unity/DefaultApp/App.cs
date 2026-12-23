@@ -6,8 +6,6 @@ namespace Friflo.SmGui.Unity;
 public sealed class DefaultGuiApp : SmGuiApp
 {
     private  readonly   DefaultGuiView    localView;
-    /// shared by all sessions - plain field, no lock: all sessions run on the loop thread.
-    public            float           sharedSlider = 50;
 
     public DefaultGuiApp(SmGuiBackend backend) : base(backend)
     {

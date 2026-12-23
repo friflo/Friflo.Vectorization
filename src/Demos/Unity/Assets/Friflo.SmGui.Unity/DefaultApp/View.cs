@@ -5,8 +5,8 @@ namespace Friflo.SmGui.Unity;
 
 internal sealed class DefaultGuiView : GuiView
 {
-    private readonly    DefaultGuiApp app;
-    private readonly    FramePerf   perf;
+    private readonly    DefaultGuiApp   app;
+    private readonly    FramePerf       perf;
     
     internal DefaultGuiView(DefaultGuiApp app, ViewSession session) : base(session) {
         this.app = app;
