@@ -20,7 +20,7 @@ namespace Friflo.SmGui.Unity;
 [ExecuteAlways]
 [Icon("Assets/Friflo.SmGui.Unity/Editor/Icons/friflo.png")]
 [AddComponentMenu("SmGui/Sm Gui Host")]  // removes also (Script) suffix in Inspector
-public partial class SmGuiHost : MonoBehaviour,
+public sealed partial class SmGuiHost : MonoBehaviour,
     IPointerDownHandler,
     IPointerUpHandler,
     IPointerMoveHandler,
