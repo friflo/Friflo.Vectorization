@@ -62,9 +62,9 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
         // Disable canvasSize outside WorldSpace so users see it has no effect there.
         EditorGUI.BeginDisabledGroup(!isWorldSpace);
         if (canvasSizeProp != null) {
-            EditorGUILayout.PropertyField(canvasSizeProp);
+            bool hasMismatch = isWorldSpace && host.transform is RectTransform rt && HasAspectMismatch(rt, canvasSizeProp.vector2IntValue);
 
-            if (isWorldSpace && host.transform is RectTransform rt && HasAspectMismatch(rt, canvasSizeProp.vector2IntValue))
+            if (hasMismatch && host.transform is RectTransform mismatchRect)
             {
                 EditorGUILayout.HelpBox("Canvas size aspect ratio does not match the RectTransform.", MessageType.Warning);
 
@@ -74,7 +74,7 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
                 {
                     // Sync width to match the current RectTransform aspect ratio while keeping height.
                     var size = canvasSizeProp.vector2IntValue;
-                    float rtAspect = rt.rect.height > 0f ? rt.rect.width / rt.rect.height : 16f / 9f;
+                    float rtAspect = mismatchRect.rect.height > 0f ? mismatchRect.rect.width / mismatchRect.rect.height : 16f / 9f;
                     size.x = Mathf.Max(1, Mathf.RoundToInt(size.y * rtAspect));
 
                     serializedObject.Update();
@@ -84,6 +84,8 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
                 }
                 EditorGUILayout.EndHorizontal();
             }
+
+            EditorGUILayout.PropertyField(canvasSizeProp);
         }
         EditorGUI.EndDisabledGroup();
     }
