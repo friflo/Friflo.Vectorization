@@ -104,25 +104,36 @@ internal static class CreateGuiScripts
     
 	// language=csharp
 	private const string ScriptTemplate =
-		"""
-		using Friflo.SmGui.Unity;
-		using UnityEngine;
-		using SmGui;
-		
-		#nullable enable
-		
-		[ExecuteAlways]
-		public class _CLASS_ : MonoBehaviour
-		{
-		    private SmGuiHost? host;
-		    
-		    private void Awake()
-		    {
-		        host = GetComponent<SmGuiHost>();
-		        host.App = new _CLASS_App(host.Backend);
-		    }
-		}
-		""";
+"""
+using System;
+using Friflo.SmGui;
+using Friflo.SmGui.Unity;
+using Friflo.SmGui.WebRTC;
+using UnityEngine;
+using SmGui;
+
+#nullable enable
+
+[ExecuteAlways]
+public class _CLASS_ : MonoBehaviour
+{
+	private SmGuiHost? host;
+	private SmSignalingClient? client;
+	
+	private void Awake()
+	{
+		host = GetComponent<SmGuiHost>();
+		var config = new AppConfig();
+		client = host.IsPlayer ? SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto) : null;
+		host.App = new _CLASS_App(host.Backend).WithSessions(config);
+	}
+	
+	private void OnDestroy() {
+		client?.Close();
+		client = null;
+	}
+}
+""";
 	
 	// language=csharp
 	private const string AppTemplate =

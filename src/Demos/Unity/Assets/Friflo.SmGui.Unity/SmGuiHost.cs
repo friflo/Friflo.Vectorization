@@ -39,7 +39,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
                                             get => app;
                                             set { app = value; appAssigned = true; }
                                         }
-    public static   bool                IsPlayer => Application.isPlaying;
+    public          bool                IsPlayer => Application.isPlaying;
 
     private         UnityGuiBackend?    guiBackend;
     private         UnityBatch?         batch;
@@ -69,7 +69,9 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     }
     
     private UnityGuiBackend CreateBackend() {
-        var backend = new UnityGuiBackend();
+        var backend = new UnityGuiBackend {
+            RuntimeEventHandler = new UnityEventHandler()
+        };
         backend.SetClientActions(new UnityClientAction(this));
         return backend;
     }
