@@ -29,7 +29,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     IDeselectHandler
 {
     [SerializeField] public     Color       ClearColor  = new(0f, 0f, 0f, 0.5f); // semi transparent  
-    [SerializeField] internal   Vector2Int  canvasSize  = new(1920, 1920);
+    [SerializeField] internal   Vector2Int  canvasSize  = new(3840, 2160);
     [SerializeField] private    RawImage?   outputImage;
     
     public          UnityGuiBackend     Backend {
@@ -102,7 +102,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (!TryGetComponent<RectTransform>(out _)) {
             // Set initial WorldSpace bounds to match a 10x10 ground reference.
             var restTrans = Undo.AddComponent<RectTransform>(gameObject);
-            restTrans.sizeDelta = new Vector2(10f, 10f);
+            restTrans.sizeDelta = new Vector2(19.2f, 10.8f); // same aspect ratio as default canvasSize 
             restTrans.anchoredPosition = new Vector2(restTrans.anchoredPosition.x, 5f);
         }
         
