@@ -29,7 +29,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     IDeselectHandler
 {
     [SerializeField] public     Color       ClearColor  = new(0f, 0f, 0f, 0.5f); // semi transparent  
-    [SerializeField] internal   Vector2Int  canvasSize  = new(1080, 1080);
+    [SerializeField] internal   Vector2Int  canvasSize  = new(1920, 1920);
     [SerializeField] private    RawImage?   outputImage;
     
     public          UnityGuiBackend     Backend {
