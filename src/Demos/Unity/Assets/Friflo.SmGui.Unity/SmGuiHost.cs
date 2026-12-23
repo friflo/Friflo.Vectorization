@@ -9,6 +9,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
+// ReSharper disable MergeIntoPattern
 // ReSharper disable InconsistentNaming
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
@@ -37,7 +38,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
                                         }
     public          SmGuiApp?           App {
                                             get => app;
-                                            set { app = value; appAssigned = true; }
+                                            set => SetApp(value);
                                         }
     public          bool                IsPlayer => Application.isPlaying;
 
@@ -74,6 +75,20 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         };
         backend.SetClientActions(new UnityClientAction(this));
         return backend;
+    }
+    
+    private void SetApp(SmGuiApp? value)
+    {
+        app         = value;
+        appAssigned = true;
+        var config = value?.SessionLoop.Config;
+        if (config == null || !Application.isPlaying) {
+            return;
+        }
+        if (config.WebRtcApp.Enabled || config.WebApp.Enabled) {
+            // Process WebSocket / WebRTC messages even the Application is minimized or not in foreground
+            Application.runInBackground = true;
+        }
     }
 
     private void EnsureCoreStackInEditor()
