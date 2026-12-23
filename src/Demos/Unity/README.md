@@ -14,16 +14,19 @@ Select Build Profile:
 
 ### Enable mouse input
 
-- Add:  Event System Component
-	- Click: Add Default Input Modules
+- Add a **Graphic Raycaster** Component
+	- Set **Raycast Target**: true
 
-- Ensure at at:  Input System UI Input Module
-  	-	Assign Action Assets:  InputSystem_Actions
 
-- Add: 	Graphic Raycaster Component
+*Precondition*  
+The scene must contain a GameObject with an **Event System** Component.  
+If missing:
+- Create an empty GameObject - should be named 'Event System'
+- Add an **Event System** Component
+	- Click: **Add Default Input Modules**
+- Ensure at:  **Input System UI Input Module** Script
+  	-	Assign **Action Assets**:  InputSystem_Actions
 
-- Ensure at Raw Image Component
-  	- Raycast Target: true
 
 	
 ### Project creation
