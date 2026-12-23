@@ -32,7 +32,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     [SerializeField] private    RawImage?   outputImage;
     
     public          UnityGuiBackend     Backend {
-                                            get => guiBackend ??= new UnityGuiBackend();
+                                            get => guiBackend ??= CreateBackend();
                                             set => guiBackend = value;
                                         }
     public          SmGuiApp?           App {
@@ -66,6 +66,12 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         //  if (TryGetComponent<Canvas>(out var canvas)) {
         //      canvas.vertexColorAlwaysGammaSpace = true;   // todo check this
         //  }
+    }
+    
+    private UnityGuiBackend CreateBackend() {
+        var backend = new UnityGuiBackend();
+        backend.SetClientActions(new UnityClientAction(this));
+        return backend;
     }
 
     private void EnsureCoreStackInEditor()
