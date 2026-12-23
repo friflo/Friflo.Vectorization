@@ -66,7 +66,7 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
 
             if (hasMismatch && host.transform is RectTransform mismatchRect)
             {
-                EditorGUILayout.HelpBox("Canvas size aspect ratio does not match the RectTransform.", MessageType.Warning);
+                EditorGUILayout.HelpBox("Canvas Size aspect ratio does not match Rect Transform Width/Height.", MessageType.Warning);
 
                 EditorGUILayout.BeginHorizontal();
                 EditorGUILayout.PrefixLabel(new GUIContent(" "));
