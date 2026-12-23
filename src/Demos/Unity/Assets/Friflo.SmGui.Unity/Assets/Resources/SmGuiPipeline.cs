@@ -15,7 +15,7 @@ using UnityEngine;
 namespace Friflo.SmGui.Unity;
 
 
-// Asset-backed pipeline resource shared across all SmGuiControl instances.
+// Asset-backed pipeline resource shared across all SmGuiHost instances.
 // [CreateAssetMenu(menuName = "Friflo/SmGui/Gui Pipeline", fileName = "SmGuiPipeline")]
 public sealed class SmGuiPipeline : ScriptableObject
 {

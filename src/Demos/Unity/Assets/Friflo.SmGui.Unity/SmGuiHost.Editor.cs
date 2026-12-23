@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Friflo.SmGui.Unity;
 
 
-public sealed partial class SmGuiControl
+public sealed partial class SmGuiHost
 {
 #if UNITY_EDITOR
     [SerializeField, HideInInspector] private   Vector2     worldSizeDelta;

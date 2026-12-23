@@ -11,8 +11,8 @@ using UnityEngine;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity.Editor;
 
-[CustomEditor(typeof(SmGuiControl))]
-public sealed class SmGuiControlEditor : UnityEditor.Editor
+[CustomEditor(typeof(SmGuiHost))]
+public sealed class SmGuiHostEditor : UnityEditor.Editor
 {
     private SerializedProperty? clearColorProp;
     private SerializedProperty? canvasSizeProp;
@@ -31,8 +31,8 @@ public sealed class SmGuiControlEditor : UnityEditor.Editor
     {
         serializedObject.Update();
 
-        var control      = (SmGuiControl)target;
-        var canvas       = control.GetCanvas();
+        var host    = (SmGuiHost)target;
+        var canvas  = host.GetCanvas();
         bool isWorldSpace = canvas != null && canvas.renderMode == RenderMode.WorldSpace;
 
         if (clearColorProp != null) {
@@ -56,17 +56,17 @@ public sealed class SmGuiControlEditor : UnityEditor.Editor
         // Persist modified SerializedProperty values back to the target object.
         serializedObject.ApplyModifiedProperties();
 
-        AddScriptsUI(control);
+        AddScriptsUI(host);
     }
     
-    private void AddScriptsUI(SmGuiControl control)
+    private void AddScriptsUI(SmGuiHost host)
     {
-        var go          = control.gameObject;
+        var go          = host.gameObject;
         var scriptName  = newScriptProp?.stringValue ?? "MyGui";
 
         foreach (var comp in go.GetComponents<Component>()) {
             if (comp == null) { continue; }
-            if (comp is SmGuiControl) { continue; }
+            if (comp is SmGuiHost) { continue; }
             if (comp.GetType().Name == scriptName) {
                 return;
             }
@@ -81,7 +81,7 @@ public sealed class SmGuiControlEditor : UnityEditor.Editor
         }
         if (GUILayout.Button("Create")) {
             CreateGuiScripts.Create(scriptName);
-            CreateGuiScripts.Queue(control.gameObject, scriptName);
+            CreateGuiScripts.Queue(host.gameObject, scriptName);
         }
         EditorGUILayout.EndHorizontal();
         serializedObject.ApplyModifiedProperties();

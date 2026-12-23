@@ -5,11 +5,11 @@ using UnityEngine;
 
 public class MyGui : MonoBehaviour
 {
-    private SmGuiControl? control;
+    private SmGuiHost? host;
     
     private void Awake()
     {
-        control = GetComponent<SmGuiControl>();
-        control.App = new DefaultGuiApp(control.Backend);
+        host = GetComponent<SmGuiHost>();
+        host.App = new DefaultGuiApp(host.Backend);
     }
 }

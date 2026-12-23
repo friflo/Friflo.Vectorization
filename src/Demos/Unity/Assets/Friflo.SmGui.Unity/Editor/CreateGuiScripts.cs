@@ -48,12 +48,12 @@ internal static class CreateGuiScripts
 		if (type != null && !go.GetComponent(type))
 		{
 			var added = Undo.AddComponent(go, type);
-			var control = go.GetComponent<SmGuiControl>();
-			if (added && control) {
-				// Move the new component right below SmGuiControl.
+			var host = go.GetComponent<SmGuiHost>();
+			if (added && host) {
+				// Move the new component right below SmGuiHost.
 				var comps = go.GetComponents<Component>();
 				int src = Array.IndexOf(comps, added);
-				int dst = Array.IndexOf(comps, control) + 1;
+				int dst = Array.IndexOf(comps, host) + 1;
 				while (src > dst && UnityEditorInternal.ComponentUtility.MoveComponentUp(added)) {
 					src--;
 				}
@@ -114,12 +114,12 @@ internal static class CreateGuiScripts
 		[ExecuteAlways]
 		public class _CLASS_ : MonoBehaviour
 		{
-		    private SmGuiControl? control;
+		    private SmGuiHost? host;
 		    
 		    private void Awake()
 		    {
-		        control = GetComponent<SmGuiControl>();
-		        control.App = new _CLASS_App(control.Backend);
+		        host = GetComponent<SmGuiHost>();
+		        host.App = new _CLASS_App(host.Backend);
 		    }
 		}
 		""";

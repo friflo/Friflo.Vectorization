@@ -16,10 +16,10 @@ namespace Friflo.SmGui.Unity;
 
 public sealed class UnityInputMouse
 {
-    private readonly SmGuiControl control;
+    private readonly SmGuiHost host;
     
-    public UnityInputMouse(SmGuiControl control) {
-        this.control = control;
+    public UnityInputMouse(SmGuiHost host) {
+        this.host = host;
     }
         
     public void UpdateInput(SmGuiBackend? backend, PointerEventData ev, Vector2 mousePos, bool isMove, bool isDown, bool isUp)

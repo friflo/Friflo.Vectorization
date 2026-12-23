@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace Friflo.SmGui.Unity;
 
 
-public sealed partial class SmGuiControl
+public sealed partial class SmGuiHost
 {
     public void OnPointerDown(PointerEventData eventData)
     {

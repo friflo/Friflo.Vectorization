@@ -18,8 +18,8 @@ namespace Friflo.SmGui.Unity;
 [DisallowMultipleComponent]
 [ExecuteAlways]
 [Icon("Assets/Friflo.SmGui.Unity/Editor/Icons/friflo.png")]
-[AddComponentMenu("SmGui/Sm Gui Control")]  // removes also (Script) suffix in Inspector
-public partial class SmGuiControl : MonoBehaviour,
+[AddComponentMenu("SmGui/Sm Gui Host")]  // removes also (Script) suffix in Inspector
+public partial class SmGuiHost : MonoBehaviour,
     IPointerDownHandler,
     IPointerUpHandler,
     IPointerMoveHandler,
@@ -97,7 +97,7 @@ public partial class SmGuiControl : MonoBehaviour,
             batch ??= Backend.CreateBatch();
             backend.NewFrame();
             if (isFocused) {
-                // Forward keyboard input only while this UI control has focus.
+                // Forward keyboard input only while this UI component has focus.
                 ForwardKeyboardInput(backend);
             }
             if (app == null && !appAssigned) {
