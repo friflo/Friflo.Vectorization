@@ -85,6 +85,9 @@ public partial class SmGuiHost : MonoBehaviour,
 
         if (!TryGetComponent<RawImage>(out _))
             Undo.AddComponent<RawImage>(gameObject);
+        
+        if (!TryGetComponent<GraphicRaycaster>(out _))
+            Undo.AddComponent<GraphicRaycaster>(gameObject);
 #endif
     }
 
