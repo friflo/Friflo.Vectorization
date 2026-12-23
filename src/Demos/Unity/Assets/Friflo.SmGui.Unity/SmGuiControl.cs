@@ -18,7 +18,8 @@ namespace Friflo.SmGui.Unity;
 [DisallowMultipleComponent]
 [ExecuteAlways]
 [Icon("Assets/Friflo.SmGui.Unity/Editor/Icons/friflo.png")]
-public sealed partial class SmGuiControl : MonoBehaviour,
+[AddComponentMenu("SmGui/Sm Gui Control")]  // removes also (Script) suffix in Inspector
+public partial class SmGuiControl : MonoBehaviour,
     IPointerDownHandler,
     IPointerUpHandler,
     IPointerMoveHandler,
