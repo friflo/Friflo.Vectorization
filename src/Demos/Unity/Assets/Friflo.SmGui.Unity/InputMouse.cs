@@ -22,33 +22,23 @@ public sealed class UnityInputMouse
         this.host = host;
     }
         
-    public void UpdateInput(SmGuiBackend? backend, PointerEventData ev, Vector2 mousePos, bool isMove, bool isDown, bool isUp)
+    public void UpdateInput(SmGuiBackend? backend, PointerEventData ev, Vector2 mousePos, SmEventType mouseEventType)
     {
         if (backend == null) return;
-        
-        if (isMove) {
-            backend.AddMousePositionState(mousePos.X, mousePos.Y);
-            return;
-        }
-        if (isUp || isDown) {
-            if (TryMapMouseButton(ev.button, out var smButton)) {
-                var action = isDown ? SmEventType.MouseButtonDown : SmEventType.MouseButtonUp;
-                backend.AddEvent(new SmEvent(action, smButton, mousePos));
+
+        switch (mouseEventType) {
+            case SmEventType.MouseMotion:
+                backend.AddEvent(new SmEvent(SmEventType.MouseMotion, mousePos));
                 return;
-            }
-            if (!isDown) {
+            case SmEventType.MouseButtonDown:
+            case SmEventType.MouseButtonUp:
+                if (TryMapMouseButton(ev.button, out var smButton)) {
+                    backend.AddEvent(new SmEvent(mouseEventType, smButton, mousePos));
+                }
                 return;
-            }
-            /* var wheel = new Vector2();
-            switch (mouseButton.ButtonIndex) {
-                case MouseButton.WheelUp:       wheel.Y++; break;
-                case MouseButton.WheelDown:     wheel.Y--; break;
-                case MouseButton.WheelLeft:     wheel.X--; break;
-                case MouseButton.WheelRight:    wheel.X++; break;
-                default:
-                    return true;
-            }
-            backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel }); */
+            case SmEventType.MouseWheel:
+                backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = mousePos });
+                return;
         }
     }
 

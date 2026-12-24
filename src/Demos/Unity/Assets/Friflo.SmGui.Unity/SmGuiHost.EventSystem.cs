@@ -24,12 +24,11 @@ public sealed partial class SmGuiHost
     {
         EventSystem.current?.SetSelectedGameObject(gameObject);
         isFocused = true;
-        ForwardPointer(eventData, isDown: true, isUp: false);
+        ForwardPointer(eventData, SmEventType.MouseButtonDown);
     }
 
-    public void OnPointerUp(PointerEventData eventData) => ForwardPointer(eventData, isDown: false, isUp: true);
-
-    public void OnPointerMove(PointerEventData eventData) => ForwardPointer(eventData, isDown: false, isUp: false);
+    public void OnPointerUp  (PointerEventData eventData) => ForwardPointer(eventData, SmEventType.MouseButtonUp);
+    public void OnPointerMove(PointerEventData eventData) => ForwardPointer(eventData, SmEventType.MouseMotion);
 
     public void OnScroll(PointerEventData eventData)
     {
@@ -41,16 +40,15 @@ public sealed partial class SmGuiHost
 
     public void OnDeselect(BaseEventData eventData) => isFocused = false;
 
-    private void ForwardPointer(PointerEventData eventData, bool isDown, bool isUp)
+    private void ForwardPointer(PointerEventData eventData, SmEventType mouseEventType)
     {
         if (rectTransform == null || !TryGetGuiMousePos(eventData.position, out var mousePos)) {
             return;
         }
         receivedMouseInput = true;
-        bool isMove = !isDown && !isUp;
         
-        // Debug.Log($"pos: {mousePos} isMove: {isMove} isDown: {isDown} isUp: {isUp}");
-        inputMouse?.UpdateInput(guiBackend, eventData, mousePos, isMove, isDown, isUp);
+        // Debug.Log($"pos: {mousePos} {mouseEventType}");
+        inputMouse?.UpdateInput(guiBackend, eventData, mousePos, mouseEventType);
     }
 
     private bool TryGetGuiMousePos(Vector2 position, out System.Numerics.Vector2 uv)
