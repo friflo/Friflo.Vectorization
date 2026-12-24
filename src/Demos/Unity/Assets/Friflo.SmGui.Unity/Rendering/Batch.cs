@@ -38,7 +38,7 @@ public sealed class UnityBatch : SmBatch
         in RenderTargetIdentifier   target,
         int                         viewportWidth,
         int                         viewportHeight,
-        in Color                    clearColor)
+        Color?                      clearColor)
     {
         EndBatch();
 
@@ -47,7 +47,9 @@ public sealed class UnityBatch : SmBatch
         }
 
         cmdBuf.SetRenderTarget(target);
-        cmdBuf.ClearRenderTarget(RTClearFlags.Color, clearColor, 1f, 0);
+        if (clearColor.HasValue) {
+            cmdBuf.ClearRenderTarget(RTClearFlags.Color, clearColor.Value, 1f, 0);
+        }
 
         var vertexBuffer = (UnityOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
         var indexBuffer  = (UnityOffscreenBuffer<uint>)gpuIndexBuffer;
