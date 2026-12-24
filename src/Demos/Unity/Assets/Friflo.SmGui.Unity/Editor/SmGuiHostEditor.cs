@@ -46,15 +46,7 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
         CanvasSizeField(host);
 
         if (outputImageProp != null) { EditorGUILayout.PropertyField(outputImageProp); }
-        if (inputModeProp   != null) {
-            EditorGUILayout.PropertyField(inputModeProp);
-            if ((SmGuiHost.InputMode)inputModeProp.enumValueIndex == SmGuiHost.InputMode.EventSystem) {
-                var hasEventSystem = FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() != null;
-                if (!hasEventSystem) {
-                    EditorGUILayout.HelpBox("Requires an active EventSystem with an InputSystemUIInputModule in the scene.", MessageType.Info);
-                }
-            }
-        }
+        InputModeField();
 
         // Draw remaining serialized fields while skipping the script reference.
         DrawPropertiesExcluding(serializedObject, "m_Script", "ClearColor", "canvasSize", "outputImage", "inputMode", "newScriptName");
@@ -63,6 +55,20 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
         serializedObject.ApplyModifiedProperties();
 
         AddScriptsUI(host);
+    }
+    
+    private void InputModeField()
+    {
+        if (inputModeProp == null) {
+            return;
+        }
+        EditorGUILayout.PropertyField(inputModeProp);
+        if ((SmGuiHost.InputMode)inputModeProp.enumValueIndex == SmGuiHost.InputMode.EventSystem) {
+            var hasEventSystem = FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() != null;
+            if (!hasEventSystem) {
+                EditorGUILayout.HelpBox("Requires an active EventSystem with an InputSystemUIInputModule in the scene.", MessageType.Info);
+            }
+        }
     }
     
     private void CanvasSizeField(SmGuiHost host)
