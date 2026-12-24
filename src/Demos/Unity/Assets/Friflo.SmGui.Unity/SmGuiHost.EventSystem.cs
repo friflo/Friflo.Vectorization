@@ -13,6 +13,13 @@ namespace Friflo.SmGui.Unity;
 
 public sealed partial class SmGuiHost
 {
+    // ReSharper disable once UnusedMember.Local
+    /// <summary>
+    /// This file contains interface implementations when using <see cref="EventSystem"/> to handle key and mouse input.<br/>
+    /// This requires an active <see cref="EventSystem"/> with an <c>InputSystemUIInputModule</c> in the scene.
+    /// </summary>
+    private const int Docs = 0;
+    
     public void OnPointerDown(PointerEventData eventData)
     {
         EventSystem.current?.SetSelectedGameObject(gameObject);
