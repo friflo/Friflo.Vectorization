@@ -139,15 +139,15 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         guiBackend?.Dispose();
         guiBackend = null;
     }
-    
-    private void OnGUI() {
-        UnityInputKeys.UpdateInput(guiBackend, Event.current);
-    }
 
     private void Update()
     {
         using var stats = new FrameStatsScope(batch);
         SyncWorldPose();
+        
+        if (inputMode == InputMode.OnGUI) {
+            HandleMouseMove();
+        }
 
         var size = GetTargetSize();
         int renderWidth  = size.x;
@@ -178,15 +178,15 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             }
         }
     }
-    
-    internal Canvas GetCanvas() {
-        return GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+
+    internal Canvas? GetCanvas() {
+        return canvas;
     }
 
     private Vector2Int GetTargetSize()
     {
-        var canvas = GetCanvas();
-        if (canvas != null && canvas.renderMode == RenderMode.WorldSpace) {
+        var can = GetCanvas();
+        if (can != null && can.renderMode == RenderMode.WorldSpace) {
             return new Vector2Int(Mathf.Max(1, canvasSize.x), Mathf.Max(1, canvasSize.y));
         }
         return new Vector2Int(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));

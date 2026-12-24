@@ -1,0 +1,66 @@
+// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
+// See LICENSE file in the project root for full license information.
+
+#nullable enable
+
+
+using UnityEngine;
+
+// ReSharper disable CheckNamespace
+namespace Friflo.SmGui.Unity;
+
+
+public sealed partial class SmGuiHost
+{
+    private void OnGUI()
+    {
+        var current = Event.current;
+        UnityInputKeys.UpdateInput(guiBackend, current);
+        
+        if (inputMode != InputMode.OnGUI) {
+            return;
+        }
+        // if (current.type != EventType.Layout && current.type != EventType.Repaint)  Debug.Log(current.type);
+        
+        SmEventType mouseEventType;
+        switch (current.type)
+        {
+            case EventType.MouseDown:   mouseEventType = SmEventType.MouseButtonDown;   break;
+            case EventType.MouseUp:     mouseEventType = SmEventType.MouseButtonUp;     break;
+            //   EventType.MouseMove:   mouseEventType = SmEventType.MouseMotion;       break;   requires Polling in Update()
+            default:
+                return;
+        }
+        SmMouseButton button = current.button switch {
+            0 => SmMouseButton.Left,
+            1 => SmMouseButton.Right,
+            2 => SmMouseButton.Middle,
+            _ => default
+        };
+        var pos = current.mousePosition;
+        // Convert IMGUI top-left position to bottom-left screen space for TryGetGuiMousePos.
+        var screenPos = new Vector2(pos.x, Screen.height - pos.y);
+        if (rectTransform == null || !TryGetGuiMousePos(screenPos, out var mousePos)) {
+            return;
+        }
+        inputMouse?.UpdateInput(guiBackend, button, mousePos, mouseEventType);
+    }
+    
+    private void HandleMouseMove()
+    {
+#if ENABLE_INPUT_SYSTEM
+        var mouse = UnityEngine.InputSystem.Mouse.current; // requires "Unity.InputSystem" in *.asmdef
+        if (mouse == null) {
+            return;
+        }
+        var screenPos = mouse.position.ReadValue();
+#else
+            var pos = Input.mousePosition;
+            var screenPos = new Vector2(pos.x, Screen.height - pos.y);
+#endif
+        if (rectTransform == null || !TryGetGuiMousePos(screenPos, out var mousePos)) {
+            return;
+        }
+        inputMouse?.UpdateInput(guiBackend, default, mousePos, SmEventType.MouseMotion);
+    }
+}
