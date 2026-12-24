@@ -67,6 +67,8 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     private         RectTransform?      rectTransform;
     private         UnityInputMouse?    inputMouse;
     private         Canvas?             canvas;
+    internal        bool                HasCommandsToDraw { get; private set; }
+
     
     private void Awake()
     {
@@ -76,6 +78,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         outputImage   ??= GetComponent<RawImage>();
         canvas          = GetComponent<Canvas>();
         CaptureWorldPose();
+        SmGuiRenderFeature.AddHost(this);
         
         // Keep vertex colors in gamma space for custom UI shader conversion.
         //  if (TryGetComponent<Canvas>(out var canvas)) {
@@ -136,6 +139,8 @@ public sealed partial class SmGuiHost : MonoBehaviour,
 
     private void OnDestroy()
     {
+        SmGuiRenderFeature.RemoveHost(this);
+        
         FreeOffscreenTarget();
         cmdBuf?.Release();
         cmdBuf = null;
@@ -190,7 +195,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         }
     }
     
-    public void DrawDirect(CommandBuffer cmd, RenderTargetIdentifier target, int width, int height) {
+    internal void DrawDirect(CommandBuffer cmd, RenderTargetIdentifier target, int width, int height) {
         batch?.DrawCommandList(cmdBuf, outputTexture, width, height, null);
     }
 

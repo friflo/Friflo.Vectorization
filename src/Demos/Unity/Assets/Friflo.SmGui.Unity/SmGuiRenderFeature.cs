@@ -4,11 +4,13 @@
 
 #nullable enable
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
 
+// ReSharper disable ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
 
@@ -18,35 +20,38 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
     [SerializeField]
     private RenderPassEvent passEvent = RenderPassEvent.AfterRenderingPostProcessing;
 
-    private SmGuiRenderPass renderPass;
-    private SmGuiHost?      host;
+    private                 SmGuiRenderPass?    renderPass;
+    
+    private static readonly List<SmGuiHost>     Hosts = [];
 
 
-    internal void SetHost(SmGuiHost? host)
+    internal static void AddHost(SmGuiHost host)
     {
-        this.host = host;
-        renderPass?.SetHost(host);
+        if (Hosts.Contains(host)) {
+            return;
+        }
+        Hosts.Add(host);
     }
 
-
+    internal static void RemoveHost(SmGuiHost host)
+    {
+        Hosts.Remove(host);
+    }
 
 
     public override void Create()
     {
-        renderPass = new SmGuiRenderPass(host) {
+        renderPass = new SmGuiRenderPass(Hosts) {
             renderPassEvent = passEvent
         };
     }
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (renderingData.cameraData.cameraType != CameraType.Game || renderPass == null || host == null) {
+        if (renderingData.cameraData.cameraType != CameraType.Game || renderPass == null || Hosts.Count == 0) {
             return;
         }
-
-        renderPass.SetHost(host);
         renderPass.renderPassEvent = passEvent;
-
         renderer.EnqueuePass(renderPass);
     }
 }
@@ -54,27 +59,30 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
 
 internal sealed class SmGuiRenderPass : ScriptableRenderPass
 {
-    private SmGuiHost? host;
+    private readonly List<SmGuiHost> hosts;
 
     private sealed class PassData
     {
-        public SmGuiHost        host;
-        public TextureHandle    activeColor;
-        public int              width;
-        public int              height;
+        internal readonly   List<SmGuiHost> activeHosts = [];
+        internal            TextureHandle   activeColor;
+        internal            int             width;
+        internal            int             height;
     }
 
-    internal SmGuiRenderPass(SmGuiHost? host) {
-        this.host = host;
-    }
-
-    internal void SetHost(SmGuiHost? host) {
-        this.host = host;
+    internal SmGuiRenderPass(List<SmGuiHost> hosts) {
+        this.hosts = hosts;
     }
 
     public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
     {
-        if (host == null) { //  || !host.HasCommandsToDraw) {   todo  HasCommandsToDraw required?
+        var count = 0;
+        for (var i = 0; i < hosts.Count; i++) {
+            var host = hosts[i];
+            if (host != null && host.HasCommandsToDraw) {
+                count++;
+            }
+        }
+        if (count == 0) {
             return;
         }
 
@@ -82,17 +90,27 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         var cameraData   = frameData.Get<UniversalCameraData>();
 
         using var builder = renderGraph.AddUnsafePass<PassData>("SmGui Direct Pass", out var passData);
-        passData.host        = host;
+        var activeHosts = passData.activeHosts;
+        activeHosts.Clear();
+        foreach (var host in  hosts) {
+            if (host != null && host.HasCommandsToDraw) {
+                activeHosts.Add(host);
+            }
+        }
+
         passData.activeColor = resourceData.activeColorTexture;
         passData.width       = cameraData.cameraTargetDescriptor.width;
         passData.height      = cameraData.cameraTargetDescriptor.height;
 
         builder.UseTexture(resourceData.activeColorTexture, AccessFlags.ReadWrite);
-        builder.SetRenderFunc(static (PassData data, UnsafeGraphContext ctx) => {
+        builder.SetRenderFunc(static (PassData data, UnsafeGraphContext ctx) =>
+        {
             // Bridge UnsafeCommandBuffer to CommandBuffer for DrawCommandList.
             var cmd = CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd);
             var target = new RenderTargetIdentifier(data.activeColor);
-            data.host.DrawDirect(cmd, target, data.width, data.height);
+            foreach (var host in data.activeHosts) {
+                host.DrawDirect(cmd, target, data.width, data.height);
+            }
         });
     }
 }
