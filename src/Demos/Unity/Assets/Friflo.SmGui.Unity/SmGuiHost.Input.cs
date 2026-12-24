@@ -36,7 +36,8 @@ public sealed partial class SmGuiHost
 
     private void ForwardPointer(PointerEventData eventData, bool isDown, bool isUp)
     {
-        if (rectTransform == null || !TryGetGuiMousePos(eventData, out var mousePos)) {
+        var canvas = (eventData.pointerPressRaycast.module as GraphicRaycaster)?.GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+        if (rectTransform == null || !TryGetGuiMousePos(eventData.position, canvas, out var mousePos)) {
             return;
         }
         receivedMouseInput = true;
@@ -46,19 +47,19 @@ public sealed partial class SmGuiHost
         inputMouse?.UpdateInput(guiBackend, eventData, mousePos, isMove, isDown, isUp);
     }
 
-    private bool TryGetGuiMousePos(PointerEventData eventData, out System.Numerics.Vector2 uv)
+    private bool TryGetGuiMousePos(Vector2 position, Canvas canvas, out System.Numerics.Vector2 uv)
     {
         uv = default;
         var size = GetTargetSize();
         if (size.x <= 0f || size.y <= 0f || transform is not RectTransform rt) { return false; }
 
-        // Resolve the raycast camera only when the Canvas is not in Overlay mode.
-        var canvas = (eventData.pointerPressRaycast.module as GraphicRaycaster)?.GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
-        var cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? eventData.pressEventCamera ?? canvas.worldCamera : null;
+        // Resolve the raycast camera only when the Canvas is not in 'Screen Space - Overlay' mode.
+        var cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
 
         var rect = rt.rect;
-        if (rect.width <= 0f || rect.height <= 0f || !RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, eventData.position, cam, out var p)) { return false; }
-
+        if (rect.width <= 0f || rect.height <= 0f || !RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, position, cam, out var p)) {
+            return false;
+        }
         float u = (p.x - rect.xMin) / rect.width;
         float v = 1f - (p.y - rect.yMin) / rect.height;
         if (u < 0f || u > 1f || v < 0f || v > 1f) { return false; }
