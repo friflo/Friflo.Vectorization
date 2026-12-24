@@ -108,8 +108,10 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
             // Bridge UnsafeCommandBuffer to CommandBuffer for DrawCommandList.
             var cmd = CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd);
             var target = new RenderTargetIdentifier(data.activeColor);
-            foreach (var host in data.activeHosts) {
-                host.DrawDirect(cmd, target, data.width, data.height);
+            foreach (var host in data.activeHosts)
+            {
+                var size = new Vector2Int(data.width, data.height);
+                host.Render(cmd, target, size, null);
             }
         });
     }

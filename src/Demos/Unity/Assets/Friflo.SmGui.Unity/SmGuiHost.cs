@@ -9,6 +9,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
+// ReSharper disable Unity.PerformanceCriticalCodeInvocation
 // ReSharper disable MergeIntoPattern
 // ReSharper disable InconsistentNaming
 // ReSharper disable CheckNamespace
@@ -154,19 +155,32 @@ public sealed partial class SmGuiHost : MonoBehaviour,
 
     private void Update()
     {
-        using var stats = new FrameStatsScope(batch);
-        SyncWorldPose();
-        
         if (inputMode == InputMode.OnGUI) {
             HandleMouseMove();
         }
-
+        SyncWorldPose();
+        
+        cmdBuf ??= new CommandBuffer { name = "SmGui" };
+        cmdBuf.Clear();
+        
         var size = GetTargetSize();
+        
+        if (!EnsureOffscreenTarget(size.x, size.y)) {
+            return;
+        }
+        Render(cmdBuf, outputTexture, size, ClearColor);
+    }
+    
+    internal void Render(CommandBuffer cmd, in RenderTargetIdentifier target, Vector2Int size, Color? clearColor)
+    {
+        using var stats = new FrameStatsScope(batch);
+
         int renderWidth  = size.x;
         int renderHeight = size.y;
 
         var backend = Backend;
-        if (!backend.pipeline.IsDisposed) {
+        if (!backend.pipeline.IsDisposed)
+        {
             batch ??= Backend.CreateBatch();
             backend.NewFrame();
             if (isFocused) {
@@ -179,24 +193,14 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             app?.RenderApp(batch, renderWidth, renderHeight);
             inputMouse?.SetMouseCursor(guiBackend);
 
-            cmdBuf ??= new CommandBuffer { name = "SmGui" };
-            cmdBuf.Clear();
-            
-            if (!EnsureOffscreenTarget(renderWidth, renderHeight)) {
-                return;
-            }
-            batch.DrawCommandList(cmdBuf, outputTexture, renderWidth, renderHeight, ClearColor);
-            Graphics.ExecuteCommandBuffer(cmdBuf);
+            batch.DrawCommandList(cmd, target, renderWidth, renderHeight, clearColor);
+            Graphics.ExecuteCommandBuffer(cmd);
 
             UpdateOutputState(renderWidth, renderHeight);
             if (receivedMouseInput) {
                 receivedMouseInput = false;
             }
         }
-    }
-    
-    internal void DrawDirect(CommandBuffer cmd, RenderTargetIdentifier target, int width, int height) {
-        batch?.DrawCommandList(cmdBuf, outputTexture, width, height, null);
     }
 
     internal Canvas? GetCanvas() {
