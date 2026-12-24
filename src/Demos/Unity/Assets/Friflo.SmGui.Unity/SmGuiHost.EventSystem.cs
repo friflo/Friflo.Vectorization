@@ -13,12 +13,11 @@ namespace Friflo.SmGui.Unity;
 
 public sealed partial class SmGuiHost
 {
-    // ReSharper disable once UnusedMember.Local
     /// <summary>
     /// This file contains interface implementations when using <see cref="EventSystem"/> to handle key and mouse input.<br/>
     /// This requires an active <see cref="EventSystem"/> with an <c>InputSystemUIInputModule</c> in the scene.
     /// </summary>
-    private const int Docs = 0;
+    [SerializeField] public InputMode inputMode;
     
     public void OnPointerDown(PointerEventData eventData)
     {
@@ -42,6 +41,9 @@ public sealed partial class SmGuiHost
 
     private void ForwardPointer(PointerEventData eventData, SmEventType mouseEventType)
     {
+        if (inputMode != InputMode.EventSystem) {
+            return;
+        }
         if (rectTransform == null || !TryGetGuiMousePos(eventData.position, out var mousePos)) {
             return;
         }

@@ -17,6 +17,7 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
     private SerializedProperty? clearColorProp;
     private SerializedProperty? canvasSizeProp;
     private SerializedProperty? outputImageProp;
+    private SerializedProperty? inputModeProp;
     private SerializedProperty? newScriptProp;
 
     private void OnEnable()
@@ -24,6 +25,7 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
         clearColorProp  = serializedObject.FindProperty("ClearColor");
         canvasSizeProp  = serializedObject.FindProperty("canvasSize");
         outputImageProp = serializedObject.FindProperty("outputImage");
+        inputModeProp   = serializedObject.FindProperty("inputMode");
         newScriptProp   = serializedObject.FindProperty("newScriptName");
     }
 
@@ -44,9 +46,10 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
         CanvasSizeField(host);
 
         if (outputImageProp != null) { EditorGUILayout.PropertyField(outputImageProp); }
+        if (inputModeProp   != null) { EditorGUILayout.PropertyField(inputModeProp); }
 
         // Draw remaining serialized fields while skipping the script reference.
-        DrawPropertiesExcluding(serializedObject, "m_Script", "ClearColor", "canvasSize", "outputImage", "newScriptName");
+        DrawPropertiesExcluding(serializedObject, "m_Script", "ClearColor", "canvasSize", "outputImage", "inputMode", "newScriptName");
 
         // Persist modified SerializedProperty values back to the target object.
         serializedObject.ApplyModifiedProperties();

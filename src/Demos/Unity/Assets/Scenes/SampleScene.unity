@@ -536,6 +536,7 @@ MonoBehaviour:
   hasWorldPose: 1
   prevRenderMode: 2
   newScriptName: MyGui
+  inputMode: 1
   ClearColor: {r: 0, g: 0, b: 0, a: 0.5019608}
   canvasSize: {x: 1920, y: 1080}
   outputImage: {fileID: 693529310}
