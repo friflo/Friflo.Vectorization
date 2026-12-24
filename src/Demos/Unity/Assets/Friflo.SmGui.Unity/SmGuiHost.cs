@@ -43,7 +43,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     
     [SerializeField] public     Color       ClearColor  = new(0f, 0f, 0f, 0.5f); // semi transparent  
     [SerializeField] internal   Vector2Int  canvasSize  = new(3840, 2160);
-    [SerializeField] internal   bool        offscreen;
+    [SerializeField] internal   bool        offscreen   = true;
     [SerializeField] private    RawImage?   outputImage;
     
     public          UnityGuiBackend     Backend {
@@ -69,7 +69,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     private         RectTransform?      rectTransform;
     private         UnityInputMouse?    inputMouse;
     private         Canvas?             canvas;
-    internal        bool                HasCommandsToDraw { get; private set; }
+    internal        bool                HasCommandsToDraw => !offscreen;
 
     
     private void Awake()
@@ -128,11 +128,19 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (!TryGetComponent<Canvas>(out _))
             Undo.AddComponent<Canvas>(gameObject);
 
-        if (!TryGetComponent<CanvasRenderer>(out _))
-            Undo.AddComponent<CanvasRenderer>(gameObject);
+        if (offscreen) {
+            if (!TryGetComponent<CanvasRenderer>(out _))
+                Undo.AddComponent<CanvasRenderer>(gameObject);
 
-        if (!TryGetComponent<RawImage>(out _))
-            Undo.AddComponent<RawImage>(gameObject);
+            if (!TryGetComponent<RawImage>(out _))
+                Undo.AddComponent<RawImage>(gameObject);
+        } else {
+            if (TryGetComponent<RawImage>(out var rawImage))
+                Undo.DestroyObjectImmediate(rawImage);
+
+            if (TryGetComponent<CanvasRenderer>(out var canvasRenderer))
+                Undo.DestroyObjectImmediate(canvasRenderer);
+        }
         
         if (!TryGetComponent<GraphicRaycaster>(out _))
             Undo.AddComponent<GraphicRaycaster>(gameObject);
@@ -160,6 +168,10 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             HandleMouseMove();
         }
         SyncWorldPose();
+        
+        if (!offscreen) {
+            return;
+        }
         
         cmdBuf ??= new CommandBuffer { name = "SmGui" };
         cmdBuf.Clear();
