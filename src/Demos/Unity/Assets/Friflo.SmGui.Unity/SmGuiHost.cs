@@ -169,6 +169,10 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             return;
         }
         Render(cmdBuf, outputTexture, size, ClearColor);
+        
+        Graphics.ExecuteCommandBuffer(cmdBuf);
+
+        UpdateOutputState(size.x, size.y);
     }
     
     internal void Render(CommandBuffer cmd, in RenderTargetIdentifier target, Vector2Int size, Color? clearColor)
@@ -179,29 +183,29 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         int renderHeight = size.y;
 
         var backend = Backend;
-        if (!backend.pipeline.IsDisposed)
-        {
-            batch ??= Backend.CreateBatch();
-            backend.NewFrame();
-            if (isFocused) {
-                // Forward keyboard input only while this UI component has focus.
-                ForwardKeyboardInput(backend);
-            }
-            if (app == null && !appAssigned) {
-                app = new DefaultGuiApp(Backend);
-            }
-            app?.RenderApp(batch, renderWidth, renderHeight);
-            inputMouse?.SetMouseCursor(guiBackend);
+        if (backend.pipeline.IsDisposed) {
+            return;
+        }
 
-            batch.DrawCommandList(cmd, target, renderWidth, renderHeight, clearColor);
-            Graphics.ExecuteCommandBuffer(cmd);
+        batch ??= Backend.CreateBatch();
+        backend.NewFrame();
+        if (isFocused) {
+            // Forward keyboard input only while this UI component has focus.
+            ForwardKeyboardInput(backend);
+        }
+        if (app == null && !appAssigned) {
+            app = new DefaultGuiApp(Backend);
+        }
+        app?.RenderApp(batch, renderWidth, renderHeight);
+        inputMouse?.SetMouseCursor(guiBackend);
 
-            UpdateOutputState(renderWidth, renderHeight);
-            if (receivedMouseInput) {
-                receivedMouseInput = false;
-            }
+        batch.DrawCommandList(cmd, target, renderWidth, renderHeight, clearColor);
+
+        if (receivedMouseInput) {
+            receivedMouseInput = false;
         }
     }
+    
 
     internal Canvas? GetCanvas() {
         return canvas;
