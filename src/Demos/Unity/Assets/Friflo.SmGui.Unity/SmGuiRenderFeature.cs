@@ -103,17 +103,19 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         passData.height      = cameraData.cameraTargetDescriptor.height;
 
         builder.UseTexture(resourceData.activeColorTexture, AccessFlags.ReadWrite);
-        builder.SetRenderFunc(static (PassData data, UnsafeGraphContext ctx) =>
+        builder.SetRenderFunc<PassData>(RenderHosts);
+    }
+    
+    private static void RenderHosts(PassData data, UnsafeGraphContext ctx)
+    {
+        // Bridge UnsafeCommandBuffer to CommandBuffer for DrawCommandList.
+        var cmd = CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd);
+        var target = new RenderTargetIdentifier(data.activeColor);
+        foreach (var host in data.activeHosts)
         {
-            // Bridge UnsafeCommandBuffer to CommandBuffer for DrawCommandList.
-            var cmd = CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd);
-            var target = new RenderTargetIdentifier(data.activeColor);
-            foreach (var host in data.activeHosts)
-            {
-                var size = new Vector2Int(data.width, data.height);
-                host.Render(cmd, target, size, null);
-            }
-        });
+            var size = new Vector2Int(data.width, data.height);
+            host.Render(cmd, target, size, null);
+        }
     }
 }
 
