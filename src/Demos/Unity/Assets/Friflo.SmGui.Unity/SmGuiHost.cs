@@ -43,6 +43,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     
     [SerializeField] public     Color       ClearColor  = new(0f, 0f, 0f, 0.5f); // semi transparent  
     [SerializeField] internal   Vector2Int  canvasSize  = new(3840, 2160);
+    [SerializeField] internal   bool        offscreen;
     [SerializeField] private    RawImage?   outputImage;
     
     public          UnityGuiBackend     Backend {
