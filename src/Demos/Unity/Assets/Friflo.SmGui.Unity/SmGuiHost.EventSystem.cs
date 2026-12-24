@@ -47,8 +47,19 @@ public sealed partial class SmGuiHost
         }
         receivedMouseInput = true;
         
-        // Debug.Log($"pos: {mousePos} {mouseEventType}");
-        inputMouse?.UpdateInput(guiBackend, eventData, mousePos, mouseEventType);
+        // Debug.Log($"pos: {mousePos} {mouseEventType} {eventData.button}");
+        var button = MapMouseButton(eventData.button);
+        inputMouse?.UpdateInput(guiBackend, button, mousePos, mouseEventType);
+    }
+    
+    private static SmMouseButton MapMouseButton(PointerEventData.InputButton inputButton)
+    {
+        return inputButton switch {
+            PointerEventData.InputButton.Left   => SmMouseButton.Left,
+            PointerEventData.InputButton.Right  => SmMouseButton.Right,
+            PointerEventData.InputButton.Middle => SmMouseButton.Middle,
+            _                                   => default,
+        };
     }
 
     private bool TryGetGuiMousePos(Vector2 position, out System.Numerics.Vector2 uv)

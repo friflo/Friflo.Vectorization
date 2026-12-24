@@ -4,8 +4,7 @@
 #nullable enable
 
 using UnityEngine;
-using UnityEngine.EventSystems;
-using Vector2   = System.Numerics.Vector2;
+using Vector2 = System.Numerics.Vector2;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable MergeIntoPattern
@@ -22,7 +21,7 @@ public sealed class UnityInputMouse
         this.host = host;
     }
         
-    public void UpdateInput(SmGuiBackend? backend, PointerEventData ev, Vector2 mousePos, SmEventType mouseEventType)
+    public void UpdateInput(SmGuiBackend? backend, SmMouseButton mouseButton, Vector2 mousePos, SmEventType mouseEventType)
     {
         if (backend == null) return;
 
@@ -32,9 +31,7 @@ public sealed class UnityInputMouse
                 return;
             case SmEventType.MouseButtonDown:
             case SmEventType.MouseButtonUp:
-                if (TryMapMouseButton(ev.button, out var smButton)) {
-                    backend.AddEvent(new SmEvent(mouseEventType, smButton, mousePos));
-                }
+                backend.AddEvent(new SmEvent(mouseEventType, mouseButton, mousePos));
                 return;
             case SmEventType.MouseWheel:
                 backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = mousePos });
@@ -42,17 +39,6 @@ public sealed class UnityInputMouse
         }
     }
 
-
-    private static bool TryMapMouseButton(PointerEventData.InputButton inputButton, out SmMouseButton smButton)
-    {
-        smButton = inputButton switch {
-            PointerEventData.InputButton.Left   => SmMouseButton.Left,
-            PointerEventData.InputButton.Right  => SmMouseButton.Right,
-            PointerEventData.InputButton.Middle => SmMouseButton.Middle,
-            _                                   => default,
-        };
-        return smButton != default;
-    }
     
     private MouseCursor lastCursor;
     
