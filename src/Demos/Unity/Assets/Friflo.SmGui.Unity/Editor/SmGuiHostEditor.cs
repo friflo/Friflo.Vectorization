@@ -46,7 +46,15 @@ public sealed class SmGuiHostEditor : UnityEditor.Editor
         CanvasSizeField(host);
 
         if (outputImageProp != null) { EditorGUILayout.PropertyField(outputImageProp); }
-        if (inputModeProp   != null) { EditorGUILayout.PropertyField(inputModeProp); }
+        if (inputModeProp   != null) {
+            EditorGUILayout.PropertyField(inputModeProp);
+            if ((SmGuiHost.InputMode)inputModeProp.enumValueIndex == SmGuiHost.InputMode.EventSystem) {
+                var hasEventSystem = FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() != null;
+                if (!hasEventSystem) {
+                    EditorGUILayout.HelpBox("Requires an active EventSystem with an InputSystemUIInputModule in the scene.", MessageType.Info);
+                }
+            }
+        }
 
         // Draw remaining serialized fields while skipping the script reference.
         DrawPropertiesExcluding(serializedObject, "m_Script", "ClearColor", "canvasSize", "outputImage", "inputMode", "newScriptName");

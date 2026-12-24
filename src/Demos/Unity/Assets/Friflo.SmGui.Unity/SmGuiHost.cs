@@ -28,9 +28,15 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     ISelectHandler,
     IDeselectHandler
 {
+    /// <summary> Selects how pointer, keyboard, and motion input is routed into <see cref="SmGuiHost"/>. </summary>
     public enum InputMode
     {
+        /// <summary>
+        /// Captures mouse and key events using <see cref="UnityEngine.InputSystem"/> if <c>ENABLE_INPUT_SYSTEM</c> is defined.<br/>
+        /// Otherwise, by using <see cref="UnityEngine.Input"/>. 
+        /// </summary>
         OnGUI       = 0,
+        /// <summary> Routes input through the scene <see cref="EventSystem"/> and pointer/selection handler interfaces. </summary>
         EventSystem = 1
     }
     
