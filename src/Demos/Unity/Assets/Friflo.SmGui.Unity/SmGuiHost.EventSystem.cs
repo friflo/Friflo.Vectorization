@@ -64,7 +64,7 @@ public sealed partial class SmGuiHost
         };
     }
 
-    private bool TryGetGuiMousePos(Vector2 position, out System.Numerics.Vector2 uv)
+    private bool TryGetGuiMousePos(Vector2 screenPos, out System.Numerics.Vector2 uv)
     {
         uv = default;
         var size = GetTargetSize();
@@ -74,7 +74,7 @@ public sealed partial class SmGuiHost
         var cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
 
         var rect = rt.rect;
-        if (rect.width <= 0f || rect.height <= 0f || !RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, position, cam, out var p)) {
+        if (rect.width <= 0f || rect.height <= 0f || !RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, screenPos, cam, out var p)) {
             return false;
         }
         float u = (p.x - rect.xMin) / rect.width;
