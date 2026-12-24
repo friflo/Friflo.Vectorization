@@ -127,6 +127,9 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         
         if (!TryGetComponent<Canvas>(out _))
             Undo.AddComponent<Canvas>(gameObject);
+        
+        if (!TryGetComponent<GraphicRaycaster>(out _))
+            Undo.AddComponent<GraphicRaycaster>(gameObject);
 
         if (offscreen) {
             if (!TryGetComponent<CanvasRenderer>(out _))
@@ -141,9 +144,6 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             if (TryGetComponent<CanvasRenderer>(out var canvasRenderer))
                 Undo.DestroyObjectImmediate(canvasRenderer);
         }
-        
-        if (!TryGetComponent<GraphicRaycaster>(out _))
-            Undo.AddComponent<GraphicRaycaster>(gameObject);
 #endif
     }
 
