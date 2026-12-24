@@ -54,13 +54,15 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     private         CommandBuffer?      cmdBuf;
     private         RectTransform?      rectTransform;
     private         UnityInputMouse?    inputMouse;
+    private         Canvas?             canvas;
     
     private void Awake()
     {
         EnsureCoreStackInEditor();
         inputMouse = new UnityInputMouse(this);
-        rectTransform = GetComponent<RectTransform>();
-        outputImage ??= GetComponent<RawImage>();
+        rectTransform   = GetComponent<RectTransform>();
+        outputImage   ??= GetComponent<RawImage>();
+        canvas          = GetComponent<Canvas>();
         CaptureWorldPose();
         
         // Keep vertex colors in gamma space for custom UI shader conversion.

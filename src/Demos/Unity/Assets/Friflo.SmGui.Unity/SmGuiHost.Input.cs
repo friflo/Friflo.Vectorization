@@ -5,7 +5,7 @@
 
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
+
 
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
@@ -36,8 +36,7 @@ public sealed partial class SmGuiHost
 
     private void ForwardPointer(PointerEventData eventData, bool isDown, bool isUp)
     {
-        var canvas = (eventData.pointerPressRaycast.module as GraphicRaycaster)?.GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
-        if (rectTransform == null || !TryGetGuiMousePos(eventData.position, canvas, out var mousePos)) {
+        if (rectTransform == null || !TryGetGuiMousePos(eventData.position, out var mousePos)) {
             return;
         }
         receivedMouseInput = true;
@@ -47,7 +46,7 @@ public sealed partial class SmGuiHost
         inputMouse?.UpdateInput(guiBackend, eventData, mousePos, isMove, isDown, isUp);
     }
 
-    private bool TryGetGuiMousePos(Vector2 position, Canvas canvas, out System.Numerics.Vector2 uv)
+    private bool TryGetGuiMousePos(Vector2 position, out System.Numerics.Vector2 uv)
     {
         uv = default;
         var size = GetTargetSize();
