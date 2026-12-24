@@ -2,8 +2,6 @@
 // See LICENSE file in the project root for full license information.
 
 
-#if false
-
 #nullable enable
 
 using UnityEngine;
@@ -76,7 +74,7 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
 
     public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
     {
-        if (host == null || !host.HasCommandsToDraw) {
+        if (host == null) { //  || !host.HasCommandsToDraw) {   todo  HasCommandsToDraw required?
             return;
         }
 
@@ -99,4 +97,3 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
     }
 }
 
-#endif

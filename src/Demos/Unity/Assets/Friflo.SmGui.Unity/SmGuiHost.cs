@@ -189,6 +189,10 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             }
         }
     }
+    
+    public void DrawDirect(CommandBuffer cmd, RenderTargetIdentifier target, int width, int height) {
+        batch?.DrawCommandList(cmdBuf, outputTexture, width, height, null);
+    }
 
     internal Canvas? GetCanvas() {
         return canvas;
