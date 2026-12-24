@@ -5,31 +5,21 @@
 
 using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using Generic   = System.Collections.Generic;
 
-// ReSharper disable UseNullPropagation
-// ReSharper disable ConvertToAutoPropertyWithPrivateSetter
 // ReSharper disable RedundantArgumentDefaultValue
-// ReSharper disable ReplaceSliceWithRangeIndexer
-// ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
 
 
 public sealed class UnityBatch : SmBatch
 {
-    public              RenderTexture?  OutputTexture   => outputTexture;
-
     private readonly    Material        material;
     private readonly    Material        nearestMaterial;
 
     private readonly    Generic.Dictionary<(Texture Texture, FilterMode Filter, Material Material), MaterialPropertyBlock> propertyBlockCache = new();
 
-    private             RenderTexture?  outputTexture;
-    private             int             targetWidth;
-    private             int             targetHeight;
 
     internal UnityBatch(UnityGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
@@ -43,7 +33,12 @@ public sealed class UnityBatch : SmBatch
 
     private static readonly System.Numerics.Matrix4x4 FlipYMatrix = System.Numerics.Matrix4x4.Identity; // System.Numerics.Matrix4x4.Scale(new Vector3(1f, -1f, 1f));  todo
 
-    public void DrawCommandList(CommandBuffer cmdBuf, int viewportWidth, int viewportHeight, in Color clearColor)
+    public void DrawCommandList(
+        CommandBuffer               cmdBuf,
+        in RenderTargetIdentifier   target,
+        int                         viewportWidth,
+        int                         viewportHeight,
+        in Color                    clearColor)
     {
         EndBatch();
 
@@ -51,11 +46,7 @@ public sealed class UnityBatch : SmBatch
             return;
         }
 
-        if (!EnsureOffscreenTarget(viewportWidth, viewportHeight)) {
-            return;
-        }
-
-        cmdBuf.SetRenderTarget(outputTexture);
+        cmdBuf.SetRenderTarget(target);
         cmdBuf.ClearRenderTarget(RTClearFlags.Color, clearColor, 1f, 0);
 
         var vertexBuffer = (UnityOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
@@ -138,45 +129,9 @@ public sealed class UnityBatch : SmBatch
         return created;
     }
 
-    private bool EnsureOffscreenTarget(int width, int height)
-    {
-        if (outputTexture != null && targetWidth == width && targetHeight == height) {
-            return true;
-        }
-
-        FreeOffscreenTarget();
-        targetWidth  = width;
-        targetHeight = height;
-        
-        var desc = new RenderTextureDescriptor(width, height) {
-            graphicsFormat = GraphicsFormat.R8G8B8A8_SRGB,
-            depthBufferBits = 0,
-            msaaSamples = 1,
-            mipCount = 0,
-            useMipMap = false,
-            autoGenerateMips = false,
-            sRGB = false
-        };
-
-        var rt = new RenderTexture(desc) { name = "SmGuiOutputTexture", hideFlags = HideFlags.HideAndDontSave };
-        rt.Create();
-        outputTexture = rt;
-        return outputTexture != null;
-    }
-
-    private void FreeOffscreenTarget()
-    {
-        outputTexture?.Release();
-        outputTexture = null;
-        targetWidth = 0;
-        targetHeight = 0;
-    }
-
     public override void Dispose()
     {
         propertyBlockCache.Clear();
-
-        FreeOffscreenTarget();
 
         base.Dispose();
     }

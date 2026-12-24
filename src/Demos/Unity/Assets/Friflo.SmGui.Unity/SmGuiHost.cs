@@ -136,6 +136,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
 
     private void OnDestroy()
     {
+        FreeOffscreenTarget();
         cmdBuf?.Release();
         cmdBuf = null;
         App?.Shutdown();
@@ -175,7 +176,11 @@ public sealed partial class SmGuiHost : MonoBehaviour,
 
             cmdBuf ??= new CommandBuffer { name = "SmGui" };
             cmdBuf.Clear();
-            batch.DrawCommandList(cmdBuf, renderWidth, renderHeight, ClearColor);
+            
+            if (!EnsureOffscreenTarget(renderWidth, renderHeight)) {
+                return;
+            }
+            batch.DrawCommandList(cmdBuf, outputTexture, renderWidth, renderHeight, ClearColor);
             Graphics.ExecuteCommandBuffer(cmdBuf);
 
             UpdateOutputState(renderWidth, renderHeight);
@@ -196,28 +201,5 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             return new Vector2Int(Mathf.Max(1, canvasSize.x), Mathf.Max(1, canvasSize.y));
         }
         return new Vector2Int(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
-    }
-
-    private void UpdateOutputState(int width, int height)
-    {
-        if (batch == null || batch.OutputTexture == null || width <= 0 || height <= 0) {
-            lastWidth = 0;
-            lastHeight = 0;
-            if (outputImage != null) { outputImage.texture = null; }
-            return;
-        }
-
-        var tex = batch.OutputTexture;
-        bool sizeChanged = lastWidth != width || lastHeight != height;
-        if (sizeChanged || lastTexture != tex || !Application.isPlaying) {
-            lastWidth   = width;
-            lastHeight  = height;
-            lastTexture = tex;
-            if (outputImage != null) {
-                outputImage.texture = tex;
-                // Flip UV if the offscreen RT is upside down relative to uGUI.
-                outputImage.uvRect = new Rect(0f, 1f, 1f, -1f);
-            }
-        }
     }
 }
