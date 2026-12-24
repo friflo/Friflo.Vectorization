@@ -46,6 +46,8 @@ public sealed partial class SmGuiHost
         inputMouse?.UpdateInput(guiBackend, button, mousePos, mouseEventType);
     }
     
+    private Vector2 lastScreenPos;
+
     private void HandleMouseMove()
     {
 #if ENABLE_INPUT_SYSTEM
@@ -55,9 +57,18 @@ public sealed partial class SmGuiHost
         }
         var screenPos = mouse.position.ReadValue();
 #else
-            var pos = Input.mousePosition;
-            var screenPos = new Vector2(pos.x, Screen.height - pos.y);
+        // Is used via:
+        // Edit > Project Settings > Player > Other Settings > Configuration
+        //      Active Input Handling:   Input Manager (Old)
+        var pos = Input.mousePosition;
+        var screenPos = new Vector2(pos.x, pos.y);
 #endif
+        // Ignore frames where the cursor did not move.
+        if (screenPos == lastScreenPos) {
+            return;
+        }
+        lastScreenPos = screenPos;
+
         if (rectTransform == null || !TryGetGuiMousePos(screenPos, out var mousePos)) {
             return;
         }
