@@ -46,8 +46,8 @@ public sealed class UnityBatch : SmBatch
         // Bind the vertex buffer once before issuing procedural draw calls.
         cmdBuf.SetGlobalBuffer(SmGuiPipeline.VertexBufferId, vertexBuffer.buffer);
 
-        var scissor = new Rect(0, 0, viewportWidth, viewportHeight);
-        cmdBuf.EnableScissorRect(scissor);
+        var currentScissor = new Rect(0, 0, viewportWidth, viewportHeight);
+        cmdBuf.EnableScissorRect(currentScissor);
 
         for (int i = 0; i < DrawList.Length; i++)
         {
@@ -55,12 +55,13 @@ public sealed class UnityBatch : SmBatch
             if (drawCmd.indexView.length <= 0) {
                 continue;
             }
-            var cmdScissor = drawCmd.scissor;
-            var targetScissor = new Rect(cmdScissor.pos.X,  cmdScissor.pos.Y,
-                                         cmdScissor.size.X, cmdScissor.size.Y);
-            if (targetScissor != scissor) {
-                scissor = targetScissor;
-                cmdBuf.EnableScissorRect(scissor);
+            var scissor = drawCmd.scissor;
+            var posY    = flipY ? viewportHeight - scissor.pos.Y - scissor.size.Y : scissor.pos.Y;
+            var targetScissor = new Rect(scissor.pos.X,  posY,
+                                         scissor.size.X, scissor.size.Y);
+            if (targetScissor != currentScissor) {
+                currentScissor = targetScissor;
+                cmdBuf.EnableScissorRect(currentScissor);
             }
 
             var block = GetOrCreateCommandPropertyBlock(drawCmd, out var activeMaterial);

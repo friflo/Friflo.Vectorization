@@ -116,7 +116,7 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         foreach (var host in data.activeHosts)
         {
             var size = new Vector2Int(data.width, data.height);
-            host.Render(cmd, size, false);
+            host.Render(cmd, size, true);
         }
     }
 }
