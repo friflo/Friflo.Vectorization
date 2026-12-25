@@ -65,6 +65,7 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
     {
         internal readonly   List<SmGuiHost> activeHosts = [];
         internal            TextureHandle   activeColor;
+        internal            TextureHandle   activeDepth;
         internal            int             width;
         internal            int             height;
     }
@@ -99,6 +100,7 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         }
 
         passData.activeColor = resourceData.activeColorTexture;
+        passData.activeDepth = resourceData.activeDepthTexture;
         passData.width       = cameraData.cameraTargetDescriptor.width;
         passData.height      = cameraData.cameraTargetDescriptor.height;
 
@@ -111,7 +113,6 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         // Bridge UnsafeCommandBuffer to CommandBuffer for DrawCommandList.
         var cmd = CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd);
         var target = new RenderTargetIdentifier(data.activeColor);
-        cmd.SetRenderTarget(target);
 
         foreach (var host in data.activeHosts)
         {
@@ -126,10 +127,13 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
             {
                 case RenderMode.ScreenSpaceOverlay:
                 case RenderMode.ScreenSpaceCamera:
-                    size                = new Vector2Int(data.width, data.height);
-                    flipY               = true;
+                    size    = new Vector2Int(data.width, data.height);
+                    flipY   = true;
+                    cmd.SetRenderTarget(target);
                     break;
                 case RenderMode.WorldSpace:
+                    var depth = new RenderTargetIdentifier(data.activeDepth);
+                    cmd.SetRenderTarget(target, depth);
                     size        = new Vector2Int(host.canvasSize.x, host.canvasSize.y);
                     hostRect    = host.rectTransform!.rect;
                     var worldCamera = canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
