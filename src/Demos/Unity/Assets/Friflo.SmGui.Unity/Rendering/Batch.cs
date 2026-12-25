@@ -30,9 +30,9 @@ public sealed class UnityBatch : SmBatch
 
     protected override void InitBatch() { }
 
-    private static readonly System.Numerics.Matrix4x4 FlipYMatrix = System.Numerics.Matrix4x4.Identity; // System.Numerics.Matrix4x4.Scale(new Vector3(1f, -1f, 1f));  todo
+    private static readonly System.Numerics.Matrix4x4 FlipYMatrix = System.Numerics.Matrix4x4.CreateScale(1f, -1f, 1f);
 
-    public void DrawCommandList(CommandBuffer cmdBuf, int viewportWidth, int viewportHeight)
+    public void DrawCommandList(CommandBuffer cmdBuf, int viewportWidth, int viewportHeight, bool flipY)
     {
         EndBatch();
 
@@ -70,7 +70,7 @@ public sealed class UnityBatch : SmBatch
             }
 
             // Flip Y axis in projection matrix when backend requires it.
-            var flipped = SystemInfo.graphicsUVStartsAtTop
+            var flipped = flipY
                 ? drawCmd.projection * FlipYMatrix
                 : drawCmd.projection;
             
