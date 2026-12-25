@@ -13,7 +13,7 @@ using UnityEngine;
 namespace Friflo.SmGui.Unity;
 
 
-internal sealed class UnityOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
+internal sealed class UnityBuffer<T> : SmBuffer<T> where T : unmanaged
 {
     internal readonly   GraphicsBuffer  buffer;
     private  readonly   T[]             array;
@@ -21,7 +21,7 @@ internal sealed class UnityOffscreenBuffer<T> : SmBuffer<T> where T : unmanaged
 
     public   override   Memory<T>       Memory => memory;
 
-    public UnityOffscreenBuffer(UnityGuiBackend backend, int length, bool isVertexBuffer)
+    public UnityBuffer(UnityGuiBackend backend, int length, bool isVertexBuffer)
     {
         _ = backend;
         int stride = Unsafe.SizeOf<T>();

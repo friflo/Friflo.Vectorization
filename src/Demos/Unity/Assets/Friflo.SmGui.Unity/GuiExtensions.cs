@@ -9,7 +9,7 @@ namespace Friflo.SmGui.Unity;
 
 public static class UnityGuiExtensions
 {
-    public static SmTexture AsSmTexture(this UnityOffscreenTexture texture2D)
+    public static SmTexture AsSmTexture(this UnityTexture texture2D)
     {
         return new SmTexture(texture2D, 0);
     }

@@ -11,7 +11,7 @@ using UnityEngine.Experimental.Rendering;
 namespace Friflo.SmGui.Unity;
 
 
-public sealed class UnityOffscreenTexture : NativeTexture
+public sealed class UnityTexture : NativeTexture
 {
     private             Texture2D?  texture;
     private             bool        isDisposed;
@@ -19,7 +19,7 @@ public sealed class UnityOffscreenTexture : NativeTexture
     public              Texture2D?  Texture     => isDisposed ? null : texture;
     public   override   bool        IsDisposed  => isDisposed;
 
-    internal UnityOffscreenTexture(byte[] rgbaPixels, int width, int height, FilterMode filterMode, string name)
+    internal UnityTexture(byte[] rgbaPixels, int width, int height, FilterMode filterMode, string name)
         : base(name, rgbaPixels, width, height)
     {
         if (width > 0 && height > 0) {

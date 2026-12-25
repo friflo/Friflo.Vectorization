@@ -40,18 +40,18 @@ public sealed class UnityGuiBackend : SmGuiBackend
 
     public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
-        var native = new UnityOffscreenTexture(rgbaPixels, width, height, FilterMode.Bilinear, name);
+        var native = new UnityTexture(rgbaPixels, width, height, FilterMode.Bilinear, name);
         return native.AsSmTexture();
     }
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
     {
-        return new UnityOffscreenBuffer<Vertex2D>(this, vertexCount, true);
+        return new UnityBuffer<Vertex2D>(this, vertexCount, true);
     }
 
     protected override SmBuffer<uint> CreateIndexBuffer(int indexCount)
     {
-        return new UnityOffscreenBuffer<uint>(this, indexCount, false);
+        return new UnityBuffer<uint>(this, indexCount, false);
     }
 
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)

@@ -73,8 +73,8 @@ public sealed class UnityBatch : SmBatch
             return;
         }
 
-        var vertexBuffer = (UnityOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
-        var indexBuffer  = (UnityOffscreenBuffer<uint>)gpuIndexBuffer;
+        var vertexBuffer = (UnityBuffer<Vertex2D>)gpuVertexBuffer;
+        var indexBuffer  = (UnityBuffer<uint>)gpuIndexBuffer;
 
         // Bind the vertex buffer once before issuing procedural draw calls.
         cmdBuf.SetGlobalBuffer(SmGuiPipeline.VertexBufferId, vertexBuffer.buffer);
@@ -138,13 +138,13 @@ public sealed class UnityBatch : SmBatch
 
     private MaterialPropertyBlock? GetOrCreateCommandPropertyBlock(in DrawCommand cmd, out Material activeMaterial)
     {
-        var offscreenTex = (UnityOffscreenTexture)cmd.texture.native;
+        var texture = (UnityTexture)cmd.texture.native;
         activeMaterial = cmd.samplerFilter == SamplerFilter.Nearest ? nearestMaterial : material;
-        if (offscreenTex.IsDisposed || offscreenTex.Texture == null) {
+        if (texture.IsDisposed || texture.Texture == null) {
             return null;
         }
 
-        var tex    = offscreenTex.Texture;
+        var tex    = texture.Texture;
         var filter = cmd.samplerFilter == SamplerFilter.Nearest ? FilterMode.Point : FilterMode.Bilinear;
         var key    = (tex, filter, activeMaterial);
 
