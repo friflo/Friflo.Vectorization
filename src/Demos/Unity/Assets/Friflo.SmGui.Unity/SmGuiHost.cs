@@ -66,7 +66,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     private         bool                receivedMouseInput;
     private         bool                isFocused;
     private         CommandBuffer?      cmdBuf;
-    private         RectTransform?      rectTransform;
+    internal        RectTransform?      rectTransform;
     private         UnityInputMouse?    inputMouse;
     private         Canvas?             canvas;
     internal        bool                HasCommandsToDraw => !offscreen;
@@ -185,14 +185,14 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         cmdBuf.ClearRenderTarget(RTClearFlags.Color, ClearColor, 1f, 0);
         var flipY = false; // SystemInfo.graphicsUVStartsAtTop;
         
-        Render(cmdBuf, size, flipY);
+        Render(cmdBuf, size, default, false, default, flipY);
         
         Graphics.ExecuteCommandBuffer(cmdBuf);
 
         UpdateOutputState(size.x, size.y);
     }
     
-    internal void Render(CommandBuffer cmd, Vector2Int size, bool flipY)
+    internal void Render(CommandBuffer cmd, Vector2Int size, in Matrix4x4 hostToClipMatrix, bool worldSpace, Rect hostRect, bool flipY)
     {
         using var stats = new FrameStatsScope(batch);
 
@@ -216,7 +216,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         app?.RenderApp(batch, renderWidth, renderHeight);
         inputMouse?.SetMouseCursor(guiBackend);
 
-        batch.DrawCommandList(cmd, renderWidth, renderHeight, flipY);
+        batch.DrawCommandList(cmd, renderWidth, renderHeight, hostToClipMatrix, worldSpace, hostRect, flipY);
 
         if (receivedMouseInput) {
             receivedMouseInput = false;

@@ -115,8 +115,35 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
 
         foreach (var host in data.activeHosts)
         {
-            var size = new Vector2Int(data.width, data.height);
-            host.Render(cmd, size, true);
+            var canvas = host.GetCanvas();
+            if (canvas == null) continue;
+            Vector2Int  size;
+            Matrix4x4   hostToClipMatrix = default;
+            Rect        hostRect    = default;
+            bool        worldSpace  = false;
+            bool        flipY       = false;
+            switch (canvas.renderMode)
+            {
+                case RenderMode.ScreenSpaceOverlay:
+                case RenderMode.ScreenSpaceCamera:
+                    size                = new Vector2Int(data.width, data.height);
+                    flipY               = true;
+                    break;
+                case RenderMode.WorldSpace:
+                    size        = new Vector2Int(host.canvasSize.x, host.canvasSize.y);
+                    hostRect    = host.rectTransform!.rect;
+                    var worldCamera = canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
+                    // Build clip-to-world matrix for the canvas host without altering the shader.
+                    var viewProj = worldCamera != null
+                        ? GL.GetGPUProjectionMatrix(worldCamera.projectionMatrix, true) * worldCamera.worldToCameraMatrix
+                        : Matrix4x4.identity;
+                    hostToClipMatrix = viewProj * host.rectTransform!.localToWorldMatrix;
+                    worldSpace = true;
+                    break;
+                default:
+                    continue;
+            }
+            host.Render(cmd, size, hostToClipMatrix, worldSpace, hostRect, flipY);
         }
     }
 }

@@ -32,7 +32,14 @@ public sealed class UnityBatch : SmBatch
 
     private static readonly System.Numerics.Matrix4x4 FlipYMatrix = System.Numerics.Matrix4x4.CreateScale(1f, -1f, 1f);
 
-    public void DrawCommandList(CommandBuffer cmdBuf, int viewportWidth, int viewportHeight, bool flipY)
+    public void DrawCommandList(
+        CommandBuffer   cmdBuf,
+        int             viewportWidth,
+        int             viewportHeight,
+        in Matrix4x4    hostToClipMatrix,
+        bool            worldSpace,
+        Rect            hostRect,
+        bool            flipY)
     {
         EndBatch();
 
@@ -69,13 +76,17 @@ public sealed class UnityBatch : SmBatch
                 continue;
             }
 
-            // Flip Y axis in projection matrix when backend requires it.
             var flipped = flipY ? drawCmd.projection * FlipYMatrix
-                                : drawCmd.projection;
+                : drawCmd.projection;
             
             var unityMatrix = MemoryMarshal.Cast<System.Numerics.Matrix4x4, Matrix4x4>(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1))[0];
-            // TODO   Transpose only if the shader expects the opposite matrix layout.
             
+            // Map normalized GUI coordinates into hostRect before applying world/camera transform.
+            if (worldSpace) {
+                var rectOffset = Matrix4x4.Translate(new Vector3(hostRect.center.x, hostRect.center.y, 0f));
+                var rectScale = Matrix4x4.Scale(new Vector3(hostRect.width * 0.5f, hostRect.height * 0.5f, 1f));
+                unityMatrix = hostToClipMatrix * rectOffset * rectScale * unityMatrix;
+            }
             block.SetMatrix(SmGuiPipeline.ProjectionId, unityMatrix);
 
             var baseVertex  = drawCmd.vertexView.offset;
