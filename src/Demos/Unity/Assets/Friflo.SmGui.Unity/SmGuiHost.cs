@@ -181,14 +181,17 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (!EnsureOffscreenTarget(size.x, size.y)) {
             return;
         }
-        Render(cmdBuf, outputTexture, size, ClearColor);
+        cmdBuf.SetRenderTarget(outputTexture);
+        cmdBuf.ClearRenderTarget(RTClearFlags.Color, ClearColor, 1f, 0);
+        
+        Render(cmdBuf, size);
         
         Graphics.ExecuteCommandBuffer(cmdBuf);
 
         UpdateOutputState(size.x, size.y);
     }
     
-    internal void Render(CommandBuffer cmd, in RenderTargetIdentifier target, Vector2Int size, Color? clearColor)
+    internal void Render(CommandBuffer cmd, Vector2Int size)
     {
         using var stats = new FrameStatsScope(batch);
 
@@ -212,7 +215,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         app?.RenderApp(batch, renderWidth, renderHeight);
         inputMouse?.SetMouseCursor(guiBackend);
 
-        batch.DrawCommandList(cmd, target, renderWidth, renderHeight, clearColor);
+        batch.DrawCommandList(cmd, renderWidth, renderHeight);
 
         if (receivedMouseInput) {
             receivedMouseInput = false;

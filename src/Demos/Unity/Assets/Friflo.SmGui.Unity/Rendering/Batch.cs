@@ -24,7 +24,6 @@ public sealed class UnityBatch : SmBatch
     internal UnityBatch(UnityGuiBackend backend, int maxVertices)
         : base(default, backend, maxVertices, null)
     {
-        var pipeline    = backend.pipeline;
         material        = SmGuiPipeline.Instance.LinearMaterial;
         nearestMaterial = SmGuiPipeline.Instance.NearestMaterial;
     }
@@ -33,22 +32,12 @@ public sealed class UnityBatch : SmBatch
 
     private static readonly System.Numerics.Matrix4x4 FlipYMatrix = System.Numerics.Matrix4x4.Identity; // System.Numerics.Matrix4x4.Scale(new Vector3(1f, -1f, 1f));  todo
 
-    public void DrawCommandList(
-        CommandBuffer               cmdBuf,
-        in RenderTargetIdentifier   target,
-        int                         viewportWidth,
-        int                         viewportHeight,
-        Color?                      clearColor)
+    public void DrawCommandList(CommandBuffer cmdBuf, int viewportWidth, int viewportHeight)
     {
         EndBatch();
 
         if (DrawList.Length == 0 || viewportWidth <= 0 || viewportHeight <= 0) {
             return;
-        }
-
-        cmdBuf.SetRenderTarget(target);
-        if (clearColor.HasValue) {
-            cmdBuf.ClearRenderTarget(RTClearFlags.Color, clearColor.Value, 1f, 0);
         }
 
         var vertexBuffer = (UnityOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
