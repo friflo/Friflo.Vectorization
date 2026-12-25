@@ -183,21 +183,21 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         }
         cmdBuf.SetRenderTarget(outputTexture);
         cmdBuf.ClearRenderTarget(RTClearFlags.Color, ClearColor, 1f, 0);
-        var flipY = false; // SystemInfo.graphicsUVStartsAtTop;
         
-        Render(cmdBuf, size, default, false, default, flipY);
+        var drawContext = new DrawContext(size); // flipY = false; // SystemInfo.graphicsUVStartsAtTop;
+        Render(cmdBuf, drawContext);
         
         Graphics.ExecuteCommandBuffer(cmdBuf);
 
         UpdateOutputState(size.x, size.y);
     }
     
-    internal void Render(CommandBuffer cmd, Vector2Int size, in Matrix4x4 hostToClipMatrix, bool worldSpace, Rect hostRect, bool flipY)
+    internal void Render(CommandBuffer cmd, in DrawContext cx)
     {
         using var stats = new FrameStatsScope(batch);
 
-        int renderWidth  = size.x;
-        int renderHeight = size.y;
+        int renderWidth  = cx.viewport.x;
+        int renderHeight = cx.viewport.y;
 
         var backend = Backend;
         if (backend.pipeline.IsDisposed) {
@@ -216,7 +216,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         app?.RenderApp(batch, renderWidth, renderHeight);
         inputMouse?.SetMouseCursor(guiBackend);
 
-        batch.DrawCommandList(cmd, renderWidth, renderHeight, hostToClipMatrix, worldSpace, hostRect, flipY);
+        batch.DrawCommandList(cmd, cx);
 
         if (receivedMouseInput) {
             receivedMouseInput = false;

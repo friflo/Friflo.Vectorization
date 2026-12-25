@@ -8,10 +8,37 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Generic   = System.Collections.Generic;
 
+// ReSharper disable MergeIntoPattern
+// ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable RedundantArgumentDefaultValue
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
 
+public readonly struct DrawContext
+{
+    public readonly Vector2Int  viewport;
+    public readonly Matrix4x4   hostToClipMatrix;
+    public readonly Color       clearColor;
+    public readonly bool        worldSpace;
+    public readonly Rect        hostRect;
+    public readonly bool        flipY;
+    public readonly bool        offscreen;
+    
+    public DrawContext(Vector2Int viewport) {
+        this.viewport   = viewport;
+        offscreen       = true;
+    }
+    
+    public DrawContext(Vector2Int viewport, Color clearColor, in Matrix4x4 hostToClipMatrix, bool worldSpace, Rect hostRect, bool flipY) {
+        this.viewport           = viewport;
+        this.clearColor         = clearColor;
+        this.hostToClipMatrix   = hostToClipMatrix;
+        this.worldSpace         = worldSpace;
+        this.hostRect           = hostRect;
+        this.flipY              = flipY;
+        offscreen               = false;
+    }
+}
 
 public sealed class UnityBatch : SmBatch
 {
@@ -32,16 +59,15 @@ public sealed class UnityBatch : SmBatch
 
     private static readonly System.Numerics.Matrix4x4 FlipYMatrix = System.Numerics.Matrix4x4.CreateScale(1f, -1f, 1f);
 
-    public void DrawCommandList(
-        CommandBuffer   cmdBuf,
-        int             viewportWidth,
-        int             viewportHeight,
-        in Matrix4x4    hostToClipMatrix,
-        bool            worldSpace,
-        Rect            hostRect,
-        bool            flipY)
+    public void DrawCommandList(CommandBuffer cmdBuf, in DrawContext cx)
     {
         EndBatch();
+        var viewportWidth   = cx.viewport.x;
+        var viewportHeight  = cx.viewport.y;
+        
+        if (!cx.offscreen) { 
+            // TODO
+        }
 
         if (DrawList.Length == 0 || viewportWidth <= 0 || viewportHeight <= 0) {
             return;
@@ -63,12 +89,14 @@ public sealed class UnityBatch : SmBatch
                 continue;
             }
             var scissor = drawCmd.scissor;
-            var posY    = flipY ? viewportHeight - scissor.pos.Y - scissor.size.Y : scissor.pos.Y;
+            var posY    = cx.flipY ? viewportHeight - scissor.pos.Y - scissor.size.Y : scissor.pos.Y;
             var targetScissor = new Rect(scissor.pos.X,  posY,
                                          scissor.size.X, scissor.size.Y);
             if (targetScissor != currentScissor) {
                 currentScissor = targetScissor;
-                cmdBuf.EnableScissorRect(currentScissor);
+                if (!(cx.offscreen == false && cx.worldSpace)) {
+                    cmdBuf.EnableScissorRect(currentScissor);
+                }
             }
 
             var block = GetOrCreateCommandPropertyBlock(drawCmd, out var activeMaterial);
@@ -76,16 +104,16 @@ public sealed class UnityBatch : SmBatch
                 continue;
             }
 
-            var flipped = flipY ? drawCmd.projection * FlipYMatrix
+            var flipped = cx.flipY ? drawCmd.projection * FlipYMatrix
                 : drawCmd.projection;
             
             var unityMatrix = MemoryMarshal.Cast<System.Numerics.Matrix4x4, Matrix4x4>(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1))[0];
             
             // Map normalized GUI coordinates into hostRect before applying world/camera transform.
-            if (worldSpace) {
-                var rectOffset = Matrix4x4.Translate(new Vector3(hostRect.center.x, hostRect.center.y, 0f));
-                var rectScale = Matrix4x4.Scale(new Vector3(hostRect.width * 0.5f, hostRect.height * 0.5f, 1f));
-                unityMatrix = hostToClipMatrix * rectOffset * rectScale * unityMatrix;
+            if (cx.worldSpace && !cx.offscreen) {
+                var rectOffset = Matrix4x4.Translate(new Vector3(cx.hostRect.center.x, cx.hostRect.center.y, 0f));
+                var rectScale = Matrix4x4.Scale(new Vector3(cx.hostRect.width * 0.5f, cx.hostRect.height * 0.5f, 1f));
+                unityMatrix = cx.hostToClipMatrix * rectOffset * rectScale * unityMatrix;
             }
             block.SetMatrix(SmGuiPipeline.ProjectionId, unityMatrix);
 

@@ -143,7 +143,8 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
                 default:
                     continue;
             }
-            host.Render(cmd, size, hostToClipMatrix, worldSpace, hostRect, flipY);
+            var drawContext = new DrawContext(size, host.ClearColor, hostToClipMatrix, worldSpace, hostRect, flipY);
+            host.Render(cmd, drawContext);
         }
     }
 }
