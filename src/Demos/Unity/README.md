@@ -2,6 +2,24 @@
 
 
 
+## Add **SmGuiRenderFeature** Asset to Render Pipeline
+
+Add **SmGuiRenderFeature** to your Render Pipeline to avoid offscreen rendering on large textures and render **SmGui** directly to the screen.
+
+1. Open **Edit > Project Settings > Quality**
+
+2. At Rendering / Render Pipeline Asset  
+  **Double click** the selected Assets (`Universal Render Pipeline Asset`)
+
+3. In **Inspector > Renderer List > double click** the selected Asset (`Universal Renderer Data`)
+
+4. At the bottom **Click: Add Renderer Feature** and add **SmGuiRenderFeature**
+
+Repeat steps 2 - 4 for every entry in **Quality > Levels**
+
+
+
+
 ## Setup
 
 
