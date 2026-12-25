@@ -49,16 +49,15 @@ public sealed class UnityBatch : SmBatch
         var scissor = new Rect(0, 0, viewportWidth, viewportHeight);
         cmdBuf.EnableScissorRect(scissor);
 
-        for (int i = 0; i < DrawList.Length; i++) {
+        for (int i = 0; i < DrawList.Length; i++)
+        {
             ref readonly var drawCmd = ref DrawList[i];
             if (drawCmd.indexView.length <= 0) {
                 continue;
             }
-            var targetScissor = new Rect(
-                drawCmd.scissor.pos.X,
-                drawCmd.scissor.pos.Y,
-                drawCmd.scissor.size.X,
-                drawCmd.scissor.size.Y);
+            var cmdScissor = drawCmd.scissor;
+            var targetScissor = new Rect(cmdScissor.pos.X,  cmdScissor.pos.Y,
+                                         cmdScissor.size.X, cmdScissor.size.Y);
             if (targetScissor != scissor) {
                 scissor = targetScissor;
                 cmdBuf.EnableScissorRect(scissor);
@@ -70,9 +69,8 @@ public sealed class UnityBatch : SmBatch
             }
 
             // Flip Y axis in projection matrix when backend requires it.
-            var flipped = flipY
-                ? drawCmd.projection * FlipYMatrix
-                : drawCmd.projection;
+            var flipped = flipY ? drawCmd.projection * FlipYMatrix
+                                : drawCmd.projection;
             
             var unityMatrix = MemoryMarshal.Cast<System.Numerics.Matrix4x4, Matrix4x4>(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1))[0];
             // TODO   Transpose only if the shader expects the opposite matrix layout.
