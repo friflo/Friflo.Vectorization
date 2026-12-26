@@ -18,25 +18,20 @@ public readonly struct DrawContext
 {
     public readonly Vector2Int  viewport;
     public readonly Matrix4x4   hostToClipMatrix;
-    public readonly Color       clearColor;
-    public readonly bool        worldSpace;
+    public readonly bool        isDirectWorldSpace;
     public readonly Rect        hostRect;
     public readonly bool        flipY;
-    public readonly bool        offscreen;
     
     public DrawContext(Vector2Int viewport) {
-        this.viewport   = viewport;
-        offscreen       = true;
+        this.viewport       = viewport;
     }
     
-    public DrawContext(Vector2Int viewport, Color clearColor, in Matrix4x4 hostToClipMatrix, bool worldSpace, Rect hostRect, bool flipY) {
+    public DrawContext(Vector2Int viewport, in Matrix4x4 hostToClipMatrix, bool isDirectWorldSpace, Rect hostRect, bool flipY) {
         this.viewport           = viewport;
-        this.clearColor         = clearColor;
         this.hostToClipMatrix   = hostToClipMatrix;
-        this.worldSpace         = worldSpace;
+        this.isDirectWorldSpace = isDirectWorldSpace;
         this.hostRect           = hostRect;
         this.flipY              = flipY;
-        offscreen               = false;
     }
 }
 
@@ -58,6 +53,8 @@ public sealed class UnityBatch : SmBatch
     protected override void InitBatch() { }
 
     private static readonly System.Numerics.Matrix4x4 FlipYMatrix = System.Numerics.Matrix4x4.CreateScale(1f, -1f, 1f);
+    
+    internal void SetBackground(Color32 color) => background = color;
 
     public void DrawCommandList(CommandBuffer cmdBuf, in DrawContext cx)
     {
@@ -65,10 +62,6 @@ public sealed class UnityBatch : SmBatch
         var viewportWidth   = cx.viewport.x;
         var viewportHeight  = cx.viewport.y;
         
-        if (!cx.offscreen) { 
-            // TODO
-        }
-
         if (DrawList.Length == 0 || viewportWidth <= 0 || viewportHeight <= 0) {
             return;
         }
@@ -79,9 +72,9 @@ public sealed class UnityBatch : SmBatch
         // Bind the vertex buffer once before issuing procedural draw calls.
         cmdBuf.SetGlobalBuffer(SmGuiPipeline.VertexBufferId, vertexBuffer.buffer);
 
-        var isWorldSpaceHost = !cx.offscreen && cx.worldSpace;
+        var isDirectWorldSpace = cx.isDirectWorldSpace;
         var currentScissor = new Rect(0, 0, viewportWidth, viewportHeight);
-        if (!isWorldSpaceHost) {
+        if (!isDirectWorldSpace) {
             cmdBuf.EnableScissorRect(currentScissor);
         }
 
@@ -95,7 +88,7 @@ public sealed class UnityBatch : SmBatch
             var posY    = cx.flipY ? viewportHeight - scissor.pos.Y - scissor.size.Y : scissor.pos.Y;
             var targetScissor = new Rect(scissor.pos.X,  posY,
                                          scissor.size.X, scissor.size.Y);
-            if (!isWorldSpaceHost && targetScissor != currentScissor) {
+            if (!isDirectWorldSpace && targetScissor != currentScissor) {
                 currentScissor = targetScissor;
                 cmdBuf.EnableScissorRect(currentScissor);
             }
@@ -111,7 +104,7 @@ public sealed class UnityBatch : SmBatch
             var unityMatrix = MemoryMarshal.Cast<System.Numerics.Matrix4x4, Matrix4x4>(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1))[0];
             
             // Map normalized GUI coordinates into hostRect before applying world/camera transform.
-            if (isWorldSpaceHost) {
+            if (isDirectWorldSpace) {
                 // Map GUI coordinates [0...width, 0...height] to Ndc (Normalized Device Coordinates) [-1...1]
                 var guiToNdc = Matrix4x4.identity;
                 guiToNdc.m00 =  2f / viewportWidth;
@@ -126,11 +119,11 @@ public sealed class UnityBatch : SmBatch
             block.SetMatrix(SmGuiPipeline.ProjectionId, unityMatrix);
 
             // Pass GUI-space scissor bounds and toggle shader clipping for WorldSpace hosts.
-            var scissorRect = isWorldSpaceHost
+            var scissorRect = isDirectWorldSpace
                 ? new Vector4(scissor.pos.X, scissor.pos.Y, scissor.pos.X + scissor.size.X, scissor.pos.Y + scissor.size.Y)
                 : new Vector4(0f, 0f, viewportWidth, viewportHeight);
             block.SetVector(SmGuiPipeline.ScissorRectId, scissorRect);
-            block.SetFloat(SmGuiPipeline.UseScissorClipId, isWorldSpaceHost ? 1f : 0f);
+            block.SetFloat(SmGuiPipeline.UseScissorClipId, isDirectWorldSpace ? 1f : 0f);
 
             var baseVertex  = drawCmd.vertexView.offset;
             var indexOffset = drawCmd.indexView.offset;
@@ -148,7 +141,7 @@ public sealed class UnityBatch : SmBatch
                 block);
         }
 
-        if (!isWorldSpaceHost) {
+        if (!isDirectWorldSpace) {
             cmdBuf.DisableScissorRect();
         }
     }

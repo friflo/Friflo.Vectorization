@@ -119,10 +119,10 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
             var canvas = host.GetCanvas();
             if (canvas == null) continue;
             Vector2Int  size;
-            Matrix4x4   hostToClipMatrix = default;
-            Rect        hostRect    = default;
-            bool        worldSpace  = false;
-            bool        flipY       = false;
+            Matrix4x4   hostToClipMatrix    = default;
+            Rect        hostRect            = default;
+            bool        isDirectWorldSpace  = false;
+            bool        flipY               = false;
             switch (canvas.renderMode)
             {
                 case RenderMode.ScreenSpaceOverlay:
@@ -142,12 +142,12 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
                         ? GL.GetGPUProjectionMatrix(worldCamera.projectionMatrix, true) * worldCamera.worldToCameraMatrix
                         : Matrix4x4.identity;
                     hostToClipMatrix = viewProj * host.rectTransform!.localToWorldMatrix;
-                    worldSpace = true;
+                    isDirectWorldSpace = true;
                     break;
                 default:
                     continue;
             }
-            var drawContext = new DrawContext(size, host.ClearColor, hostToClipMatrix, worldSpace, hostRect, flipY);
+            var drawContext = new DrawContext(size, hostToClipMatrix, isDirectWorldSpace, hostRect, flipY);
             host.Render(cmd, drawContext);
         }
     }

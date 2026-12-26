@@ -3,6 +3,8 @@
 
 #nullable enable
 
+using UnityEngine;
+
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
 
@@ -13,4 +15,7 @@ public static class UnityGuiExtensions
     {
         return new SmTexture(texture2D, 0);
     }
+    
+    private const float Scale = 255f;
+    public static Color32 AsColor32(this Color c) => new((byte)(c.r * Scale), (byte)(c.g * Scale), (byte)(c.b * Scale), (byte)(c.a * Scale));
 }

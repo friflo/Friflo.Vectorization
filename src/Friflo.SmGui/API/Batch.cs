@@ -75,6 +75,7 @@ public abstract partial class SmBatch : IDisposable
     protected readonly  SmBuffer<Vertex2D>  gpuVertexBuffer;
     protected readonly  SmBuffer<uint>      gpuIndexBuffer;
     protected internal  Vector2             viewport;
+    protected           Color32             background;
 #endregion
 
 #region private / internal
@@ -315,6 +316,9 @@ public abstract partial class SmBatch : IDisposable
         
         var draw = new SmDraw(this);
         draw.SetViewport(width, height);
+        if (background != default) {
+            draw.FillRect(default,  new Vector2(width, height), background);
+        }
         return draw;
     }
     

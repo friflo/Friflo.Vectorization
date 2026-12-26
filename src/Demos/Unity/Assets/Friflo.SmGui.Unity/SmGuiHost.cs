@@ -213,6 +213,9 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (app == null && !appAssigned) {
             app = new DefaultGuiApp(Backend);
         }
+        var background = cx.isDirectWorldSpace ? ClearColor.AsColor32() : default;
+        batch.SetBackground(background);
+        
         app?.RenderApp(batch, renderWidth, renderHeight);
         inputMouse?.SetMouseCursor(guiBackend);
 
