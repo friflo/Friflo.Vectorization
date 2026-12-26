@@ -53,7 +53,7 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
             return;
         }
         renderPass?.renderPassEvent = passEvent;
-
+        renderPass?.cameraType      = cameraType;
         renderer.EnqueuePass(renderPass);
     }
 }
@@ -62,6 +62,7 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
 internal sealed class SmGuiRenderPass : ScriptableRenderPass
 {
     private readonly    List<SmGuiHost> hosts;
+    internal            CameraType      cameraType;
 
     private sealed class PassData
     {
@@ -106,7 +107,7 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         passData.activeDepth = resourceData.activeDepthTexture;
         passData.width       = cameraData.cameraTargetDescriptor.width;
         passData.height      = cameraData.cameraTargetDescriptor.height;
-        passData.cameraType  = cameraData.cameraType;
+        passData.cameraType  = cameraType;
 
         builder.UseTexture(resourceData.activeColorTexture, AccessFlags.ReadWrite);
         builder.SetRenderFunc<PassData>(RenderHosts);
