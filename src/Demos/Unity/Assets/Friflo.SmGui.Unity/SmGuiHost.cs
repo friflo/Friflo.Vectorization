@@ -81,6 +81,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         canvas          = GetComponent<Canvas>();
         CaptureWorldPose();
         SmGuiRenderFeature.AddHost(this);
+        useGUILayout = false; // Prevent allocation by OnGUI() method
         
         // Keep vertex colors in gamma space for custom UI shader conversion.
         //  if (TryGetComponent<Canvas>(out var canvas)) {

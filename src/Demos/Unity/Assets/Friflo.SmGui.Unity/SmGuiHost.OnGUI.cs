@@ -12,6 +12,11 @@ namespace Friflo.SmGui.Unity;
 
 public sealed partial class SmGuiHost
 {
+    /// <summary>
+    /// NOTE!
+    /// Already the existence of <see cref="OnGUI"/> allocates memory every frame if <see cref="MonoBehaviour.useGUILayout"/> == true. <br/>
+    /// So assign false in Awake().
+    /// </summary>
     private void OnGUI()
     {
         var current = Event.current;
