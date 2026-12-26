@@ -48,10 +48,12 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (renderingData.cameraData.cameraType != CameraType.Game || renderPass == null || Hosts.Count == 0) {
+        var cameraType = renderingData.cameraData.cameraType;
+        if (cameraType != CameraType.Game && cameraType != CameraType.SceneView) {
             return;
         }
-        renderPass.renderPassEvent = passEvent;
+        renderPass?.renderPassEvent = passEvent;
+        renderPass?.cameraType      = cameraType;
         renderer.EnqueuePass(renderPass);
     }
 }
@@ -59,7 +61,8 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
 
 internal sealed class SmGuiRenderPass : ScriptableRenderPass
 {
-    private readonly List<SmGuiHost> hosts;
+    private readonly    List<SmGuiHost> hosts;
+    internal            CameraType      cameraType;
 
     private sealed class PassData
     {
@@ -108,7 +111,7 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         builder.SetRenderFunc<PassData>(RenderHosts);
     }
     
-    private static void RenderHosts(PassData data, UnsafeGraphContext ctx)
+    private void RenderHosts(PassData data, UnsafeGraphContext ctx)
     {
         // Bridge UnsafeCommandBuffer to CommandBuffer for DrawCommandList.
         var cmd = CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd);
@@ -134,13 +137,9 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
                 case RenderMode.WorldSpace:
                     var depth = new RenderTargetIdentifier(data.activeDepth);
                     cmd.SetRenderTarget(target, depth);
-                    size        = new Vector2Int(host.canvasSize.x, host.canvasSize.y);
-                    hostRect    = host.rectTransform!.rect;
-                    var worldCamera = canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
-                    // Build clip-to-world matrix for the canvas host without altering the shader.
-                    var viewProj = worldCamera != null
-                        ? GL.GetGPUProjectionMatrix(worldCamera.projectionMatrix, true) * worldCamera.worldToCameraMatrix
-                        : Matrix4x4.identity;
+                    size            = new Vector2Int(host.canvasSize.x, host.canvasSize.y);
+                    hostRect        = host.rectTransform!.rect;
+                    var viewProj    = GetViewProjectionMatrix(canvas);
                     hostToClipMatrix = viewProj * host.rectTransform!.localToWorldMatrix;
                     isDirectWorldSpace = true;
                     break;
@@ -150,6 +149,21 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
             var drawContext = new DrawContext(size, hostToClipMatrix, isDirectWorldSpace, hostRect, flipY);
             host.Render(cmd, drawContext);
         }
+    }
+    
+    private Matrix4x4 GetViewProjectionMatrix(Canvas canvas)
+    {
+        Camera? worldCamera = null;
+        if (cameraType == CameraType.SceneView) {
+            var sceneView = UnityEditor.SceneView.currentDrawingSceneView ?? UnityEditor.SceneView.lastActiveSceneView;
+            worldCamera = sceneView != null ? sceneView.camera : null;
+        }
+        if (worldCamera == null) {
+            worldCamera = canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
+        }
+        return worldCamera != null
+            ? GL.GetGPUProjectionMatrix(worldCamera.projectionMatrix, true) * worldCamera.worldToCameraMatrix
+            : Matrix4x4.identity;
     }
 }
 
