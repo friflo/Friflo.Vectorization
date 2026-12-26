@@ -79,8 +79,11 @@ public sealed class UnityBatch : SmBatch
         // Bind the vertex buffer once before issuing procedural draw calls.
         cmdBuf.SetGlobalBuffer(SmGuiPipeline.VertexBufferId, vertexBuffer.buffer);
 
+        var isWorldSpaceHost = !cx.offscreen && cx.worldSpace;
         var currentScissor = new Rect(0, 0, viewportWidth, viewportHeight);
-        cmdBuf.EnableScissorRect(currentScissor);
+        if (!isWorldSpaceHost) {
+            cmdBuf.EnableScissorRect(currentScissor);
+        }
 
         for (int i = 0; i < DrawList.Length; i++)
         {
@@ -92,11 +95,9 @@ public sealed class UnityBatch : SmBatch
             var posY    = cx.flipY ? viewportHeight - scissor.pos.Y - scissor.size.Y : scissor.pos.Y;
             var targetScissor = new Rect(scissor.pos.X,  posY,
                                          scissor.size.X, scissor.size.Y);
-            if (targetScissor != currentScissor) {
+            if (!isWorldSpaceHost && targetScissor != currentScissor) {
                 currentScissor = targetScissor;
-                if (!(cx.offscreen == false && cx.worldSpace)) {
-                    cmdBuf.EnableScissorRect(currentScissor);
-                }
+                cmdBuf.EnableScissorRect(currentScissor);
             }
 
             var block = GetOrCreateCommandPropertyBlock(drawCmd, out var activeMaterial);
@@ -110,7 +111,7 @@ public sealed class UnityBatch : SmBatch
             var unityMatrix = MemoryMarshal.Cast<System.Numerics.Matrix4x4, Matrix4x4>(MemoryMarshal.CreateReadOnlySpan(ref flipped, 1))[0];
             
             // Map normalized GUI coordinates into hostRect before applying world/camera transform.
-            if (cx.worldSpace && !cx.offscreen) {
+            if (isWorldSpaceHost) {
                 // Map GUI coordinates [0...width, 0...height] to Ndc (Normalized Device Coordinates) [-1...1]
                 var guiToNdc = Matrix4x4.identity;
                 guiToNdc.m00 =  2f / viewportWidth;
@@ -123,6 +124,13 @@ public sealed class UnityBatch : SmBatch
                 unityMatrix = cx.hostToClipMatrix * rectOffset * rectScale * guiToNdc;
             }
             block.SetMatrix(SmGuiPipeline.ProjectionId, unityMatrix);
+
+            // Pass GUI-space scissor bounds and toggle shader clipping for WorldSpace hosts.
+            var scissorRect = isWorldSpaceHost
+                ? new Vector4(scissor.pos.X, scissor.pos.Y, scissor.pos.X + scissor.size.X, scissor.pos.Y + scissor.size.Y)
+                : new Vector4(0f, 0f, viewportWidth, viewportHeight);
+            block.SetVector(SmGuiPipeline.ScissorRectId, scissorRect);
+            block.SetFloat(SmGuiPipeline.UseScissorClipId, isWorldSpaceHost ? 1f : 0f);
 
             var baseVertex  = drawCmd.vertexView.offset;
             var indexOffset = drawCmd.indexView.offset;
@@ -140,7 +148,9 @@ public sealed class UnityBatch : SmBatch
                 block);
         }
 
-        cmdBuf.DisableScissorRect();
+        if (!isWorldSpaceHost) {
+            cmdBuf.DisableScissorRect();
+        }
     }
 
     private MaterialPropertyBlock? GetOrCreateCommandPropertyBlock(in DrawCommand cmd, out Material activeMaterial)

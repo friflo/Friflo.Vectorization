@@ -31,11 +31,14 @@ public sealed class SmGuiPipeline : ScriptableObject
     internal readonly           IGuiAssets  assets      = new DefaultGuiAssets();
     internal                    bool        IsDisposed  => _instance == null;
 
-    internal static readonly int MainTexId      = Shader.PropertyToID("_MainTex");
-    internal static readonly int ProjectionId   = Shader.PropertyToID("_Projection");
-    internal static readonly int VertexBufferId = Shader.PropertyToID("_SmGuiVertices");
-    internal static readonly int BaseVertexId   = Shader.PropertyToID("_BaseVertex");
-    internal static readonly int IndexOffsetId  = Shader.PropertyToID("_IndexOffset");
+    internal static readonly int MainTexId          = Shader.PropertyToID("_MainTex");
+    internal static readonly int ProjectionId       = Shader.PropertyToID("_Projection");
+    internal static readonly int VertexBufferId     = Shader.PropertyToID("_SmGuiVertices");
+    internal static readonly int BaseVertexId       = Shader.PropertyToID("_BaseVertex");
+    internal static readonly int IndexOffsetId      = Shader.PropertyToID("_IndexOffset");
+    // shader clipping
+    internal static readonly int ScissorRectId      = Shader.PropertyToID("_ScissorRect");
+    internal static readonly int UseScissorClipId   = Shader.PropertyToID("_UseScissorClip");
 
     private static SmGuiPipeline? _instance;
     private static bool           _hooksRegistered;
