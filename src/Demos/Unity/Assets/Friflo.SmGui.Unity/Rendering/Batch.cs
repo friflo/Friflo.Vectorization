@@ -111,9 +111,16 @@ public sealed class UnityBatch : SmBatch
             
             // Map normalized GUI coordinates into hostRect before applying world/camera transform.
             if (cx.worldSpace && !cx.offscreen) {
+                // Map GUI coordinates [0...width, 0...height] to Ndc (Normalized Device Coordinates) [-1...1]
+                var guiToNdc = Matrix4x4.identity;
+                guiToNdc.m00 =  2f / viewportWidth;
+                guiToNdc.m03 = -1f;
+                guiToNdc.m11 = -2f / viewportHeight;
+                guiToNdc.m13 =  1f;
+
                 var rectOffset = Matrix4x4.Translate(new Vector3(cx.hostRect.center.x, cx.hostRect.center.y, 0f));
                 var rectScale = Matrix4x4.Scale(new Vector3(cx.hostRect.width * 0.5f, cx.hostRect.height * 0.5f, 1f));
-                unityMatrix = cx.hostToClipMatrix * rectOffset * rectScale * unityMatrix;
+                unityMatrix = cx.hostToClipMatrix * rectOffset * rectScale * guiToNdc;
             }
             block.SetMatrix(SmGuiPipeline.ProjectionId, unityMatrix);
 
