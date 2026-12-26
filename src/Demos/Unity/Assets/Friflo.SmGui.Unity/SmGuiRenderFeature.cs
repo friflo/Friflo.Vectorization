@@ -53,7 +53,7 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
             return;
         }
         renderPass?.renderPassEvent = passEvent;
-        renderPass?.cameraType      = cameraType;
+
         renderer.EnqueuePass(renderPass);
     }
 }
@@ -62,7 +62,6 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
 internal sealed class SmGuiRenderPass : ScriptableRenderPass
 {
     private readonly    List<SmGuiHost> hosts;
-    internal            CameraType      cameraType;
 
     private sealed class PassData
     {
@@ -71,6 +70,7 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         internal            TextureHandle   activeDepth;
         internal            int             width;
         internal            int             height;
+        internal            CameraType      cameraType;
     }
 
     internal SmGuiRenderPass(List<SmGuiHost> hosts) {
@@ -106,12 +106,13 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         passData.activeDepth = resourceData.activeDepthTexture;
         passData.width       = cameraData.cameraTargetDescriptor.width;
         passData.height      = cameraData.cameraTargetDescriptor.height;
+        passData.cameraType  = cameraData.cameraType;
 
         builder.UseTexture(resourceData.activeColorTexture, AccessFlags.ReadWrite);
         builder.SetRenderFunc<PassData>(RenderHosts);
     }
     
-    private void RenderHosts(PassData data, UnsafeGraphContext ctx)
+    private static void RenderHosts(PassData data, UnsafeGraphContext ctx)
     {
         // Bridge UnsafeCommandBuffer to CommandBuffer for DrawCommandList.
         var cmd = CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd);
@@ -139,7 +140,7 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
                     cmd.SetRenderTarget(target, depth);
                     size            = new Vector2Int(host.canvasSize.x, host.canvasSize.y);
                     hostRect        = host.rectTransform!.rect;
-                    var viewProj    = GetViewProjectionMatrix(canvas);
+                    var viewProj    = GetViewProjectionMatrix(canvas, data.cameraType);
                     hostToClipMatrix = viewProj * host.rectTransform!.localToWorldMatrix;
                     isDirectWorldSpace = true;
                     break;
@@ -151,13 +152,15 @@ internal sealed class SmGuiRenderPass : ScriptableRenderPass
         }
     }
     
-    private Matrix4x4 GetViewProjectionMatrix(Canvas canvas)
+    private static Matrix4x4 GetViewProjectionMatrix(Canvas canvas, CameraType cameraType)
     {
         Camera? worldCamera = null;
+#if UNITY_EDITOR
         if (cameraType == CameraType.SceneView) {
             var sceneView = UnityEditor.SceneView.currentDrawingSceneView ?? UnityEditor.SceneView.lastActiveSceneView;
             worldCamera = sceneView != null ? sceneView.camera : null;
         }
+#endif
         if (worldCamera == null) {
             worldCamera = canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
         }
