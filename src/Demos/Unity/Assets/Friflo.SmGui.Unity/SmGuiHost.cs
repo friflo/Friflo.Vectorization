@@ -50,15 +50,15 @@ public sealed partial class SmGuiHost : MonoBehaviour,
                                             get => guiBackend ??= CreateBackend();
                                             set => guiBackend = value;
                                         }
-    public          SmGuiApp?           App {
-                                            get => app;
+    public          AppHost?            Host {
+                                            get => host;
                                             set => SetApp(value);
                                         }
     public          bool                IsPlayer => Application.isPlaying;
 
     private         UnityGuiBackend?    guiBackend;
     private         UnityBatch?         batch;
-    private         SmGuiApp?           app;
+    private         AppHost?            host;
     private         bool                appAssigned;
     private         int                 lastWidth;
     private         int                 lastHeight;
@@ -96,11 +96,11 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         return backend;
     }
     
-    private void SetApp(SmGuiApp? value)
+    private void SetApp(AppHost? value)
     {
-        app         = value;
+        host         = value;
         appAssigned = true;
-        app?.GuiHost.SetClientActions(new UnityClientAction(this));
+        host?.GuiHost.SetClientActions(new UnityClientAction(this));
         var config = value?.SessionLoop.Config;
         if (config == null || !Application.isPlaying) {
             return;
@@ -155,8 +155,8 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         FreeOffscreenTarget();
         cmdBuf?.Release();
         cmdBuf = null;
-        App?.Shutdown();
-        app = null;
+        Host?.Shutdown();
+        host = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();
@@ -204,10 +204,10 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (backend.pipeline.IsDisposed) {
             return;
         }
-        if (app == null && !appAssigned) {
-            app = new DefaultGuiApp(Backend);
+        if (host == null && !appAssigned) {
+            host = new DefaultGuiApp(Backend);
         }
-        var guiHost = app?.GuiHost;
+        var guiHost = host?.GuiHost;
         if (batch == null) {
             if (guiHost == null) {
                 return;
@@ -223,7 +223,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         var background = cx.isDirectWorldSpace ? ClearColor.AsColor32() : default;
         batch.SetBackground(background);
         
-        app?.RenderApp(batch, renderWidth, renderHeight);
+        host?.RenderApp(batch, renderWidth, renderHeight);
         inputMouse?.SetMouseCursor(guiHost);
 
         batch.DrawCommandList(cmd, cx);

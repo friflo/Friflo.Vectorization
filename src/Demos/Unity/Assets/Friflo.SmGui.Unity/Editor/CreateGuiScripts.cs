@@ -155,7 +155,7 @@ public sealed class _CLASS_App : SmGuiApp
         localView   = new _CLASS_View(this, CreateLocalSession());
     }
     
-    public override void RenderApp(SmBatch batch,  int width, int height)
+    protected override void RenderApp(SmBatch batch,  int width, int height)
     {
         SessionLoop.IterateSessions();
         localView.RenderView(batch, width, height);
