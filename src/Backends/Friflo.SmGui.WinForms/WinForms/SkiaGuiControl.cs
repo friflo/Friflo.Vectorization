@@ -51,13 +51,14 @@ public class SkiaGuiControl : SKGLControl
         guiBackend  = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new WinFormsEventHandler(this)
         };
-        guiBackend.SetClientActions(new WinFormsClientAction(this));
-        batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
+        var guiHost = app.GuiHost;
+        guiHost.SetClientActions(new WinFormsClientAction(this));
+        batch       = guiBackend.CreateBatch(guiHost);
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
 
-        inputKeys   = new WinFormsInputKeys(this, guiBackend);
-        inputMouse  = new WinFormsInputMouse(this, guiBackend);
+        inputKeys   = new WinFormsInputKeys(this, guiHost);
+        inputMouse  = new WinFormsInputMouse(this, guiHost);
     }
     
     internal void InvalidateGui() {
@@ -87,7 +88,7 @@ public class SkiaGuiControl : SKGLControl
         
         if (guiBackend != null && batch != null) {
             using var stats = new FrameStatsScope(batch);
-            guiBackend.NewFrame();
+            app?.GuiHost.NewFrame();
             app?.RenderApp(batch, width, height);
             inputMouse?.SetMouseCursor();
             var parent = Parent;

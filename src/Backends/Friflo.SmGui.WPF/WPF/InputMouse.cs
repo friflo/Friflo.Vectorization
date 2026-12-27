@@ -5,7 +5,7 @@ using System;
 using System.Numerics;
 using System.Windows;
 using System.Windows.Input;
-using SkiaSharp.Views.WPF;
+// using SkiaSharp.Views.WPF;
 
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable CheckNamespace
@@ -15,12 +15,12 @@ namespace Friflo.SmGui.WPF;
 [Public]
 public class WpfInputMouse : IDisposable
 {
-    private readonly    SmGuiBackend    backend;
+    private readonly    GuiHost         host;
     private readonly    SkiaGuiElement  element;
     private             MouseCursor     mouseCursor;
 
-    internal WpfInputMouse (SkiaGuiElement element, SmGuiBackend backend) {
-        this.backend = backend;
+    internal WpfInputMouse (SkiaGuiElement element, GuiHost host) {
+        this.host    = host;
         this.element = element;
         element.MouseDown   += MouseDown;
         element.MouseUp     += MouseUp;
@@ -40,7 +40,7 @@ public class WpfInputMouse : IDisposable
         var loc     = e.GetPosition(element);
         var pos     = GetPosition(loc);
         var button  = GetButton(e.ChangedButton);
-        backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+        host.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
         element.InvalidateGui();
     }
     
@@ -48,20 +48,20 @@ public class WpfInputMouse : IDisposable
         var loc     = e.GetPosition(element);
         var pos     = GetPosition(loc);
         var button  = GetButton(e.ChangedButton);
-        backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+        host.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
         element.InvalidateGui();
     }
     
     private void MouseMove(object sender, MouseEventArgs e) {
         var loc     = e.GetPosition(element);
         var pos     = GetPosition(loc);
-        backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+        host.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
         element.InvalidateGui();
     }
     
     private void MouseWheel(object sender, MouseWheelEventArgs e) {
         var wheel = new Vector2(0, e.Delta <  0 ? -1 : 1);
-        backend.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
+        host.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
         element.InvalidateGui();
     }
     
@@ -88,7 +88,7 @@ public class WpfInputMouse : IDisposable
     [Public]
     public void SetMouseCursor()
     {
-        var cursor = backend.input.CurrentCursor;
+        var cursor = host.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;
         }

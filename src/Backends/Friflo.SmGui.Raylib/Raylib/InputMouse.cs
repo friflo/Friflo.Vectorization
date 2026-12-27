@@ -13,24 +13,24 @@ public class RaylibInputMouse
 {
     private MouseCursor mouseCursor;
 
-    public void UpdateInput(SmGuiBackend? backend)
+    public void UpdateInput(GuiHost? host)
     {
-        if (backend == null) return;
+        if (host == null) return;
         // --- mouse events
         float mouseX = Rl.GetMouseX();
         float mouseY = Rl.GetMouseY();
-        backend.AddMousePositionState(mouseX, mouseY);
-        backend.AddMouseButtonState(SmMouseButton.Left,   Rl.IsMouseButtonDown(MouseButton.Left));
-        backend.AddMouseButtonState(SmMouseButton.Right,  Rl.IsMouseButtonDown(MouseButton.Right));
-        backend.AddMouseButtonState(SmMouseButton.Middle, Rl.IsMouseButtonDown(MouseButton.Middle));
-        backend.AddMouseButtonState(SmMouseButton.X1,     Rl.IsMouseButtonDown(MouseButton.Side));
-        backend.AddMouseButtonState(SmMouseButton.X2,     Rl.IsMouseButtonDown(MouseButton.Extra));
+        host.AddMousePositionState(mouseX, mouseY);
+        host.AddMouseButtonState(SmMouseButton.Left,   Rl.IsMouseButtonDown(MouseButton.Left));
+        host.AddMouseButtonState(SmMouseButton.Right,  Rl.IsMouseButtonDown(MouseButton.Right));
+        host.AddMouseButtonState(SmMouseButton.Middle, Rl.IsMouseButtonDown(MouseButton.Middle));
+        host.AddMouseButtonState(SmMouseButton.X1,     Rl.IsMouseButtonDown(MouseButton.Side));
+        host.AddMouseButtonState(SmMouseButton.X2,     Rl.IsMouseButtonDown(MouseButton.Extra));
     }
 
-    public void SetMouseCursor(SmGuiBackend? backend)
+    public void SetMouseCursor(GuiHost? host)
     {
-        if (backend == null) return;
-        var cursor = backend.input.CurrentCursor;
+        if (host == null) return;
+        var cursor = host.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;
         }

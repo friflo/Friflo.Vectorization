@@ -70,7 +70,7 @@ public abstract class GuiView
     protected readonly ViewSession Session;
     
     /// <summary>
-    /// For a local view, create a <see cref="ViewSession"/> with <see cref="SmSessionLoop.CreateLocalSession"/> and pass it to this constructor.<br/>
+    /// For a local view, create a <see cref="ViewSession"/> with <see cref="SmGuiApp.CreateLocalSession"/> and pass it to this constructor.<br/>
     /// Local views are views using a local backend (headless or with graphics) like:<br/>
     /// CLI, Vulkan, DirectX 12, Metal, OpenGL, WebGPU, Godot, MonoGame, raylib, KNI, OpenTK, MAUI, Uno, WPF, WinForms, etc.
     /// </summary>
@@ -126,7 +126,7 @@ public sealed class ViewSession
     public          IAppConfig      Config  { [Hide] get => loop.Config; }
 
     /// <summary> Provides access to client actions not related to GUI or rendering. </summary>
-    public          ClientAction    Action  { [Hide] get => Backend.host.clientAction; }
+    public          ClientAction    Action  { [Hide] get => session?.guiHost.clientAction ?? throw SessionTerminatedException(); }
 
     /// <summary> Enables triggering <see cref="GuiView.RenderView"/> at configured time intervals. </summary>
     public          SessionTimer    Timer   { [Hide] get => sessionTimer ?? throw SessionTerminatedException(); }

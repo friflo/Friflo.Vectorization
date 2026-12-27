@@ -22,8 +22,8 @@ public sealed class MonoGameGuiBackend : SmGuiBackend
         // samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
     }
     
-    public MonoGameBatch CreateBatch(int maxVertices = 60_000) {
-        var batch = new MonoGameBatch(this, maxVertices) { UiType = UiType.NativeGui };
+    public MonoGameBatch CreateBatch(GuiHost host, int maxVertices = 60_000) {
+        var batch = new MonoGameBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }

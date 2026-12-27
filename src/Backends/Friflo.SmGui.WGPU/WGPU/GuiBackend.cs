@@ -20,7 +20,7 @@ public sealed class WgpuGuiBackend : SmGuiBackend
     internal readonly   GpuSampler      samplerNearest;
     
     public WgpuGuiBackend(GpuDevice device, IGuiAssets assets) : base(assets) {
-        this.device = device;
+        this.device             = device;
         samplerLinear   = device.CreateSampler(new GpuSamplerDescriptor { label = "Linear Sampler",  magFilter = FilterMode.Linear,  minFilter = FilterMode.Linear  });
         samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
     }
@@ -31,8 +31,8 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         samplerNearest.Dispose();
     }
     
-    public WgpuBatch CreateBatch(TextureFormat targetFormat, int maxVertices = 60_000) {
-        var batch = new WgpuBatch(this, targetFormat, maxVertices) { UiType = UiType.NativeGui };
+    public WgpuBatch CreateBatch(GuiHost host, TextureFormat targetFormat, int maxVertices = 60_000) {
+        var batch = new WgpuBatch(this, host, targetFormat, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }

@@ -42,17 +42,17 @@ internal sealed partial class TuiSession : SmSession
     private             ulong[]             lastLineHashes  = new ulong[10];
 
     
-    internal TuiSession(SmClient client, SessionKeys keys, SmSessionLoop loop, SessionTimer timer, TuiColorMode colorMode)
-        : base(client, keys)
+    internal TuiSession(SmClient client, GuiHost host, SessionKeys keys, SmSessionLoop loop, SessionTimer timer, TuiColorMode colorMode)
+        : base(client, host, keys)
     {
         this.colorMode      = colorMode;
         shared              = loop.tuiShared;
         var loopBackend     = loop.cpuBackend;
         cpuBackend          = client is ConsoleClient ? loopBackend : new CpuBackend(loopBackend.backendName, loopBackend);
         
-        tuiBatch            = cpuBackend.CreateTuiBatch(colorMode, client.SessionId, timer, client.UiType);
+        tuiBatch            = cpuBackend.CreateTuiBatch(guiHost, colorMode, client.SessionId, timer, client.UiType);
         action              = new TuiClientAction(client);
-        cpuBackend.SetClientActions(action);
+        guiHost.SetClientActions(action);
         tuiBatch.session    = this;
     }
     
@@ -63,8 +63,9 @@ internal sealed partial class TuiSession : SmSession
     internal override GuiReplay CreateReplay()
     {
         var replayBackend   = new CpuBackend("Replay", cpuBackend.Assets);
-        var replayBatch     = replayBackend.CreateTuiBatch(colorMode, client.SessionId);
-        return new GuiReplay(replayBackend, replayBatch, this);
+        var host            = new GuiHost();
+        var replayBatch     = replayBackend.CreateTuiBatch(host, colorMode, client.SessionId);
+        return new GuiReplay(replayBackend, host, replayBatch, this);
     }
     
     internal override void SendReplayCommands()
@@ -122,13 +123,14 @@ internal sealed partial class TuiSession : SmSession
     
     internal override SmSendMessage ProcessUI(in AssetResources resources)
     {
+        using var stats = new FrameStatsScope(tuiBatch);
         var view = guiView;
         if (view == null) {
             return default;
         }
         isDirty = false;
 
-        cpuBackend.NewFrame();
+        guiHost.NewFrame();
         
         // renderer gui in pixel units to support GUI & TUI with same application code
         var pixelWidth  = (int)(frameWidth  * tuiBatch.CharWidth);
@@ -137,7 +139,7 @@ internal sealed partial class TuiSession : SmSession
         view.RenderView(tuiBatch, pixelWidth, pixelHeight);
         
         if (tuiBatch.guiState.scrollAreaChanged) {
-            cpuBackend.NewFrame();
+            guiHost.NewFrame();
             view.RenderView(tuiBatch, pixelWidth, pixelHeight);
             // Console.WriteLine("Scroll Area Changed");
         }
@@ -183,7 +185,7 @@ internal sealed partial class TuiSession : SmSession
         var clear = new TuiColorCell { Character = ' ', color = 0x000000ff, background = background };
         batch.DrawRectCommands(shared.frameBuffer, width, height, clear);
         
-        if (backend.input.CurrentCursor != MouseCursor.Arrow) {
+        if (guiHost.input.CurrentCursor != MouseCursor.Arrow) {
             DrawMouseCursor(backend);
         }
         
@@ -321,7 +323,7 @@ internal sealed partial class TuiSession : SmSession
     
     private void DrawMouseCursor(SmGuiBackend backend)
     {
-        var mouse   = backend.input.MousePos;
+        var mouse   = guiHost.input.MousePos;
         var x       = (int)(mouse.X / tuiBatch.CharWidth)  - 1;
         var y       = (int)(mouse.Y / tuiBatch.LineHeight) - 1;
         
@@ -331,7 +333,7 @@ internal sealed partial class TuiSession : SmSession
             background = 0x606060ff
         };
         var buffer  = shared.frameBuffer;
-        var shape   = MouseCursorShape.Cursors[(int)backend.input.CurrentCursor];
+        var shape   = MouseCursorShape.Cursors[(int)guiHost.input.CurrentCursor];
         
         buffer.SetCell(x - 1, y, cell with { rune = new Rune(shape.left)   });
         buffer.SetCell(x,     y, cell with { rune = new Rune(shape.center) });

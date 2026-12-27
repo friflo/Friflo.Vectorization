@@ -45,8 +45,8 @@ public sealed partial class TuiBatch : SmBatch
 
     public   override   string                  ToString()  => batchName;
 
-    public TuiBatch(SessionId sessionId, CpuBackend backend, TuiColorMode colorMode, SessionTimer? timer)
-        : base(sessionId, backend, 0, timer)
+    public TuiBatch(SessionId sessionId, CpuBackend backend, GuiHost host, TuiColorMode colorMode, SessionTimer? timer)
+        : base(sessionId, backend, host, 0, timer)
     {
         batchName = backend.backendName;
         if  (colorMode == TuiColorMode.Monochrome) {

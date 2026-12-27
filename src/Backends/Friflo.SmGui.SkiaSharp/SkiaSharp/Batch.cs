@@ -26,8 +26,8 @@ public sealed class SkiaSharpBatch : SmBatch
     private             bool                        isDisposed;
     
         
-    internal SkiaSharpBatch(SkiaSharpGuiBackend backend, int maxVertices)
-        : base(default, backend, maxVertices, null)
+    internal SkiaSharpBatch(SkiaSharpGuiBackend backend, GuiHost host, int maxVertices)
+        : base(default, backend, host, maxVertices, null)
     {
         paint = new SKPaint { IsAntialias = false };
     }

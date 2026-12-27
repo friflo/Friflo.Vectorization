@@ -2,6 +2,7 @@
 using Friflo.SmGui.WGPU;
 using Friflo.WGPU.SDL3;
 
+// ReSharper disable ConvertToPrimaryConstructor
 namespace Friflo.WGPU;
 
 /// <summary>
@@ -10,31 +11,34 @@ namespace Friflo.WGPU;
 /// </summary>
 public sealed class WgpuRenderer : IWgpuRenderer
 {
-    public              SmGuiBackend?           GuiBackend { get; }
+    public              SmGuiBackend            GuiBackend  => wgpuBackend;
     private             SmGuiApp?               app;
     
-    private readonly    WgpuBatch               batch;
+    private readonly    WgpuGuiBackend          wgpuBackend;
+    private             WgpuBatch?              batch;
     private readonly    GpuRenderPassDescriptor renderPassDescriptor    = new () { colorAttachments = [ default ] };
     private readonly    PerfLog                 perfLog                 = new();
+    private readonly    TextureFormat           swapChainFormat;
     
 
     public void OnShutdown()
     {
         app?.Dispose();
-        batch.Dispose();
+        batch?.Dispose();
     }
     
     public WgpuRenderer(WgpuHost wgpuHost)
     {
-        var wgpuBackend = new WgpuGuiBackend(wgpuHost.Device, new DefaultGuiAssets()) {
+        wgpuBackend = new WgpuGuiBackend(wgpuHost.Device, new DefaultGuiAssets()) {
             RuntimeEventHandler = Sdl3EventHandler.Instance
         };
-        GuiBackend  = wgpuBackend;
-        batch       = wgpuBackend.CreateBatch(wgpuHost.SwapChainFormat);
+        swapChainFormat = wgpuHost.SwapChainFormat;
     }
     
     public SmGuiApp CreateGuiApp(CreateGuiApp createGui) {
-        return app = createGui(GuiBackend!);
+        app     = createGui(GuiBackend);
+        batch   = wgpuBackend.CreateBatch(app.GuiHost, swapChainFormat);
+        return app;
     }
     
     public void OnWindowChanged(int width, int height)
@@ -52,6 +56,9 @@ public sealed class WgpuRenderer : IWgpuRenderer
         using var stats = new FrameStatsScope(batch);
         perfLog.Trace(10000);
         
+        if (batch == null) {
+            return;
+        }
         app?.RenderApp(batch, target.Width, target.Height);
 
         batch.DrawCommandList(target, renderPassDescriptor);

@@ -11,25 +11,25 @@ namespace Friflo.SmGui.MonoGame;
 
 public class MonoGameInputMouse
 {
-    public void UpdateInput(SmGuiBackend? backend)
+    public void UpdateInput(GuiHost? host)
     {
-        if (backend == null) return;
+        if (host == null) return;
         // --- mouse events
         var mouse = Mouse.GetState();
-        backend.AddMousePositionState(mouse.X, mouse.Y);
-        backend.AddMouseButtonState(SmMouseButton.Left,     mouse.LeftButton    == ButtonState.Pressed);
-        backend.AddMouseButtonState(SmMouseButton.Right,    mouse.RightButton   == ButtonState.Pressed);
-        backend.AddMouseButtonState(SmMouseButton.Middle,   mouse.MiddleButton  == ButtonState.Pressed);
-        backend.AddMouseButtonState(SmMouseButton.X1,       mouse.XButton1      == ButtonState.Pressed);
-        backend.AddMouseButtonState(SmMouseButton.X2,       mouse.XButton2      == ButtonState.Pressed);
+        host.AddMousePositionState(mouse.X, mouse.Y);
+        host.AddMouseButtonState(SmMouseButton.Left,     mouse.LeftButton    == ButtonState.Pressed);
+        host.AddMouseButtonState(SmMouseButton.Right,    mouse.RightButton   == ButtonState.Pressed);
+        host.AddMouseButtonState(SmMouseButton.Middle,   mouse.MiddleButton  == ButtonState.Pressed);
+        host.AddMouseButtonState(SmMouseButton.X1,       mouse.XButton1      == ButtonState.Pressed);
+        host.AddMouseButtonState(SmMouseButton.X2,       mouse.XButton2      == ButtonState.Pressed);
     }
     
     private MouseCursor mouseCursor;
     
-    public void SetMouseCursor(SmGuiBackend? backend)
+    public void SetMouseCursor(GuiHost? host)
     {
-        if (backend == null) return;
-        var cursor = backend.input.CurrentCursor;
+        if (host == null) return;
+        var cursor = host.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;
         }

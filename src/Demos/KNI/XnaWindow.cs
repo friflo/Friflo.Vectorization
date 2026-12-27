@@ -44,9 +44,9 @@ public class XnaWindow : Game
     protected override void Initialize()
     {
         guiBackend  = new KniGuiBackend(GraphicsDevice, new DefaultGuiAssets());
-        batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
-        guiBackend.SetClientActions(new KniClientAction(this, graphics));
+        batch       = guiBackend.CreateBatch(app.GuiHost);
+        app.GuiHost.SetClientActions(new KniClientAction(this, graphics));
         base.Initialize();
     }
     
@@ -65,12 +65,13 @@ public class XnaWindow : Game
         
         var width   = device.PresentationParameters.BackBufferWidth;
         var height  = device.PresentationParameters.BackBufferHeight;
-        inputMouse.UpdateInput(guiBackend);
-        inputKeys.UpdateInput(guiBackend);
-        guiBackend?.NewFrame();
+        var guiHost = app?.GuiHost;
+        inputMouse.UpdateInput(guiHost);
+        inputKeys.UpdateInput(guiHost);
+        guiHost?.NewFrame();
         app?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(device, 0, 0, width, height);
-        inputMouse.SetMouseCursor(guiBackend);
+        inputMouse.SetMouseCursor(guiHost);
 
         base.Draw(gameTime);
     }

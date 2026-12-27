@@ -165,7 +165,7 @@ public class Sdl3Window
         // --- setup SmGui (optional)
         guiBackend  = renderer.GuiBackend;
         if (guiBackend != null) {
-            guiBackend.SetClientActions(new Sdl3ClientAction(window));
+            app?.GuiHost.SetClientActions(new Sdl3ClientAction(window));
             sdlGuiInput = new Sdl3GuiInput();
             sdlCursor   = new Sdl3Cursor();
         }
@@ -215,11 +215,12 @@ public class Sdl3Window
         if (target.IsNull) {     // window minimized?
             return SDL.AppResult.Continue;
         }
-        guiBackend?.NewFrame();
+        var guiHost = app?.GuiHost;
+        guiHost?.NewFrame();
         
         renderer?.OnFrame(target);
         
-        if (guiBackend != null) sdlCursor!.SetCursor(guiBackend.input.CurrentCursor);
+        if (guiHost != null) sdlCursor!.SetCursor(guiHost.input.CurrentCursor);
         
         wgpuHost.Context.Queue.Submit();
         wgpuHost.Surface.Present();
@@ -248,8 +249,8 @@ public class Sdl3Window
                 }
                 break;
         }
-        if (guiBackend != null && wgpuHost != null) {
-            sdlGuiInput!.HandleGuiInput(guiBackend, ev, wgpuHost.DpiScale);
+        if (app != null && wgpuHost != null) {
+            sdlGuiInput!.HandleGuiInput(app.GuiHost, ev, wgpuHost.DpiScale);
         }
         return SDL.AppResult.Continue;
     }

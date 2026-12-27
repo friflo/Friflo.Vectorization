@@ -14,8 +14,8 @@ namespace Friflo.SmGui.KNI;
 
 public sealed class KniBatch : SmBatch
 {
-    internal KniBatch(KniGuiBackend backend, int maxVertices)
-        : base(default, backend, maxVertices, null)
+    internal KniBatch(KniGuiBackend backend, GuiHost host, int maxVertices)
+        : base(default, backend, host, maxVertices, null)
     {
         // renderConfigs   = CreateRenderConfigs(targetFormat);
         

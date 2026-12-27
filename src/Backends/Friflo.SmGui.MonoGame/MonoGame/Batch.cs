@@ -12,8 +12,8 @@ namespace Friflo.SmGui.MonoGame;
 
 public sealed class MonoGameBatch : SmBatch
 {
-    internal MonoGameBatch(MonoGameGuiBackend backend, int maxVertices)
-        : base(default, backend, maxVertices, null)
+    internal MonoGameBatch(MonoGameGuiBackend backend, GuiHost host, int maxVertices)
+        : base(default, backend, host, maxVertices, null)
     {
         // renderConfigs   = CreateRenderConfigs(targetFormat);
         

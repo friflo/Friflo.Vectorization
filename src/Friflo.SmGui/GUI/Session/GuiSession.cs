@@ -48,13 +48,13 @@ internal sealed partial class GuiSession : SmSession
     private             bool                sendDiffs           = true;
 
     
-    internal GuiSession(SmClient client, SessionKeys keys, SmSessionLoop loop, SessionTimer timer)
-        : base(client, keys)
+    internal GuiSession(SmClient client, GuiHost host, SessionKeys keys, SmSessionLoop loop, SessionTimer timer)
+        : base(client, host, keys)
     {
         shared              = loop.guiShared;
         guiBackend          = new GuiBackend(loop.cpuBackend, loop.guiShared, keys);
-        guiBatch            = guiBackend.CreateBatch(client.SessionId, timer, client.UiType);
-        guiBackend.SetClientActions(new GuiClientAction(client));
+        guiBatch            = guiBackend.CreateBatch(client.SessionId, guiHost, timer, client.UiType);
+        guiHost.SetClientActions(new GuiClientAction(client));
         guiBatch.session    = this;
         
         debugClientQuads = null!;
@@ -74,7 +74,7 @@ internal sealed partial class GuiSession : SmSession
         }
         isDirty = false;
 
-        guiBackend.NewFrame();
+        guiHost.NewFrame();
         view.RenderView(guiBatch, canvasWidth, canvasHeight);
         
         return BuildMessage(resources);
@@ -189,7 +189,7 @@ internal sealed partial class GuiSession : SmSession
         int hashStart = bytesWritten;
         
         // current mouse cursor shape (int)
-        MemoryMarshal.Write(span[bytesWritten..], guiBackend.input.CurrentCursor);
+        MemoryMarshal.Write(span[bytesWritten..], guiHost.input.CurrentCursor);
         bytesWritten += sizeof(int);
         
         

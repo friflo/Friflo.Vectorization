@@ -62,7 +62,7 @@ public sealed partial class GuiRecorder
         replayCounter++;
         var replayBatch = replay.batch;
         
-        replay.backend.NewFrame();
+        replay.guiHost.NewFrame();
         
         var replayGui = replayBatch.BeginGui(batch.beginWidth, batch.beginHeight);
         
@@ -116,10 +116,12 @@ public sealed partial class GuiRecorder
 internal sealed class GuiReplay
 {
     internal readonly   SmGuiBackend    backend;
+    internal readonly   GuiHost         guiHost;
     internal readonly   SmBatch         batch;
     internal readonly   SmSession       session;
     
-    internal GuiReplay(SmGuiBackend backend, SmBatch batch, SmSession session) {
+    internal GuiReplay(SmGuiBackend backend, GuiHost guiHost, SmBatch batch, SmSession session) {
+        this.guiHost    = guiHost;
         this.backend    = backend;
         this.batch      = batch;
         this.session    = session;

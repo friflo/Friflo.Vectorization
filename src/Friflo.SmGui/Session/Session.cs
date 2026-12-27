@@ -14,6 +14,7 @@ internal abstract class SmSession
 {
     protected internal          GuiView?        guiView;
     internal  readonly          SmClient        client;
+    internal  readonly          GuiHost         guiHost;
     internal  readonly          SessionKeys     keys;
     protected volatile          bool            isDirty;
     internal                    ViewSession?    viewSession;
@@ -28,9 +29,10 @@ internal abstract class SmSession
     internal           abstract void            ProcessInput(ReadOnlySpan<byte> input);
     internal           abstract SmSendMessage   ProcessUI(in AssetResources resources);
     
-    internal SmSession(SmClient client, SessionKeys keys) {
+    internal SmSession(SmClient client, GuiHost host, SessionKeys keys) {
         this.client = client;
         this.keys   = keys;
+        guiHost     = host;
     }
     
     /// Returns true if the session is already dirty

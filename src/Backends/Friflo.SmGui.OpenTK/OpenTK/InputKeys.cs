@@ -15,9 +15,9 @@ public class OpenTkInputKeys
     private readonly Keys[] allKeys          = Enum.GetValues<Keys>();
     private readonly bool[] keyDownStates    = new bool[512];
     
-    public void UpdateInput(SmGuiBackend? backend, NativeWindow window)
+    public void UpdateInput(GuiHost? host, NativeWindow window)
     {
-        if (backend == null) return;
+        if (host == null) return;
         // --- keyboard events
         var keyboard = window.KeyboardState;
         var keyStates = keyDownStates;
@@ -32,7 +32,7 @@ public class OpenTkInputKeys
             }
             keyStates[(int)key] = isKeyDown;
             var keyEvent = new KeyEvent { code = keyCode, isDown = isKeyDown };
-            backend.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
+            host.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
         }
     }
     

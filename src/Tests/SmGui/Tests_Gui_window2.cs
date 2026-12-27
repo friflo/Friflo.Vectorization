@@ -15,7 +15,8 @@ public class Tests_Gui_window2
     public void Tests_Gui_window2_headless()
     {
         var         backend = new CpuBackend("CPU", new TuiAssets());
-        var         batch   = backend.CreateGuiBatch();
+        var         host    = new GuiHost();
+        var         batch   = backend.CreateGuiBatch(host);
 
         long        start   = 0;
         const int   repeat  = 10; // 500_000 - 11.8 sec

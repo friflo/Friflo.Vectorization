@@ -65,6 +65,12 @@ public abstract class SmGuiApp : IDisposable
         }
         return this;
     }
+    
+    protected ViewSession CreateLocalSession() {
+        return SessionLoop.CreateLocalSession(GuiHost);
+    }
+    
+    public readonly GuiHost GuiHost = new();
 }
 
 /// <summary>

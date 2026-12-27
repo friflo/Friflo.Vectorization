@@ -4,6 +4,7 @@
 using System;
 using System.Numerics;
 
+// ReSharper disable InlineTemporaryVariable
 // ReSharper disable InvertIf
 // ReSharper disable MergeIntoLogicalPattern
 // ReSharper disable SuggestVarOrType_BuiltInTypes
@@ -85,13 +86,13 @@ internal sealed partial class TuiSession
         switch (character)
         {
             case '\t':  // Tab
-                cpuBackend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Tab, isDown = true }));
+                guiHost.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Tab, isDown = true }));
                 return;
             case '\r':  // Enter
-                cpuBackend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Return, isDown = true }));
+                guiHost.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Return, isDown = true }));
                 return;
             case ' ':   // Space
-                cpuBackend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Space,  isDown = true }));
+                guiHost.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Space,  isDown = true }));
                 return;
         }
     }
@@ -101,16 +102,16 @@ internal sealed partial class TuiSession
         switch (csi[0])
         {
             case 'A':       // 0x41     Arrow Up
-                cpuBackend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Up,     isDown = true }));
+                guiHost.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Up,     isDown = true }));
                 break;
             case 'B':       // 0x42     Arrow Down
-                cpuBackend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Down,   isDown = true }));
+                guiHost.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Down,   isDown = true }));
                 break;
             case 'C':       // 0x43     Arrow Right
-                cpuBackend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Right,  isDown = true }));
+                guiHost.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Right,  isDown = true }));
                 break;
             case 'D':       // 0x44     Arrow Left
-                cpuBackend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Left,   isDown = true }));
+                guiHost.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code = KeyCode.Left,   isDown = true }));
                 break;
             
             case '<':       // 0x3C     Mouse events
@@ -145,6 +146,7 @@ internal sealed partial class TuiSession
         
         char finalChar  = csi.Current;  // 'M' = Down, 'm' = Up / Motion
         var mousePos    = new Vector2(x * tuiBatch.CharWidth, y * tuiBatch.LineHeight);
+        var host        = guiHost;
 
         switch (type)
         {
@@ -153,19 +155,19 @@ internal sealed partial class TuiSession
             case 2:     // Right Click
                 var isDown = finalChar == 'M';
                 var ev = isDown ? SmEventType.MouseButtonDown : SmEventType.MouseButtonUp;
-                cpuBackend.AddEvent(new SmEvent(ev, mousePos));
+                host.AddEvent(new SmEvent(ev, mousePos));
                 break;
             case 32:    // Drag Left
             case 33:    // Drag Middle
             case 34:    // Drag Right
             case 35:    // Mouse Move (Hover) sends 'm' as finalChar
-                cpuBackend.AddEvent(new SmEvent(SmEventType.MouseMotion, mousePos));
+                host.AddEvent(new SmEvent(SmEventType.MouseMotion, mousePos));
                 break;
             case 64:    // Scroll Wheel Up
-                cpuBackend.AddEvent(new SmEvent(SmEventType.MouseWheel, mousePos) { wheel = new Vector2(0, +1) });
+                host.AddEvent(new SmEvent(SmEventType.MouseWheel, mousePos) { wheel = new Vector2(0, +1) });
                 break;
             case 65:    // Scroll Wheel Down
-                cpuBackend.AddEvent(new SmEvent(SmEventType.MouseWheel, mousePos) { wheel = new Vector2(0, -1) });
+                host.AddEvent(new SmEvent(SmEventType.MouseWheel, mousePos) { wheel = new Vector2(0, -1) });
                 break;
         }
     }

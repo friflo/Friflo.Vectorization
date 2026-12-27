@@ -19,8 +19,8 @@ public sealed class OpenTkBatch : SmBatch
     private readonly    int texLocation;
     private             int boundVbo;
 
-    internal OpenTkBatch(OpenTkGuiBackend backend, int maxVertices)
-        : base(default, backend, maxVertices, null)
+    internal OpenTkBatch(OpenTkGuiBackend backend, GuiHost host, int maxVertices)
+        : base(default, backend, host, maxVertices, null)
     {
         shaderProgram   = backend.shaderProgram;
         vao             = backend.vao;

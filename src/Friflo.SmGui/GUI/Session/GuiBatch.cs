@@ -8,8 +8,8 @@ namespace Friflo.SmGui.Session;
 
 internal sealed class GuiBatch : SmBatch
 {
-    internal GuiBatch(SessionId sessionId, SmGuiBackend backend, int maxVertices, SessionTimer timer)
-        : base(sessionId, backend, maxVertices, timer)
+    internal GuiBatch(SessionId sessionId, SmGuiBackend backend, GuiHost host, int maxVertices, SessionTimer timer)
+        : base(sessionId, backend, host, maxVertices, timer)
     {
     }
 

@@ -12,12 +12,12 @@ namespace Friflo.SmGui.Avalonia;
 [Public]
 public class AvaloniaInputKeys : IDisposable
 {
-    private readonly SmGuiBackend   backend;
+    private readonly GuiHost        host;
     private readonly SkiaGuiControl control;
 
-    internal AvaloniaInputKeys(SkiaGuiControl control, SmGuiBackend backend)
+    internal AvaloniaInputKeys(SkiaGuiControl control, GuiHost host)
     {
-        this.backend = backend;
+        this.host    = host;
         this.control = control;
         control.KeyDown += HandleKeyDown;
         control.KeyUp   += HandleKeyUp;
@@ -33,7 +33,7 @@ public class AvaloniaInputKeys : IDisposable
     {
         if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = true };
-            backend.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
+            host.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
             control.InvalidateGui();
         }
     }
@@ -42,7 +42,7 @@ public class AvaloniaInputKeys : IDisposable
     {
         if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = false };
-            backend.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
+            host.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
             control.InvalidateGui();
         }
     }

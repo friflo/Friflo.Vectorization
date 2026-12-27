@@ -67,10 +67,10 @@ class OpenTkWindow : GameWindow
         Console.WriteLine($"GLFW version: {ver}");
         
         guiBackend  = new OpenTkGuiBackend(new DefaultGuiAssets());
-        batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
+        batch       = guiBackend.CreateBatch(app.GuiHost);
         
-        guiBackend.SetClientActions(new OpenTkClientAction(this));
+        app.GuiHost.SetClientActions(new OpenTkClientAction(this));
         if (OperatingSystem.IsWindows()) {
             Icon = OpenTkUtils.LoadWindowIcon(guiBackend.Assets); // fail on macOS
         }
@@ -104,12 +104,13 @@ class OpenTkWindow : GameWindow
         var width  = ClientSize.X;
         var height = ClientSize.Y;
         
-        inputMouse.UpdateInput(guiBackend, this);
-        inputKeys.UpdateInput(guiBackend, this);
-        guiBackend?.NewFrame();
+        var guiHost = app?.GuiHost;
+        inputMouse.UpdateInput(guiHost, this);
+        inputKeys.UpdateInput(guiHost, this);
+        guiHost?.NewFrame();
         app?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(width, height);
-        inputMouse.SetMouseCursor(guiBackend, this);
+        inputMouse.SetMouseCursor(guiHost, this);
 
         SwapBuffers();
     }

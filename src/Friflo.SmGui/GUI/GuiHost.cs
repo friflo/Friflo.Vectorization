@@ -2,16 +2,18 @@
 // See LICENSE file in the project root for full license information.
 
 
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 
+// ReSharper disable ConvertConstructorToMemberInitializers
 // ReSharper disable InlineTemporaryVariable
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui;
 
-internal sealed class GuiHost
+public sealed class GuiHost
 {
-    internal readonly   GuiInput                        input;
+    public   readonly   GuiInput                        input;
     internal readonly   Dictionary<string, GuiWindow>   windows     = new();
     internal readonly   List<GuiWindow>                 windowOrder = [];
     private             GuiWindow?                      topWindow;
@@ -21,12 +23,29 @@ internal sealed class GuiHost
 
     public   override   string                          ToString()  => $"windows: {windows.Count}";
 
-    internal GuiHost(GuiInput input) {
-        this.input      = input;
+    public GuiHost() {
+        input           = new GuiInput();
         clientAction    = NoopClientAction.Instance;
     }
- 
-    internal void Dispose()
+    
+    public void NewFrame()
+    {
+        foreach (var window in windowOrder) {
+            window.NewFrame();
+        }
+        input.NewFrame();
+    }
+
+    public void AddEvent(in SmEvent ev) => input.AddEvent(ev);
+    
+    public void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
+    public void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
+    
+    public void SetClientActions(ClientAction clientAction) {
+        this.clientAction = clientAction ?? throw new ArgumentNullException(nameof(clientAction));
+    }
+    
+    public void Dispose()
     {
         windows.Clear();
         windowOrder.Clear();

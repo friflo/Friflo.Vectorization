@@ -162,7 +162,8 @@ public sealed partial class SmSessionLoop : IDisposable
 
         var sessionTimer    = new SessionTimer(appTimer, client.SessionId);
         var keys            = new SessionKeys(client.SessionId, default);
-        var session         = new TuiSession(client, keys, this, sessionTimer, TuiColorMode.RGB24);
+        var guiHost         = new GuiHost();
+        var session         = new TuiSession(client, guiHost, keys, this, sessionTimer, TuiColorMode.RGB24);
         var viewSession     = new ViewSession(this, session, client, session.Backend, sessionTimer);
         ViewFactory(viewSession);
         session.viewSession = viewSession;
@@ -182,7 +183,8 @@ public sealed partial class SmSessionLoop : IDisposable
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
         var sessionGuid     = useSecureSessionGuids ? new SessionGuid(Guid.NewGuid()) : new SessionGuid(sessionId.id);
         var keys            = new SessionKeys(sessionId, sessionGuid);
-        var session         = new GuiSession(client, keys, this, sessionTimer);
+        var host            = new GuiHost();
+        var session         = new GuiSession(client, host, keys, this, sessionTimer);
         var viewSession     = new ViewSession(this, session, client, session.Backend, sessionTimer);
         ViewFactory(viewSession);
         session.viewSession = viewSession;
@@ -195,7 +197,7 @@ public sealed partial class SmSessionLoop : IDisposable
         SessionsChanged?.Invoke(new SessionsChangedArgs(client.SessionId, SessionsChangedType.Added));
     }
     
-    public ViewSession CreateLocalSession()
+    internal ViewSession CreateLocalSession(GuiHost host)
     {
         if (localSession != null) {
             return localSession;
@@ -205,7 +207,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
         var sessionGuid     = useSecureSessionGuids ? new SessionGuid(Guid.NewGuid()) : new SessionGuid(sessionId.id);
         var keys            = new SessionKeys(sessionId, sessionGuid);
-        var session         = new LocalSession(client, keys);
+        var session         = new LocalSession(client, host, keys);
         var viewSession     = new ViewSession(this, session, client, localBackend, sessionTimer);
         session.viewSession = viewSession;
         localClient         = client;

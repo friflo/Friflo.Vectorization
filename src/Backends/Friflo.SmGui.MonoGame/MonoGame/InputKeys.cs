@@ -14,9 +14,9 @@ public class MonoGameInputKeys
     private readonly Keys[] allKeys          = Enum.GetValues<Keys>();
     private readonly bool[] keyDownStates    = new bool[256];
     
-    public void UpdateInput(SmGuiBackend? backend)
+    public void UpdateInput(GuiHost? host)
     {
-        if (backend == null) return;
+        if (host == null) return;
         // --- keyboard events
         var keyboard = Keyboard.GetState();
         var keyStates = keyDownStates;
@@ -31,7 +31,7 @@ public class MonoGameInputKeys
             }
             keyStates[(int)key] = isKeyDown;
             var keyEvent = new KeyEvent { code = keyCode, isDown = isKeyDown };
-            backend.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
+            host.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
         }
     }
     

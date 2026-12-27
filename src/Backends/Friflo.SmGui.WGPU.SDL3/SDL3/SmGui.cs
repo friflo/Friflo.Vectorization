@@ -50,42 +50,42 @@ internal class Sdl3GuiInput : IDisposable
     private nint gamepad;
 
     /// <summary> Use <c> dpiScale = new Vector2(1, 1) </c> if not available. </summary>
-    internal void HandleGuiInput(SmGuiBackend backend, in SDL.Event ev, Vector2 dpiScale)
+    internal void HandleGuiInput(GuiHost host, in SDL.Event ev, Vector2 dpiScale)
     {
         var type = (SDL.EventType)ev.Type;
         switch (type)
         {
             case SDL.EventType.MouseMotion:
                 var motionPos = new Vector2(dpiScale.X * ev.Motion.X, dpiScale.Y * ev.Motion.Y);
-                backend.AddEvent(new SmEvent(SmEventType.MouseMotion, motionPos));
+                host.AddEvent(new SmEvent(SmEventType.MouseMotion, motionPos));
                 break;
             case SDL.EventType.MouseButtonUp:
                 var buttonUpPos = new Vector2(dpiScale.X * ev.Button.X, dpiScale.Y * ev.Button.Y);
-                backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, (SmMouseButton)ev.Button.Button, buttonUpPos));
+                host.AddEvent(new SmEvent(SmEventType.MouseButtonUp, (SmMouseButton)ev.Button.Button, buttonUpPos));
                 break;
             case SDL.EventType.MouseButtonDown:
                 var buttonDownPos = new Vector2(dpiScale.X * ev.Button.X, dpiScale.Y * ev.Button.Y);
-                backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, (SmMouseButton)ev.Button.Button, buttonDownPos));
+                host.AddEvent(new SmEvent(SmEventType.MouseButtonDown, (SmMouseButton)ev.Button.Button, buttonDownPos));
                 break;
             case SDL.EventType.MouseWheel:
-                backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(ev.Wheel.X, ev.Wheel.Y) });
+                host.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(ev.Wheel.X, ev.Wheel.Y) });
                 break;
             case SDL.EventType.KeyDown:
                 var key = new KeyEvent { code = (KeyCode)ev.Key.Key, mod = (KeyMod)ev.Key.Mod, isDown = true };
-                backend.AddEvent(new SmEvent(SmEventType.KeyDown, key));
+                host.AddEvent(new SmEvent(SmEventType.KeyDown, key));
                 break;
             case SDL.EventType.KeyUp:
                 key = new KeyEvent { code = (KeyCode)ev.Key.Key, mod = (KeyMod)ev.Key.Mod, isDown = false };
-                backend.AddEvent(new SmEvent(SmEventType.KeyUp, key));
+                host.AddEvent(new SmEvent(SmEventType.KeyUp, key));
                 break;
             
             case SDL.EventType.GamepadAdded:        gamepad = SDL.OpenGamepad(ev.JDevice.Which);    break;
             case SDL.EventType.GamepadRemoved:      CloseGamepad();                                 break;
             case SDL.EventType.GamepadButtonUp:
-                backend.AddEvent(new SmEvent(SmEventType.GamepadButtonUp,   (SmGamepadButton)ev.GButton.Button, false));
+                host.AddEvent(new SmEvent(SmEventType.GamepadButtonUp,   (SmGamepadButton)ev.GButton.Button, false));
                 break;
             case SDL.EventType.GamepadButtonDown:
-                backend.AddEvent(new SmEvent(SmEventType.GamepadButtonDown, (SmGamepadButton)ev.GButton.Button, true));
+                host.AddEvent(new SmEvent(SmEventType.GamepadButtonDown, (SmGamepadButton)ev.GButton.Button, true));
                 break;
         }
     }

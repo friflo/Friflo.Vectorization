@@ -65,24 +65,24 @@ internal sealed partial class GuiSession
         }
 
         // Dispatch aggregated MouseMove event
-        var backend = guiBackend;
+        var host = guiHost;
         if (isMouseMoveEvent) {
-            backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pendingMousePos));
+            host.AddEvent(new SmEvent(SmEventType.MouseMotion, pendingMousePos));
         }
         if (isMouseDownEvent) {
-            backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, mouseButton, pendingMousePos));
+            host.AddEvent(new SmEvent(SmEventType.MouseButtonDown, mouseButton, pendingMousePos));
         }
         if (isMouseUpEvent) {
-            backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, mouseButton, pendingMousePos));
+            host.AddEvent(new SmEvent(SmEventType.MouseButtonUp, mouseButton, pendingMousePos));
         }
         if (isKeyDownEvent) {
-            backend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code =  keyCode, isDown = true }));
+            host.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code =  keyCode, isDown = true }));
         }
         if (isKeyUpEvent) {
-            backend.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code =  keyCode, isDown = false }));
+            host.AddEvent(new SmEvent(SmEventType.KeyDown, new KeyEvent { code =  keyCode, isDown = false }));
         }
         if (isWheelEvent) {
-            backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel });
+            host.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel });
         }
         if (isFramePong) {
             guiBatch.frameStats.RoundTripTime = Stopwatch.GetElapsedTime(pongFramePing);

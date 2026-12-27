@@ -19,8 +19,8 @@ public sealed class RaylibBatch : SmBatch
     private RectVector2 lastScissor;
     private bool        scissorActive;
 
-    internal RaylibBatch(RaylibGuiBackend backend, int maxVertices)
-        : base(default, backend, maxVertices, null) {
+    internal RaylibBatch(RaylibGuiBackend backend, GuiHost host, int maxVertices)
+        : base(default, backend, host, maxVertices, null) {
     }
 
     protected override void InitBatch() {

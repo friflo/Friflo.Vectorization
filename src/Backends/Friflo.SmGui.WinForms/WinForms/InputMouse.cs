@@ -14,12 +14,12 @@ namespace Friflo.SmGui.WinForms;
 public class WinFormsInputMouse : IDisposable
 {
     private readonly    SkiaGuiControl  control;
-    private readonly    SmGuiBackend    backend;
+    private readonly    GuiHost         host;
     private             MouseCursor     mouseCursor;
     
-    internal WinFormsInputMouse(SkiaGuiControl control, SmGuiBackend backend) {
+    internal WinFormsInputMouse(SkiaGuiControl control, GuiHost host) {
         this.control = control;
-        this.backend = backend;
+        this.host    = host;
         control.MouseDown   += MouseDown;
         control.MouseUp     += MouseUp;
         control.MouseMove   += MouseMove;
@@ -36,27 +36,27 @@ public class WinFormsInputMouse : IDisposable
     private void MouseDown(object? sender, MouseEventArgs e) {
         var loc     = e.Location;
         var button = GetButton(e.Button);
-        backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, new Vector2(loc.X, loc.Y)));
+        host.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, new Vector2(loc.X, loc.Y)));
         control.InvalidateGui();
     }
     
     private void MouseUp(object? sender, MouseEventArgs e) {
         var loc     = e.Location;
         var button  = GetButton(e.Button);
-        backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, new Vector2(loc.X, loc.Y)));
+        host.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, new Vector2(loc.X, loc.Y)));
         control.InvalidateGui();
     }
     
     private void MouseMove(object? sender, MouseEventArgs e) {
         
         var loc = e.Location;
-        backend.AddEvent(new SmEvent(SmEventType.MouseMotion, new Vector2(loc.X, loc.Y)));
+        host.AddEvent(new SmEvent(SmEventType.MouseMotion, new Vector2(loc.X, loc.Y)));
         control.InvalidateGui();
     }
     
     private void MouseWheel(object? sender, MouseEventArgs e) {
         var wheel = new Vector2(0, e.Delta <  0 ? -1 : 1);
-        backend.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
+        host.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
         control.InvalidateGui();
     }
     
@@ -75,7 +75,7 @@ public class WinFormsInputMouse : IDisposable
     [Public]
     public void SetMouseCursor()
     {
-        var cursor = backend.input.CurrentCursor;
+        var cursor = host.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;
         }

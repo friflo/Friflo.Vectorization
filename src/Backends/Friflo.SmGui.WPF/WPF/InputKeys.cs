@@ -13,12 +13,12 @@ namespace Friflo.SmGui.WPF;
 [Public]
 public class WpfInputKeys : IDisposable
 {
-    private readonly SmGuiBackend   backend;
+    private readonly GuiHost        host;
     private readonly SkiaGuiElement element;
 
-    internal WpfInputKeys(SkiaGuiElement element, SmGuiBackend backend)
+    internal WpfInputKeys(SkiaGuiElement element, GuiHost host)
     {
-        this.backend = backend;
+        this.host    = host;
         this.element = element;
         element.KeyDown += HandleKeyDown;
         element.KeyUp   += HandleKeyUp;
@@ -35,7 +35,7 @@ public class WpfInputKeys : IDisposable
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (TryMapKey(key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = true };
-            backend.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
+            host.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
             element.InvalidateGui();
         }
     }
@@ -45,7 +45,7 @@ public class WpfInputKeys : IDisposable
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (TryMapKey(key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = false };
-            backend.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
+            host.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
             element.InvalidateGui();
         }
     }

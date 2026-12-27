@@ -13,7 +13,7 @@ public sealed class HelloGuiApp : SmGuiApp
     {
         // assign view factory for remote sessions
         ViewFactory = session => new HelloGuiView(this, session);
-        localView   = new HelloGuiView(this, SessionLoop.CreateLocalSession());
+        localView   = new HelloGuiView(this, CreateLocalSession());
     }
     
     public override void RenderApp(SmBatch batch,  int width, int height)

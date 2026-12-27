@@ -14,7 +14,7 @@ public sealed class BasicGuiApp : SmGuiApp
         resources   = new DemoResources(backend);
         // assign view factory for remote sessions
         ViewFactory = session => new BasicGuiView(this, session);
-        localView   = new BasicGuiView(this, SessionLoop.CreateLocalSession());
+        localView   = new BasicGuiView(this, CreateLocalSession());
     }
 
     public override void Dispose() {

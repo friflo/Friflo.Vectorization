@@ -139,17 +139,17 @@ public abstract partial class SmBatch : IDisposable
         session = null;
     }
     
-    protected SmBatch(SessionId sessionId, SmGuiBackend backend, SessionTimer? timer) : this(sessionId, backend, 4, timer)
+    protected SmBatch(SessionId sessionId, SmGuiBackend backend, GuiHost host, SessionTimer? timer) : this(sessionId, backend, host, 4, timer)
     {
         isRasterBatch = true;
     }
 
-    protected SmBatch(SessionId sessionId, SmGuiBackend backend, int maxVertices, SessionTimer? timer)
+    protected SmBatch(SessionId sessionId, SmGuiBackend backend, GuiHost host, int maxVertices, SessionTimer? timer)
     {
         SessionId       = sessionId;
         formatProvider  = CultureInfo.InvariantCulture;
-        host            = backend.host;
-        input           = backend.input;
+        this.host       = host;
+        input           = host.input;
         uiThreadId      = Environment.CurrentManagedThreadId;
         sessionTimer    = timer ?? new SessionTimer(); // create Noop timer for all non session related batches
         if (this is TuiBatch typeTuiBatch) {
@@ -260,7 +260,9 @@ public abstract partial class SmBatch : IDisposable
     private RasterBatch CreateTextureBatch(SmTexture texture)
     {
         if (texture.IsNull) throw new ArgumentNullException(nameof(texture));
-        return new RasterBatch(SessionId, new CpuBackend("Raster", rasterAssets), texture, sessionTimer);
+        var backend = new CpuBackend("Raster", rasterAssets);
+        var guiHost = new GuiHost();
+        return new RasterBatch(SessionId, backend, guiHost, texture, sessionTimer);
     }
     
     public void EndTextureDraw()

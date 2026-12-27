@@ -40,9 +40,9 @@ public class RaylibWindow : IDisposable
     public void Run()
     {
         guiBackend  = new RaylibGuiBackend(new DefaultGuiAssets());
-        batch       = guiBackend.CreateBatch();
         app         = createGuiApp(guiBackend);
-        guiBackend.SetClientActions(new RaylibClientAction());
+        batch       = guiBackend.CreateBatch(app.GuiHost);
+        app.GuiHost.SetClientActions(new RaylibClientAction());
         SetWindowIcon();
 
         while (!Rl.WindowShouldClose())
@@ -60,15 +60,16 @@ public class RaylibWindow : IDisposable
 
         var width   = Rl.GetScreenWidth();
         var height  = Rl.GetScreenHeight();
-        inputMouse.UpdateInput(guiBackend);
-        inputKeys.UpdateInput(guiBackend);
-        guiBackend?.NewFrame();
+        var guiHost = app?.GuiHost;
+        inputMouse.UpdateInput(guiHost);
+        inputKeys.UpdateInput(guiHost);
+        guiHost?.NewFrame();
         app?.RenderApp(batch!, width, height);
         if (!Rl.IsWindowReady()) {
             return;
         }
         batch?.DrawCommandList(0, 0, width, height);
-        inputMouse.SetMouseCursor(guiBackend);
+        inputMouse.SetMouseCursor(guiHost);
         
         Rl.EndDrawing();
     }

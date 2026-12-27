@@ -56,9 +56,9 @@ internal class GuiBackend : SmGuiBackend
         return cpuBackend.LoadTexture(stream, name, usage);
     }
     
-    internal GuiBatch CreateBatch(SessionId sessionId, SessionTimer timer, UiType uiType)  // WS_TAG
+    internal GuiBatch CreateBatch(SessionId sessionId, GuiHost host, SessionTimer timer, UiType uiType)  // WS_TAG
     {
-        var batch = new GuiBatch(sessionId, this, 60000, timer) { UiType = uiType };
+        var batch = new GuiBatch(sessionId, this, host, 60000, timer) { UiType = uiType };
         InitBatch(batch);
         return batch;
     }

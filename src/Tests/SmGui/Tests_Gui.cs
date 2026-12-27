@@ -104,10 +104,11 @@ public static class Tests_Gui
 
         using var context   = device.BeginContext();
         using var guiBackend= new WgpuGuiBackend(device, new DefaultGuiAssets());
-        using var batch     = guiBackend.CreateBatch(TextureFormat.RGBA8Unorm);
+        var host            = new GuiHost();
+        using var batch     = guiBackend.CreateBatch(host, TextureFormat.RGBA8Unorm);
         using var target    = context.BeginRenderTarget(renderTargetView, "Texture-Encoder"u8);
         
-        guiBackend.NewFrame(); // not necessary
+        host.NewFrame(); // not necessary
         var gui = batch.BeginGui(target.TargetSize.width, target.TargetSize.height);
         var windowScope = gui.BeginWindow("Test Window");
         gui.Button("hello");

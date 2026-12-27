@@ -11,8 +11,8 @@ public sealed class SkiaSharpGuiBackend : SmGuiBackend
 {
     public SkiaSharpGuiBackend(IGuiAssets assets) : base(assets) { }
     
-    public SkiaSharpBatch CreateBatch(int maxVertices = 60_000) {
-        var batch = new SkiaSharpBatch(this, maxVertices) { UiType = UiType.NativeGui };
+    public SkiaSharpBatch CreateBatch(GuiHost host, int maxVertices = 60_000) {
+        var batch = new SkiaSharpBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }

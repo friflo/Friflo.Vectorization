@@ -25,8 +25,8 @@ internal sealed class RasterBatch : SmBatch
 {
     internal readonly TuiSixel sixel;
     
-    internal RasterBatch(SessionId sessionId, SmGuiBackend backend, SmTexture texture, SessionTimer? timer)
-        : base(sessionId, backend, timer)
+    internal RasterBatch(SessionId sessionId, SmGuiBackend backend, GuiHost host, SmTexture texture, SessionTimer? timer)
+        : base(sessionId, backend, host, timer)
     {
         var cpuTexture = (CpuTexture)texture.native;
         sixel = cpuTexture.sixel;

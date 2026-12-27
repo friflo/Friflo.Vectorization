@@ -38,10 +38,7 @@ public abstract class SmGuiBackend : IDisposable
 {
     private             SmFont?                 defaultFont;
     protected readonly  IGuiAssets              assets;
-    public    readonly  GuiInput                input;
-    internal  readonly  GuiHost                 host;
     public              IGuiAssets              Assets              => assets;
-    public              ClientAction            Action              => host.clientAction;
     public              SmRuntime               Runtime             { get; init; } = new();
     public              SmRuntimeEventHandler?  RuntimeEventHandler { get; init; }
     
@@ -57,8 +54,6 @@ public abstract class SmGuiBackend : IDisposable
     protected SmGuiBackend(IGuiAssets assets)
     {
         this.assets = assets;
-        input       = new GuiInput();
-        host        = new GuiHost(input);
     }
     
     protected void InitBatch(SmBatch batch)
@@ -67,23 +62,9 @@ public abstract class SmGuiBackend : IDisposable
         batch.guiState.SetDefaultStyle(batch);
     }
     
-    public void NewFrame()
-    {
-        foreach (var window in host.windowOrder) {
-            window.NewFrame();
-        }
-        input.NewFrame();
-    }
-
-    public void AddEvent(in SmEvent ev) => input.AddEvent(ev);
-    
-    public void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
-    public void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
-    
     public virtual void Dispose()
     {
         defaultFont?.DisposeInternal();
-        host.Dispose();
     }
     
     public SmFont CreateBMFont(ReadOnlySpan<char> fntContent, Stream fontAtlas, string name)
@@ -101,9 +82,5 @@ public abstract class SmGuiBackend : IDisposable
         var asset = assets.LoadTrueTypeFont(ttfStream, fontSize, width, height, alphaBitmapTarget, firstChar, charCount);
         
         return SmFont.CreateTtfFont(this, asset, alphaBitmapTarget, fontSize, width, height, name, true);
-    }
-
-    public void SetClientActions(ClientAction clientAction) {
-        host.clientAction = clientAction ?? throw new ArgumentNullException(nameof(clientAction));
     }
 }

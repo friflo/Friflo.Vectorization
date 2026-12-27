@@ -12,25 +12,25 @@ namespace Friflo.SmGui.OpenTK;
 
 public class OpenTkInputMouse
 {
-    public void UpdateInput(SmGuiBackend? backend, NativeWindow window)
+    public void UpdateInput(GuiHost? host, NativeWindow window)
     {
-        if (backend == null) return;
+        if (host == null) return;
         // --- mouse events
         var mouse = window.MouseState;
-        backend.AddMousePositionState(mouse.X, mouse.Y);
-        backend.AddMouseButtonState(SmMouseButton.Left,     mouse.IsButtonDown(MouseButton.Left));
-        backend.AddMouseButtonState(SmMouseButton.Right,    mouse.IsButtonDown(MouseButton.Right));
-        backend.AddMouseButtonState(SmMouseButton.Middle,   mouse.IsButtonDown(MouseButton.Middle));
-        backend.AddMouseButtonState(SmMouseButton.X1,       mouse.IsButtonDown(MouseButton.Button4));
-        backend.AddMouseButtonState(SmMouseButton.X2,       mouse.IsButtonDown(MouseButton.Button5));
+        host.AddMousePositionState(mouse.X, mouse.Y);
+        host.AddMouseButtonState(SmMouseButton.Left,     mouse.IsButtonDown(MouseButton.Left));
+        host.AddMouseButtonState(SmMouseButton.Right,    mouse.IsButtonDown(MouseButton.Right));
+        host.AddMouseButtonState(SmMouseButton.Middle,   mouse.IsButtonDown(MouseButton.Middle));
+        host.AddMouseButtonState(SmMouseButton.X1,       mouse.IsButtonDown(MouseButton.Button4));
+        host.AddMouseButtonState(SmMouseButton.X2,       mouse.IsButtonDown(MouseButton.Button5));
     }
     
     private MouseCursor mouseCursor;
     
-    public void SetMouseCursor(SmGuiBackend? backend, NativeWindow window)
+    public void SetMouseCursor(GuiHost? host, NativeWindow window)
     {
-        if (backend == null) return;
-        var cursor = backend.input.CurrentCursor;
+        if (host == null) return;
+        var cursor = host.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;
         }

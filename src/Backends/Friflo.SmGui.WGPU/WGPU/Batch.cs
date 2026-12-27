@@ -18,8 +18,8 @@ public sealed partial class WgpuBatch : SmBatch
     private  readonly   GpuSampler      samplerNearest; 
     private  readonly   RenderConfig[]  renderConfigs;      // each RenderConfig is a 4 bytes ID. used to support blend states
 
-    internal WgpuBatch(WgpuGuiBackend backend, TextureFormat targetFormat, int maxVertices)
-        : base(default, backend, maxVertices, null)
+    internal WgpuBatch(WgpuGuiBackend backend, GuiHost host, TextureFormat targetFormat, int maxVertices)
+        : base(default, backend, host, maxVertices, null)
     {
         renderConfigs   = CreateRenderConfigs(targetFormat);
         

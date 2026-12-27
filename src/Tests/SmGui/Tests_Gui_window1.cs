@@ -32,15 +32,16 @@ public class Tests_Gui_window1
     public void Tests_Gui_window1_TUI_char()
     {
         var backend     = new CpuBackend("Test", new TuiAssets());
+        var host        = new GuiHost();
         var frameBuffer = new FrameBuffer();
-        var batch       = backend.CreateTuiBatch(TuiColorMode.Monochrome);
+        var batch       = backend.CreateTuiBatch(host, TuiColorMode.Monochrome);
 
         long        start   = 0;
         const int   repeat  = 10; // 2_000_000 - 4.9 sec - now same as Tests_SmGui_window1_TUI_color
         
         for (int n = 0; n < repeat; n++)
         {
-            backend.NewFrame();
+            host.NewFrame();
             var gui = batch.BeginGui(1280, 1000);
             
             using (gui.BeginWindow("Window 1", new(200, 200), new(600, 800), tuiBorder: TuiBorder.Rounded)) {
@@ -67,15 +68,16 @@ public class Tests_Gui_window1
     public void Tests_Gui_window1_TUI_color()
     {
         var backend     = new CpuBackend("Test", new TuiAssets());
+        var host        = new GuiHost();
         var frameBuffer = new FrameBuffer();
-        var batch       = backend.CreateTuiBatch(TuiColorMode.Monochrome);
+        var batch       = backend.CreateTuiBatch(host, TuiColorMode.Monochrome);
 
         long        start   = 0;
         const int   repeat  = 10; // 2_000_000 - 4.9 sec
         
         for (int n = 0; n < repeat; n++)
         {
-            backend.NewFrame();
+            host.NewFrame();
             var gui = batch.BeginGui(1280, 1000);
             
             using (gui.BeginWindow("Window 1", new(200, 200), new(600, 800), tuiBorder: TuiBorder.Rounded)) {
@@ -107,7 +109,8 @@ public class Tests_Gui_window1
     public void Tests_SmGui_window1_headless()
     {
         var         backend = new CpuBackend("CPU", new TuiAssets());
-        var         batch   = backend.CreateGuiBatch();
+        var         host    = new GuiHost();
+        var         batch   = backend.CreateGuiBatch(host);
         EnsureBatchApi(batch);
         long        start   = 0;
         const int   repeat  = 10; // 500_000 - 3.8 sec    bottleneck: FillArc() - GuiSizes.CornerSegments = 3

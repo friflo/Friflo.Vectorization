@@ -13,7 +13,7 @@ public sealed class BasicDrawApp : SmGuiApp
         resources = new DemoResources(backend);
         // assign view factory for remote sessions
         ViewFactory = session => new BasicDrawView(resources, session);
-        localView = new BasicDrawView(resources, SessionLoop.CreateLocalSession());
+        localView = new BasicDrawView(resources, CreateLocalSession());
     }
 
     public override void Dispose() {
