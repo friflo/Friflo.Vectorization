@@ -36,8 +36,8 @@ public sealed class GodotBatch : SmBatch
     private             int             targetWidth;
     private             int             targetHeight;
 
-    internal GodotBatch(GodotGuiBackend backend, int maxVertices)
-        : base(default, backend, maxVertices, null)
+    internal GodotBatch(GodotGuiBackend backend, GuiHost host, int maxVertices)
+        : base(default, backend, host, maxVertices, null)
     {
         var pipeline    = backend.pipeline;
         rd              = pipeline.rd;

@@ -19,8 +19,8 @@ namespace Friflo.SmGui.Godot;
 
 internal sealed class GodotCanvasBatch : SmBatch
 {
-    internal GodotCanvasBatch(GodotCanvasBackend backend, int maxVertices)
-        : base(default, backend, maxVertices, null)
+    internal GodotCanvasBatch(GodotCanvasBackend backend, GuiHost host, int maxVertices)
+        : base(default, backend, host, maxVertices, null)
     {
         // samplerLinear   = backend.samplerLinear;
         // samplerNearest  = backend.samplerNearest;

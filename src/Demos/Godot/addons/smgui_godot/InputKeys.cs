@@ -11,9 +11,9 @@ namespace Friflo.SmGui.Godot;
 
 public static class GodotInputKeys
 {
-    public static void UpdateInput(SmGuiBackend? backend, InputEvent ev)
+    public static void UpdateInput(GuiHost? host, InputEvent ev)
     {
-        if (backend == null) {
+        if (host == null) {
             return;
         }
         // --- keyboard events
@@ -21,7 +21,7 @@ public static class GodotInputKeys
             if (TryMapKey(keyEvent.Keycode, out KeyCode keyCode)) {
                 var isKeyDown = keyEvent.Pressed;
                 var smKeyEvent = new KeyEvent { code = keyCode, isDown = isKeyDown };
-                backend.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, smKeyEvent));
+                host.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, smKeyEvent));
             }
         }
     }

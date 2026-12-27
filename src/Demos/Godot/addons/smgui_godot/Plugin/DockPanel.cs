@@ -15,7 +15,6 @@ public partial class DockPanel : PanelContainer
 	{
 		var control = (SmGuiControl)FindChild("SmGui");
 		var backend = new GodotGuiBackend(SmGuiSettings.DefaultGuiAssets, SmGuiPlugin.editorPipeline!);
-		backend.SetClientActions(new GodotClientAction(this));
 		control.Backend = backend; 
 	}
 

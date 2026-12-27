@@ -27,9 +27,9 @@ public sealed class GodotGuiBackend : SmGuiBackend
         base.Dispose();
     }
 
-    public GodotBatch CreateBatch(int maxVertices = 60_000)
+    public GodotBatch CreateBatch(GuiHost host, int maxVertices = 60_000)
     {
-        var batch = new GodotBatch(this, maxVertices) { UiType = UiType.NativeGui };
+        var batch = new GodotBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }

@@ -21,13 +21,13 @@ public sealed class GodotInputMouse
         this.control = control;
     }
         
-    public bool UpdateInput(SmGuiBackend? backend, InputEvent ev)
+    public bool UpdateInput(GuiHost? host, InputEvent ev)
     {
-        if (backend == null) return false;
+        if (host == null) return false;
         
         if (ev is InputEventMouseMotion mouseMotion) {
             var mousePos = GetMousePos(mouseMotion.Position);
-            backend.AddMousePositionState(mousePos.X, mousePos.Y);
+            host.AddMousePositionState(mousePos.X, mousePos.Y);
             return true;
         }
         if (ev is InputEventMouseButton mouseButton) {
@@ -35,7 +35,7 @@ public sealed class GodotInputMouse
             if (TryMapMouseButton(mouseButton.ButtonIndex, out var smButton)) {
                 var mousePos = GetMousePos(mouseButton.Position);
                 var action = mouseButton.Pressed ? SmEventType.MouseButtonDown : SmEventType.MouseButtonUp;
-                backend.AddEvent(new SmEvent(action, smButton, mousePos));
+                host.AddEvent(new SmEvent(action, smButton, mousePos));
                 return true;
             }
             if (!mouseButton.Pressed) {
@@ -50,7 +50,7 @@ public sealed class GodotInputMouse
                 default:
                     return true;
             }
-            backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel });
+            host.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = wheel });
             return true;
         }
         return false;
@@ -73,10 +73,10 @@ public sealed class GodotInputMouse
         return buttonIndex is MouseButton.Left or MouseButton.Right or MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2;
     }
     
-    public void SetMouseCursor(SmGuiBackend? backend)
+    public void SetMouseCursor(GuiHost? host)
     {
-        if (backend == null) return;
-        var cursor = backend.input.CurrentCursor;
+        if (host == null) return;
+        var cursor = host.input.CurrentCursor;
             
         var shape = cursor switch  {
             MouseCursor.Arrow       => CursorShape.Arrow,

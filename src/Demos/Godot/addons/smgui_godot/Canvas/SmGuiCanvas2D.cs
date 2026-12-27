@@ -17,10 +17,10 @@ internal partial class SmGuiCanvas2D : Node2D
     public				SmGuiApp?           App;
     private readonly    GodotInputMouse     inputMouse = null!;
     
-    public SmGuiBackend CreateBackend(IGuiAssets assets)
+    public SmGuiBackend CreateBackend(GuiHost host, IGuiAssets assets)
 	{
 		guiBackend       = new GodotCanvasBackend(assets);
-		batch            = guiBackend.CreateBatch();
+		batch            = guiBackend.CreateBatch(host);
 		return guiBackend;
 	}
 
@@ -34,17 +34,17 @@ internal partial class SmGuiCanvas2D : Node2D
         var width  = (int)viewportSize.X;
         var height = (int)viewportSize.Y;
         
-        guiBackend?.NewFrame();
+        App?.GuiHost.NewFrame();
         App?.RenderApp(batch!, width, height);
         
         var canvasTarget = GetCanvasItem();
         batch?.DrawCommandList(canvasTarget, 0, 0, width, height);
-        inputMouse.SetMouseCursor(guiBackend);
+        inputMouse.SetMouseCursor(App?.GuiHost);
 	}
 	
 	public override void _UnhandledInput(InputEvent ev) {
-		inputMouse.UpdateInput(guiBackend, ev);
-		GodotInputKeys.UpdateInput(guiBackend, ev);
+		inputMouse.UpdateInput(App?.GuiHost, ev);
+		GodotInputKeys.UpdateInput(App?.GuiHost, ev);
 	}
     
     public override void _ExitTree()
