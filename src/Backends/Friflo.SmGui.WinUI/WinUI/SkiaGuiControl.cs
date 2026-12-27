@@ -51,13 +51,14 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         guiBackend = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new WinUiEventHandler(this)
         };
-        batch      = guiBackend.CreateBatch();
         app        = createGuiApp(guiBackend);
+        var guiHost = app.GuiHost;
+        batch      = guiBackend.CreateBatch(guiHost);
         app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true);
         
-        guiBackend.SetClientActions(new WinUiClientAction());
-        inputKeys  = new WinUiInputKeys(this, guiBackend);
-        inputMouse = new WinUiInputMouse(this, guiBackend);
+        guiHost.SetClientActions(new WinUiClientAction());
+        inputKeys  = new WinUiInputKeys(this, guiHost);
+        inputMouse = new WinUiInputMouse(this, guiHost);
 
         // InvalidateGui();
     }
@@ -116,7 +117,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         skCanvas.Clear(color);
 
         if (guiBackend != null && batch != null) {
-            guiBackend.NewFrame();
+            app?.GuiHost.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
             inputMouse?.SetMouseCursor();

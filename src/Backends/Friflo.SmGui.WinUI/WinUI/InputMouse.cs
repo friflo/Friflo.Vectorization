@@ -15,14 +15,14 @@ namespace Friflo.SmGui.WinUI;
 [Public]
 public sealed class WinUiInputMouse
 {
-    private readonly    SmGuiBackend    backend;
+    private readonly    GuiHost         host;
     private readonly    SkiaGuiControl  element;
     private             MouseCursor     mouseCursor;
 
-    internal WinUiInputMouse(SkiaGuiControl element, SmGuiBackend backend)
+    internal WinUiInputMouse(SkiaGuiControl element, GuiHost host)
     {
         this.element = element;
-        this.backend = backend;
+        this.host = host;
         element.PointerMoved        += HandlePointerMoved;
         element.PointerPressed      += HandlePointerPressed;
         element.PointerReleased     += HandlePointerReleased;
@@ -41,7 +41,7 @@ public sealed class WinUiInputMouse
     {
         var point   = e.GetCurrentPoint(element);
         var pos     = GetPosition(point);
-        backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+        host.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
         element.InvalidateGui();
     }
 
@@ -50,7 +50,7 @@ public sealed class WinUiInputMouse
         var point   = e.GetCurrentPoint(element);
         var pos     = GetPosition(point);
         var button  = MapMouseButton(point.Properties.PointerUpdateKind);
-        backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+        host.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
         element.InvalidateGui();
     }
 
@@ -59,7 +59,7 @@ public sealed class WinUiInputMouse
         var point   = e.GetCurrentPoint(element);
         var pos     = GetPosition(point);
         var button  = MapMouseButton(point.Properties.PointerUpdateKind);
-        backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+        host.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
         element.InvalidateGui();
     }
 
@@ -69,7 +69,7 @@ public sealed class WinUiInputMouse
         // Normalize wheel delta similar to SDL wheel ticks
         float wheelX = props.IsHorizontalMouseWheel  ? props.MouseWheelDelta / 120f : 0f;
         float wheelY = !props.IsHorizontalMouseWheel ? props.MouseWheelDelta / 120f : 0f;
-        backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(wheelX, wheelY) });
+        host.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = new Vector2(wheelX, wheelY) });
         element.InvalidateGui();
     }
 
@@ -100,7 +100,7 @@ public sealed class WinUiInputMouse
     [Public]
     public void SetMouseCursor()
     {
-        var cursor = backend.input.CurrentCursor;
+        var cursor = host.input.CurrentCursor;
         if (cursor == mouseCursor) {
             return;
         }
