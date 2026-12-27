@@ -1,7 +1,6 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-using System;
 using Friflo.SmGui.Session;
 
 // ReSharper disable UnassignedField.Global
@@ -19,7 +18,7 @@ namespace Friflo.SmGui;
 /// It provides a lean API so that applications based on <see cref="SmGuiApp"/> remain decoupled from the underlying graphics backend.<br/>
 /// Note: This class is used in <c>Friflo.SmGui</c> only by <see cref="AppConfig"/>.
 /// </remarks>
-public abstract class SmGuiApp : IDisposable
+public abstract class SmGuiApp
 {
     /// <summary>
     /// Sets a custom background clear color for the backend window. <br/>
@@ -47,7 +46,7 @@ public abstract class SmGuiApp : IDisposable
         Dispose();
     }
     
-    public virtual void Dispose() { }
+    protected virtual void Dispose() { }
     
     protected internal abstract void RenderApp(SmBatch batch, int width, int height);
     

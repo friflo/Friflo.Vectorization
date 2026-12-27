@@ -16,7 +16,7 @@ public sealed class BasicDrawApp : SmGuiApp
         localView = new BasicDrawView(resources, CreateLocalSession());
     }
 
-    public override void Dispose() {
+    protected override void Dispose() {
         resources.Dispose();
     }
     
