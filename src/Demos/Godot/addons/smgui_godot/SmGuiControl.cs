@@ -22,15 +22,15 @@ public partial class SmGuiControl : Control
                                             get => guiBackend ??= CreateDefaultBackend();
                                             set => guiBackend = value;
                                         }
-             public SmGuiApp?           App {
-                                            get => app; 
+             public AppHost?            Host {
+                                            get => host; 
                                             set => SetApp(value);
                                         }
              public static bool         IsPlayer => !Engine.IsEditorHint();
     
     private             GodotGuiBackend?    guiBackend;
     private             GodotBatch?         batch;
-    private             SmGuiApp?           app;
+    private             AppHost?            host;
     private             bool                appAssigned;
     private             int                 lastWidth;
     private             int                 lastHeight;
@@ -44,20 +44,20 @@ public partial class SmGuiControl : Control
     
     private GodotGuiBackend CreateDefaultBackend() {
         var backend = new GodotGuiBackend(SmGuiSettings.DefaultGuiAssets, SmGuiSettings.GetPipeline());
-        app?.GuiHost.SetClientActions(new GodotClientAction(this));
+        host?.GuiHost.SetClientActions(new GodotClientAction(this));
         return backend;
     }
     
-    private void SetApp(SmGuiApp? value) {
-        app = value;
+    private void SetApp(AppHost? value) {
+        host = value;
         appAssigned = true;
-        app?.GuiHost.SetClientActions(new GodotClientAction(this));
+        host?.GuiHost.SetClientActions(new GodotClientAction(this));
     }
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
-            App?.Dispose();
-            App = null;
+            Host?.Shutdown();
+            Host = null;
             batch?.Dispose();
             batch = null;
             guiBackend?.Dispose();
@@ -78,10 +78,10 @@ public partial class SmGuiControl : Control
         var backend = Backend;
         if (!backend.pipeline.IsDisposed)
         {
-            if (app == null && !appAssigned) {
-                app = new DefaultGuiApp(Backend);
+            if (host == null && !appAssigned) {
+                host = new DefaultGuiApp(Backend);
             }
-            var guiHost = app?.GuiHost;
+            var guiHost = host?.GuiHost;
             if (batch == null) {
                 if (guiHost == null) {
                     return;
@@ -90,7 +90,7 @@ public partial class SmGuiControl : Control
             }
             guiHost?.NewFrame();
 
-            app?.RenderApp(batch, renderWidth, renderHeight);
+            host?.RenderApp(batch, renderWidth, renderHeight);
             
             batch.DrawCommandList(renderWidth, renderHeight, ClearColor);
             
@@ -132,7 +132,7 @@ public partial class SmGuiControl : Control
     }
 
     public override void _GuiInput(InputEvent ev) {
-        receivedMouseInput = inputMouse.UpdateInput(app?.GuiHost, ev);
-        GodotInputKeys.UpdateInput(app?.GuiHost, ev);
+        receivedMouseInput = inputMouse.UpdateInput(host?.GuiHost, ev);
+        GodotInputKeys.UpdateInput(host?.GuiHost, ev);
     }
 }

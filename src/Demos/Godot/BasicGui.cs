@@ -13,7 +13,7 @@ public partial class BasicGui : SmGuiControl
 	public BasicGui() {
 		var config = new AppConfig();
 		client = IsPlayer ? SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto) : null;
-		App = new BasicGuiApp(Backend).WithSessions(config);
+		Host = new BasicGuiApp(Backend).WithSessions(config);
 	}
     
 	protected override void Dispose(bool disposing)
