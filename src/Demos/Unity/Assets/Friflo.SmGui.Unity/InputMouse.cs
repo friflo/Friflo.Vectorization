@@ -21,20 +21,20 @@ public sealed class UnityInputMouse
         this.host = host;
     }
         
-    public void UpdateInput(SmGuiBackend? backend, SmMouseButton mouseButton, Vector2 mousePos, SmEventType mouseEventType)
+    public void UpdateInput(GuiHost? host, SmMouseButton mouseButton, Vector2 mousePos, SmEventType mouseEventType)
     {
-        if (backend == null) return;
+        if (host == null) return;
 
         switch (mouseEventType) {
             case SmEventType.MouseMotion:
-                backend.AddEvent(new SmEvent(SmEventType.MouseMotion, mousePos));
+                host.AddEvent(new SmEvent(SmEventType.MouseMotion, mousePos));
                 return;
             case SmEventType.MouseButtonDown:
             case SmEventType.MouseButtonUp:
-                backend.AddEvent(new SmEvent(mouseEventType, mouseButton, mousePos));
+                host.AddEvent(new SmEvent(mouseEventType, mouseButton, mousePos));
                 return;
             case SmEventType.MouseWheel:
-                backend.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = mousePos });
+                host.AddEvent(new SmEvent(SmEventType.MouseWheel) { wheel = mousePos });
                 return;
         }
     }
@@ -42,12 +42,12 @@ public sealed class UnityInputMouse
     
     private MouseCursor lastCursor;
     
-    public void SetMouseCursor(SmGuiBackend? backend)
+    public void SetMouseCursor(GuiHost? host)
     {
-        if (backend == null) {
+        if (host == null) {
             return;
         }
-        var cursor = backend.input.CurrentCursor;
+        var cursor = host.input.CurrentCursor;
 
         if (cursor == lastCursor) {
             return;

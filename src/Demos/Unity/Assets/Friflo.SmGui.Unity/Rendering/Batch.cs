@@ -43,8 +43,8 @@ public sealed class UnityBatch : SmBatch
     private readonly    Generic.Dictionary<(Texture Texture, FilterMode Filter, Material Material), MaterialPropertyBlock> propertyBlockCache = new();
 
 
-    internal UnityBatch(UnityGuiBackend backend, int maxVertices)
-        : base(default, backend, maxVertices, null)
+    internal UnityBatch(UnityGuiBackend backend, GuiHost host, int maxVertices)
+        : base(default, backend, host, maxVertices, null)
     {
         material        = SmGuiPipeline.Instance.LinearMaterial;
         nearestMaterial = SmGuiPipeline.Instance.NearestMaterial;

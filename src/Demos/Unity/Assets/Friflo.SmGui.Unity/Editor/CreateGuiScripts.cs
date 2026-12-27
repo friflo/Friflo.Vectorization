@@ -152,7 +152,7 @@ public sealed class _CLASS_App : SmGuiApp
     {
         // assign view factory for remote sessions
         ViewFactory = session => new _CLASS_View(this, session);
-        localView   = new _CLASS_View(this, SessionLoop.CreateLocalSession());
+        localView   = new _CLASS_View(this, CreateLocalSession());
     }
     
     public override void RenderApp(SmBatch batch,  int width, int height)

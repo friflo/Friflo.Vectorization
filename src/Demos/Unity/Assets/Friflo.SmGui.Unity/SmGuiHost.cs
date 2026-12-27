@@ -93,7 +93,6 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         var backend = new UnityGuiBackend {
             RuntimeEventHandler = new UnityEventHandler()
         };
-        backend.SetClientActions(new UnityClientAction(this));
         return backend;
     }
     
@@ -101,6 +100,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     {
         app         = value;
         appAssigned = true;
+        app?.GuiHost.SetClientActions(new UnityClientAction(this));
         var config = value?.SessionLoop.Config;
         if (config == null || !Application.isPlaying) {
             return;
@@ -204,21 +204,27 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (backend.pipeline.IsDisposed) {
             return;
         }
-
-        batch ??= Backend.CreateBatch();
-        backend.NewFrame();
+        if (app == null && !appAssigned) {
+            app = new DefaultGuiApp(Backend);
+        }
+        var guiHost = app?.GuiHost;
+        if (batch == null) {
+            if (guiHost == null) {
+                return;
+            }
+            batch = Backend.CreateBatch(guiHost);
+        }
+        guiHost?.NewFrame();
         if (isFocused) {
             // Forward keyboard input only while this UI component has focus.
             ForwardKeyboardInput(backend);
         }
-        if (app == null && !appAssigned) {
-            app = new DefaultGuiApp(Backend);
-        }
+
         var background = cx.isDirectWorldSpace ? ClearColor.AsColor32() : default;
         batch.SetBackground(background);
         
         app?.RenderApp(batch, renderWidth, renderHeight);
-        inputMouse?.SetMouseCursor(guiBackend);
+        inputMouse?.SetMouseCursor(guiHost);
 
         batch.DrawCommandList(cmd, cx);
 

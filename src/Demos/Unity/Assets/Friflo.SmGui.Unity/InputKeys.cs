@@ -12,9 +12,9 @@ namespace Friflo.SmGui.Unity;
 
 public static class UnityInputKeys
 {
-    public static void UpdateInput(SmGuiBackend? backend, Event ev)
+    public static void UpdateInput(GuiHost? host, Event ev)
     {
-        if (backend == null) {
+        if (host == null) {
             return;
         }
         
@@ -25,7 +25,7 @@ public static class UnityInputKeys
             }
             var isKeyDown = ev.type == EventType.KeyDown;
             var smKeyEvent = new KeyEvent { code = keyCode, isDown = isKeyDown };
-            backend.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, smKeyEvent));
+            host.AddEvent(new SmEvent(isKeyDown ? SmEventType.KeyDown : SmEventType.KeyUp, smKeyEvent));
         }
     }
     

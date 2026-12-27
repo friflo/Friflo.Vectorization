@@ -20,7 +20,7 @@ public sealed partial class SmGuiHost
     private void OnGUI()
     {
         var current = Event.current;
-        UnityInputKeys.UpdateInput(guiBackend, current);
+        UnityInputKeys.UpdateInput(app?.GuiHost, current);
         
         if (inputMode != InputMode.OnGUI) {
             return;
@@ -48,7 +48,7 @@ public sealed partial class SmGuiHost
         if (rectTransform == null || !TryGetGuiMousePos(screenPos, out var mousePos)) {
             return;
         }
-        inputMouse?.UpdateInput(guiBackend, button, mousePos, mouseEventType);
+        inputMouse?.UpdateInput(app?.GuiHost, button, mousePos, mouseEventType);
     }
     
     private Vector2 lastScreenPos;
@@ -77,6 +77,6 @@ public sealed partial class SmGuiHost
         if (rectTransform == null || !TryGetGuiMousePos(screenPos, out var mousePos)) {
             return;
         }
-        inputMouse?.UpdateInput(guiBackend, default, mousePos, SmEventType.MouseMotion);
+        inputMouse?.UpdateInput(app?.GuiHost, default, mousePos, SmEventType.MouseMotion);
     }
 }

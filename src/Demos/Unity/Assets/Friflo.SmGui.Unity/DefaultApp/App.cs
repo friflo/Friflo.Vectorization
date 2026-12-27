@@ -11,7 +11,7 @@ public sealed class DefaultGuiApp : SmGuiApp
     {
         // assign view factory for remote sessions
         ViewFactory = session => new DefaultGuiView(this, session);
-        localView   = new DefaultGuiView(this, SessionLoop.CreateLocalSession());
+        localView   = new DefaultGuiView(this, CreateLocalSession());
     }
     
     public override void RenderApp(SmBatch batch, int width, int height)
