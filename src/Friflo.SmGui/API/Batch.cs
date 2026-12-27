@@ -31,7 +31,7 @@ namespace Friflo.SmGui;
 /// <remarks>
 /// <para>
 /// <b>Lifecycle &amp; Architecture:</b><br/>
-/// The frame lifecycle - <see cref="SmGuiBackend.NewFrame"/> and <see cref="SmGuiBackend.AddEvent"/> - is owned by the <see cref="SmGuiBackend"/>, 
+/// The frame lifecycle - <see cref="GuiHost.NewFrame"/> and <see cref="GuiHost.AddEvent"/> - is owned by the <see cref="SmGuiBackend"/>, 
 /// which can manage one or multiple <see cref="SmBatch"/> instances.<br/>
 /// <see cref="SmDraw"/> and <see cref="Gui"/> operate directly on <see cref="SmBatch"/> with zero memory allocations.
 /// </para>
