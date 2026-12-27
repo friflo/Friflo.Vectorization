@@ -7,6 +7,7 @@
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
+// ReSharper disable UseNullPropagation
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Unity;
 
@@ -19,7 +20,7 @@ public sealed partial class SmGuiHost
     
     private bool EnsureOffscreenTarget(int width, int height)
     {
-        if (outputTexture != null && targetWidth == width && targetHeight == height) {
+        if (outputTexture is not null && targetWidth == width && targetHeight == height) {
             return true;
         }
 
@@ -40,36 +41,41 @@ public sealed partial class SmGuiHost
         var rt = new RenderTexture(desc) { name = "SmGuiOutputTexture", hideFlags = HideFlags.HideAndDontSave };
         rt.Create();
         outputTexture = rt;
-        return outputTexture != null;
+        return outputTexture is not null;
     }
     
     private void FreeOffscreenTarget()
     {
-        outputTexture?.Release();
-        outputTexture = null;
+        if (outputTexture is not null) {
+            if (outputTexture != null) {
+                outputTexture.Release();
+            }
+            outputTexture = null;
+        }
         targetWidth = 0;
         targetHeight = 0;
     }
     
     private void UpdateOutputState(int width, int height)
     {
-        if (batch == null || outputTexture == null || width <= 0 || height <= 0) {
+        var tex   = outputTexture;
+        var image = outputImage;
+        if (batch == null || tex is null || width <= 0 || height <= 0) {
             lastWidth = 0;
             lastHeight = 0;
-            if (outputImage != null) { outputImage.texture = null; }
+            if (image is not null) { image.texture = null; }
             return;
         }
 
-        var tex = outputTexture;
         bool sizeChanged = lastWidth != width || lastHeight != height;
         if (sizeChanged || lastTexture != tex || !Application.isPlaying) {
             lastWidth   = width;
             lastHeight  = height;
             lastTexture = tex;
-            if (outputImage != null) {
-                outputImage.texture = tex;
+            if (image is not null) {
+                image.texture = tex;
                 // Flip UV if the offscreen RT is upside down relative to uGUI.
-                outputImage.uvRect = new Rect(0f, 1f, 1f, -1f);
+                image.uvRect = new Rect(0f, 1f, 1f, -1f);
             }
         }
     }
