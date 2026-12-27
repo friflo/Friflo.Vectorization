@@ -24,7 +24,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
     public  new Brush                   Background { get; set; }
     private     SkiaSharpGuiBackend?    guiBackend;
     private     SkiaSharpBatch?         batch;
-    private     SmGuiApp?               app;
+    private     AppHost?                host;
     private     WinUiInputKeys?         inputKeys;
     private     WinUiInputMouse?        inputMouse;
     //
@@ -51,10 +51,10 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         guiBackend = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new WinUiEventHandler(this)
         };
-        app        = createGuiApp(guiBackend);
-        var guiHost = app.GuiHost;
-        batch      = guiBackend.CreateBatch(guiHost);
-        app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true);
+        host        = createGuiApp(guiBackend);
+        var guiHost = host.GuiHost;
+        batch       = guiBackend.CreateBatch(guiHost);
+        host.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true);
         
         guiHost.SetClientActions(new WinUiClientAction());
         inputKeys  = new WinUiInputKeys(this, guiHost);
@@ -117,16 +117,16 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         skCanvas.Clear(color);
 
         if (guiBackend != null && batch != null) {
-            app?.GuiHost.NewFrame();
-            app?.RenderApp(batch, pixelWidth, pixelHeight);
+            host?.GuiHost.NewFrame();
+            host?.RenderApp(batch, pixelWidth, pixelHeight);
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
             inputMouse?.SetMouseCursor();
         }
     }
     
     private Color32 GetClearColor() {
-        if (app?.ClearValue != null) {
-            return app.ClearValue.Value;
+        if (host?.ClearValue != null) {
+            return host.ClearValue.Value;
         }
         if (Background is SolidColorBrush b) {
             var c = b.Color;
@@ -137,8 +137,8 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
     
     public void Dispose()
     {
-        app?.Shutdown();
-        app = null;
+        host?.Shutdown();
+        host = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();
