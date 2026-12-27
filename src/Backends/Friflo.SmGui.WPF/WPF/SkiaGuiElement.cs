@@ -20,7 +20,7 @@ public sealed class SkiaGuiElement : SKGLElement
     public  Brush?                  Background { get; set; }
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
-    private SmGuiApp?               app;
+    private AppHost?                host;
     private WpfInputKeys?           inputKeys;
     private WpfInputMouse?          inputMouse;
     private WpfIdleLoop?            idleLoop;
@@ -51,18 +51,18 @@ public sealed class SkiaGuiElement : SKGLElement
         guiBackend  = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new WpfEventHandler()
         };
-        app         = createGuiApp(guiBackend);
-        var guiHost = app.GuiHost;
+        host         = createGuiApp(guiBackend);
+        var guiHost = host.GuiHost;
         batch       = guiBackend.CreateBatch(guiHost);
         inputKeys   = new WpfInputKeys(this, guiHost);
         inputMouse  = new WpfInputMouse(this, guiHost);
-        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
+        host.SessionLoop.LocalViewInvalidated += InvalidateGui;
         guiHost.SetClientActions(new WpfClientAction(this));
     }
 
     internal void OnIdle()
     {
-        app?.SessionLoop.IterateSessions();
+        host?.IterateSessions();
         // InvalidateVisual(); // renders with max FPS
     }
     
@@ -89,16 +89,16 @@ public sealed class SkiaGuiElement : SKGLElement
         skCanvas.Clear(color.AsSkColor());
 
         if (guiBackend != null && batch != null) {
-            app?.GuiHost.NewFrame();
-            app?.RenderApp(batch, pixelWidth, pixelHeight);
+            host?.GuiHost.NewFrame();
+            host?.RenderApp(batch, pixelWidth, pixelHeight);
             inputMouse?.SetMouseCursor();
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
         }
     }
     
     private Color32 GetClearColor() {
-        if (app?.ClearValue != null) {
-            return app.ClearValue.Value;
+        if (host?.ClearValue != null) {
+            return host.ClearValue.Value;
         }
         if (Background is SolidColorBrush b) {
             var c = b.Color;
@@ -111,8 +111,8 @@ public sealed class SkiaGuiElement : SKGLElement
     {
         Loaded      -= OnLoaded;
         Unloaded    -= OnUnloaded;
-        app?.Shutdown();
-        app = null;
+        host?.Shutdown();
+        host = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();

@@ -16,7 +16,7 @@ namespace OpenTK;
 /// </summary>
 class OpenTkWindow : GameWindow
 {
-    private             SmGuiApp?           app;
+    private             AppHost?            host;
     private             OpenTkGuiBackend?   guiBackend;
     private             OpenTkBatch?        batch;
     private readonly    OpenTkInputMouse    inputMouse  = new();
@@ -67,10 +67,10 @@ class OpenTkWindow : GameWindow
         Console.WriteLine($"GLFW version: {ver}");
         
         guiBackend  = new OpenTkGuiBackend(new DefaultGuiAssets());
-        app         = createGuiApp(guiBackend);
-        batch       = guiBackend.CreateBatch(app.GuiHost);
+        host        = createGuiApp(guiBackend);
+        batch       = guiBackend.CreateBatch(host.GuiHost);
         
-        app.GuiHost.SetClientActions(new OpenTkClientAction(this));
+        host.GuiHost.SetClientActions(new OpenTkClientAction(this));
         if (OperatingSystem.IsWindows()) {
             Icon = OpenTkUtils.LoadWindowIcon(guiBackend.Assets); // fail on macOS
         }
@@ -78,8 +78,8 @@ class OpenTkWindow : GameWindow
 
     protected override void OnUnload()
     {
-        app?.Shutdown();
-        app = null;
+        host?.Shutdown();
+        host = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();
@@ -97,18 +97,18 @@ class OpenTkWindow : GameWindow
     {
         using var stats = new FrameStatsScope(batch);
         base.OnRenderFrame(args);
-        var color = app?.ClearValue ?? 0x356AA7FF; // color from OpenTK icon
+        var color = host?.ClearValue ?? 0x356AA7FF; // color from OpenTK icon
         GL.ClearColor(color.AsGlColor());
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
         
         var width  = ClientSize.X;
         var height = ClientSize.Y;
         
-        var guiHost = app?.GuiHost;
+        var guiHost = host?.GuiHost;
         inputMouse.UpdateInput(guiHost, this);
         inputKeys.UpdateInput(guiHost, this);
         guiHost?.NewFrame();
-        app?.RenderApp(batch!, width, height);
+        host?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(width, height);
         inputMouse.SetMouseCursor(guiHost, this);
 

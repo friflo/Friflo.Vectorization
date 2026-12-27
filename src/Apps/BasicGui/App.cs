@@ -21,7 +21,7 @@ public sealed class BasicGuiApp : SmGuiApp
         resources.Dispose();
     }
     
-    public override void RenderApp(SmBatch batch,  int width, int height)
+    protected override void RenderApp(SmBatch batch,  int width, int height)
     {
         SessionLoop.IterateSessions();
         localView.RenderGui(batch, width, height);

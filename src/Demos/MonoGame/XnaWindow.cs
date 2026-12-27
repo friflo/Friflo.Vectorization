@@ -12,7 +12,7 @@ namespace MonoGame;
 /// </summary>
 public class XnaWindow : Game
 {
-    private             SmGuiApp?               app;
+    private             AppHost?                host;
     private             MonoGameGuiBackend?     guiBackend;
     private             MonoGameBatch?          batch;
     private readonly    MonoGameInputMouse      inputMouse  = new();
@@ -42,15 +42,15 @@ public class XnaWindow : Game
     protected override void Initialize()
     {
         guiBackend  = new MonoGameGuiBackend(GraphicsDevice, new DefaultGuiAssets());
-        app         = createGuiApp(guiBackend);
-        batch       = guiBackend.CreateBatch(app.GuiHost);
-        app.GuiHost.SetClientActions(new MonoGameClientAction(this, graphics));
+        host        = createGuiApp(guiBackend);
+        batch       = guiBackend.CreateBatch(host.GuiHost);
+        host.GuiHost.SetClientActions(new MonoGameClientAction(this, graphics));
         base.Initialize();
     }
 
     protected override void Update(GameTime gameTime)
     {
-        app?.SessionLoop.IterateSessions(); // set InactiveSleepTime = 1 ms for low latency message handling of remote clients
+        host?.IterateSessions(); // set InactiveSleepTime = 1 ms for low latency message handling of remote clients
         base.Update(gameTime);
     }
 
@@ -58,16 +58,16 @@ public class XnaWindow : Game
     {
         using var stats = new FrameStatsScope(batch);
         var device = GraphicsDevice;
-        var color = app?.ClearValue ?? Color32.CornflowerBlue;
+        var color = host?.ClearValue ?? Color32.CornflowerBlue;
         device.Clear(color.AsXnaColor());
         
         var width   = device.PresentationParameters.BackBufferWidth;
         var height  = device.PresentationParameters.BackBufferHeight;
-        var guiHost = app?.GuiHost;
+        var guiHost = host?.GuiHost;
         inputMouse.UpdateInput(guiHost);
         inputKeys.UpdateInput(guiHost);
         guiHost?.NewFrame();
-        app?.RenderApp(batch!, width, height);
+        host?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(device, 0, 0, width, height);
         inputMouse.SetMouseCursor(guiHost);
 
@@ -76,8 +76,8 @@ public class XnaWindow : Game
 
     protected override void UnloadContent()
     {
-        app?.Shutdown();
-        app = null;
+        host?.Shutdown();
+        host = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();

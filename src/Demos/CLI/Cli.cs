@@ -17,15 +17,15 @@ namespace CLI;
 public class Cli : IDisposable
 {
     private readonly        CpuBackend      guiBackend;
-    private readonly        SmGuiApp        app;
+    private readonly        AppHost         host;
     private readonly        SmSessionLoop   loop;
     private static readonly TextWriter      Cout = Console.Out;
 
     public Cli(string title, CreateGuiApp createGuiApp)
     {
         guiBackend  = new CpuBackend("CLI", new DefaultGuiAssets());
-        app         = createGuiApp(guiBackend);
-        loop        = app.SessionLoop;
+        host        = createGuiApp(guiBackend);
+        loop        = host.SessionLoop;
         Cout.WriteLine($"{title} started");
         Cout.WriteLine($"Web:    {loop.Config.WebApp}");
         Cout.WriteLine($"WebRTC: {loop.Config.WebRtcApp}");
@@ -33,7 +33,7 @@ public class Cli : IDisposable
     
     public void Dispose()
     {
-        app.Shutdown();
+        host.Shutdown();
         guiBackend.Dispose();
     }
 

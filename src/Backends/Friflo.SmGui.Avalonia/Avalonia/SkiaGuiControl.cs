@@ -25,7 +25,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
     public              IBrush?                 Background { get; set; }
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         skiaBatch;
-    private             SmGuiApp?               app;
+    private             AppHost?                host;
     private             AvaloniaInputMouse?     inputMouse;
     private             AvaloniaInputKeys?      inputKeys;
     private             AvaloniaIdleLoop?       idleLoop;
@@ -61,12 +61,12 @@ public sealed class SkiaGuiControl : Control, IDisposable
         guiBackend  = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new AvaloniaEventHandler()
         };
-        app         = createGuiApp(guiBackend);
-        var guiHost = app.GuiHost;
+        host         = createGuiApp(guiBackend);
+        var guiHost = host.GuiHost;
         lock (batchLock) {
             skiaBatch = guiBackend.CreateBatch(guiHost);
         }
-        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
+        host.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
         inputMouse  = new AvaloniaInputMouse(this, guiHost);
         inputKeys   = new AvaloniaInputKeys(this, guiHost);
@@ -92,9 +92,9 @@ public sealed class SkiaGuiControl : Control, IDisposable
         var batch = skiaBatch;
         using var stats = new FrameStatsScope(batch);
         if (guiBackend != null && batch != null) {
-            app?.GuiHost.NewFrame();
+            host?.GuiHost.NewFrame();
             lock (batchLock) {
-                app?.RenderApp(batch, (int)canvasBounds.Width, (int)canvasBounds.Height);
+                host?.RenderApp(batch, (int)canvasBounds.Width, (int)canvasBounds.Height);
             }
             inputMouse?.SetMouseCursor();
         }
@@ -120,8 +120,8 @@ public sealed class SkiaGuiControl : Control, IDisposable
     
     private Color32 GetClearColor()
     {
-        if (app?.ClearValue != null) {
-            return app.ClearValue.Value;
+        if (host?.ClearValue != null) {
+            return host.ClearValue.Value;
         }
         if (Background is ISolidColorBrush b) {
             var c = b.Color;
@@ -138,8 +138,8 @@ public sealed class SkiaGuiControl : Control, IDisposable
     
     public void Dispose()
     {
-        app?.Shutdown();
-        app = null;
+        host?.Shutdown();
+        host = null;
         skiaBatch?.Dispose();
         skiaBatch = null;
         guiBackend?.Dispose();

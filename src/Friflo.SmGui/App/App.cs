@@ -42,14 +42,14 @@ public abstract class SmGuiApp : IDisposable
         };
     }
     
-    public void Shutdown() {
+    internal void Shutdown() {
         SessionLoop.Dispose();
         Dispose();
     }
     
     public virtual void Dispose() { }
     
-    public abstract void RenderApp(SmBatch batch, int width, int height);
+    protected internal abstract void RenderApp(SmBatch batch, int width, int height);
     
     /// <summary>
     /// Enables remote session support (such as an HTTP server or signaling client)
@@ -70,13 +70,43 @@ public abstract class SmGuiApp : IDisposable
         return SessionLoop.CreateLocalSession(GuiHost);
     }
     
-    public readonly GuiHost GuiHost = new();
+    internal readonly GuiHost GuiHost = new();
 }
 
 /// <summary>
 /// Factory delegate used to instantiate a <see cref="SmGuiApp"/> with a given backend.
 /// </summary>
-public delegate SmGuiApp CreateGuiApp(SmGuiBackend backend);
+public delegate AppHost CreateGuiApp(SmGuiBackend backend);
+
+public sealed class AppHost
+{
+    private readonly    SmGuiApp        App;
+    public  readonly    GuiHost         GuiHost;
+    
+    public              Color32?        ClearValue  => App.ClearValue;
+    public              SmSessionLoop   SessionLoop => App.SessionLoop;
+
+    private AppHost(SmGuiApp app) {
+        App     = app;
+        GuiHost = app.GuiHost;
+    }
+    
+    public void RenderApp(SmBatch batch, int width, int height) {
+        App.RenderApp(batch, width, height);
+    }
+    
+    public void IterateSessions() {
+        App.SessionLoop.IterateSessions();
+    }
+    
+    public void Shutdown() {
+        App.Shutdown();
+    }
+    
+    public static implicit operator AppHost(SmGuiApp app) => new(app);
+}
+
+
 
 
 

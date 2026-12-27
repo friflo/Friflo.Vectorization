@@ -12,7 +12,7 @@ namespace Friflo.WGPU;
 public sealed class WgpuRenderer : IWgpuRenderer
 {
     public              SmGuiBackend            GuiBackend  => wgpuBackend;
-    private             SmGuiApp?               app;
+    private             AppHost?                host;
     
     private readonly    WgpuGuiBackend          wgpuBackend;
     private             WgpuBatch?              batch;
@@ -23,7 +23,8 @@ public sealed class WgpuRenderer : IWgpuRenderer
 
     public void OnShutdown()
     {
-        app?.Dispose();
+        host?.Shutdown();
+        host = null;
         batch?.Dispose();
     }
     
@@ -35,15 +36,15 @@ public sealed class WgpuRenderer : IWgpuRenderer
         swapChainFormat = wgpuHost.SwapChainFormat;
     }
     
-    public SmGuiApp CreateGuiApp(CreateGuiApp createGui) {
-        app     = createGui(GuiBackend);
-        batch   = wgpuBackend.CreateBatch(app.GuiHost, swapChainFormat);
-        return app;
+    public AppHost CreateGuiApp(CreateGuiApp createGui) {
+        host    = createGui(GuiBackend);
+        batch   = wgpuBackend.CreateBatch(host.GuiHost, swapChainFormat);
+        return host;
     }
     
     public void OnWindowChanged(int width, int height)
     {
-        var color = app!.ClearValue ?? 0x999C9EFF;
+        var color = host?.ClearValue ?? 0x999C9EFF;
         renderPassDescriptor.colorAttachments[0] = new GpuRenderPassColorAttachment {
             loadOp      = LoadOp.Clear,
             storeOp     = StoreOp.Store,
@@ -59,7 +60,7 @@ public sealed class WgpuRenderer : IWgpuRenderer
         if (batch == null) {
             return;
         }
-        app?.RenderApp(batch, target.Width, target.Height);
+        host?.RenderApp(batch, target.Width, target.Height);
 
         batch.DrawCommandList(target, renderPassDescriptor);
     }

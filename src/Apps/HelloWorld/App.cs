@@ -16,7 +16,7 @@ public sealed class HelloGuiApp : SmGuiApp
         localView   = new HelloGuiView(this, CreateLocalSession());
     }
     
-    public override void RenderApp(SmBatch batch,  int width, int height)
+    protected override void RenderApp(SmBatch batch,  int width, int height)
     {
         SessionLoop.IterateSessions();
         localView.RenderView(batch, width, height);

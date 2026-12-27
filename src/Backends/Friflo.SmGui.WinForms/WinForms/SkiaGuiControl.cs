@@ -20,7 +20,7 @@ public class SkiaGuiControl : SKGLControl
 {
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
-    private SmGuiApp?               app;
+    private AppHost?                host;
     private WinFormsInputKeys?      inputKeys;
     private WinFormsInputMouse?     inputMouse;
     private WinFormsIdleLoop?       idleLoop;
@@ -51,11 +51,11 @@ public class SkiaGuiControl : SKGLControl
         guiBackend  = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new WinFormsEventHandler(this)
         };
-        app         = createGuiApp(guiBackend);
-        var guiHost = app.GuiHost;
+        host         = createGuiApp(guiBackend);
+        var guiHost = host.GuiHost;
         guiHost.SetClientActions(new WinFormsClientAction(this));
         batch       = guiBackend.CreateBatch(guiHost);
-        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
+        host.SessionLoop.LocalViewInvalidated += InvalidateGui;
 
         inputKeys   = new WinFormsInputKeys(this, guiHost);
         inputMouse  = new WinFormsInputMouse(this, guiHost);
@@ -88,8 +88,8 @@ public class SkiaGuiControl : SKGLControl
         
         if (guiBackend != null && batch != null) {
             using var stats = new FrameStatsScope(batch);
-            app?.GuiHost.NewFrame();
-            app?.RenderApp(batch, width, height);
+            host?.GuiHost.NewFrame();
+            host?.RenderApp(batch, width, height);
             inputMouse?.SetMouseCursor();
             var parent = Parent;
             if (parent != null && !parent.IsDisposed) {
@@ -99,8 +99,8 @@ public class SkiaGuiControl : SKGLControl
     }
     
     private Color32 GetClearColor() {
-        if (app?.ClearValue != null) {
-            return app.ClearValue.Value;
+        if (host?.ClearValue != null) {
+            return host.ClearValue.Value;
         }
         var c = BackColor;
         return new Color32(c.R, c.G, c.B, c.A);
@@ -108,8 +108,8 @@ public class SkiaGuiControl : SKGLControl
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
-            app?.Shutdown();
-            app = null;
+            host?.Shutdown();
+            host = null;
             batch?.Dispose();
             batch = null;
             guiBackend?.Dispose();
@@ -142,7 +142,7 @@ public class SkiaGuiControl : SKGLControl
 
     internal void OnIdle()
     {
-        app?.SessionLoop.IterateSessions();
+        host?.IterateSessions();
         // Invalidate();  // renders with max FPS
     }
 #endregion
