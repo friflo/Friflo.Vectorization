@@ -18,9 +18,9 @@ public static partial class MauiCursor
 {
     private static MouseCursor _mouseCursor;
 
-    private static void SetCursor(SmGuiBackend backend, View targetView)
+    private static void SetCursor(GuiHost host, View targetView)
     {
-        var cursor = backend.input.CurrentCursor;
+        var cursor = host.input.CurrentCursor;
         if (cursor == _mouseCursor) {
             return;
         }

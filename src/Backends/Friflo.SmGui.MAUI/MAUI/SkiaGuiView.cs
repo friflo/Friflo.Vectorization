@@ -43,25 +43,21 @@ public sealed class SkiaGuiView : ContentView
             guiBackend  = new SkiaSharpGuiBackend(assets) {
                 RuntimeEventHandler = new MauiEventHandler()
             };
-            batch       = guiBackend.CreateBatch();
             app         = createGuiApp(guiBackend);
+            var guiHost = app.GuiHost;
+            batch       = guiBackend.CreateBatch(guiHost);
             app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
             
-            guiBackend.SetClientActions(new MauiClientAction(this));
+            guiHost.SetClientActions(new MauiClientAction(this));
+            MauiInput.AttachPointerGestures(this, app.GuiHost);
         }
-    }
-
-    protected override void OnHandlerChanged() {
-        base.OnHandlerChanged();
-        if (Handler == null || guiBackend == null) return;
-        MauiInput.AttachPointerGestures(this, guiBackend);
     }
 
     internal bool RaiseKey(HostKeyEventArgs e)
     {
         // Console.WriteLine($"Key: {e.Key} Character: `{e.Character}` {e.IsDown} ");
         var keyEvent = new KeyEvent { code = e.Key, isDown = e.IsDown };
-        guiBackend?.AddEvent(new SmEvent(e.IsDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
+        app?.GuiHost.AddEvent(new SmEvent(e.IsDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
         InvalidateGui();
         return e.Handled;
     }
@@ -107,10 +103,10 @@ public sealed class SkiaGuiView : ContentView
         }
         lock (paintLock) {
             using var stats = new FrameStatsScope(batch);
-            guiBackend.NewFrame();
+            app?.GuiHost.NewFrame();
             var size = skiaView.CanvasSize;
             app?.RenderApp(batch, (int)size.Width, (int)size.Height);
-            MauiCursor.SetMouseCursor(guiBackend, this);
+            MauiCursor.SetMouseCursor(app?.GuiHost, this);
         }
         skiaView.InvalidateSurface();
     }

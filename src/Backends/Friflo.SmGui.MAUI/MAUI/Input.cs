@@ -25,26 +25,26 @@ public static class MauiInput
     }
 
     [Public]
-    public static void AttachPointerGestures(SkiaGuiView targetView, SmGuiBackend backend)
+    public static void AttachPointerGestures(SkiaGuiView targetView, GuiHost host)
     {
         // Attach pointer gestures to the MAUI view to feed SmGui mouse state.
         var pointerGesture = new PointerGestureRecognizer();
 
         pointerGesture.PointerMoved += (_, e) => {
             var pos = GetPosition(targetView.skiaView, e);
-            backend.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
+            host.AddEvent(new SmEvent(SmEventType.MouseMotion, pos));
             targetView.InvalidateGui();
         };
         pointerGesture.PointerPressed += (_, e) => {
             var pos     = GetPosition(targetView.skiaView, e);
             var button  = MapPointerButton(e);
-            backend.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
+            host.AddEvent(new SmEvent(SmEventType.MouseButtonDown, button, pos));
             targetView.InvalidateGui();
         };
         pointerGesture.PointerReleased += (_, e) => {
             var pos     = GetPosition(targetView.skiaView, e);
             var button  = MapPointerButton(e);
-            backend.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
+            host.AddEvent(new SmEvent(SmEventType.MouseButtonUp, button, pos));
             targetView.InvalidateGui();
         };
         targetView.GestureRecognizers.Add(pointerGesture);
@@ -55,7 +55,7 @@ public static class MauiInput
                 var point = args.GetCurrentPoint((Microsoft.UI.Xaml.UIElement)sender);
                 int delta = point.Properties.MouseWheelDelta;
                 var wheel = new Vector2(0, delta <  0 ? -1 : 1);
-                backend.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
+                host.AddEvent(new SmEvent(SmEventType.MouseWheel)  { wheel = wheel });
                 targetView.InvalidateGui();
             };
         }

@@ -11,11 +11,15 @@ namespace Friflo.SmGui.MAUI;
 public static partial class MauiCursor
 {
      [Public]
-     public static void SetMouseCursor(SmGuiBackend backend, View targetView) => SetCursor(backend, targetView);
-     
+     public static void SetMouseCursor(GuiHost? host, View targetView) {
+          if (host != null) {
+               SetCursor(host, targetView);
+          }
+     }
+
 #if IOS
      // iOS does not expose custom system mouse cursors like AppKit NSCursor.
-     private static void SetCursor(SmGuiBackend backend, View targetView) { }
+     private static void SetCursor(GuiHost host, View targetView) { }
 #endif
 }
 
