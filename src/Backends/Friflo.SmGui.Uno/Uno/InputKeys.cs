@@ -12,12 +12,12 @@ namespace Friflo.SmGui.Uno;
 [Public]
 public class UnoInputKeys
 {
-    private readonly SmGuiBackend   backend;
+    private readonly GuiHost        host;
     private readonly SkiaGuiControl control;
 
-    internal UnoInputKeys(SkiaGuiControl control, SmGuiBackend backend)
+    internal UnoInputKeys(SkiaGuiControl control, GuiHost host)
     {
-        this.backend = backend;
+        this.host = host;
         this.control = control;
         control.KeyDown += HandleKeyDown;
         control.KeyUp   += HandleKeyUp;
@@ -33,7 +33,7 @@ public class UnoInputKeys
     {
         if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = true };
-            backend.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
+            host.AddEvent(new SmEvent(SmEventType.KeyDown, keyEvent));
             control.InvalidateGui();
         }
     }
@@ -42,7 +42,7 @@ public class UnoInputKeys
     {
         if (TryMapKey(e.Key, out var keyCode)) {
             var keyEvent = new KeyEvent { code = keyCode, isDown = false };
-            backend.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
+            host.AddEvent(new SmEvent(SmEventType.KeyUp, keyEvent));
             control.InvalidateGui();
         }
     }
