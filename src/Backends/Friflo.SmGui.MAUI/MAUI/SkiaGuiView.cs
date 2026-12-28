@@ -22,7 +22,7 @@ public sealed class SkiaGuiView : ContentView
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         batch;
     private             SmGuiApp?               app;
-    private readonly    LocalHost               localHost = new();
+    private readonly    LocalHost               localHost;
     
     public SkiaGuiView()
     {
@@ -33,6 +33,9 @@ public sealed class SkiaGuiView : ContentView
         Loaded      += OnLoaded;
         Unloaded    += OnUnloaded;
         SizeChanged += (_, _) => InvalidateGui();
+        localHost    = new LocalHost {
+            RuntimeEventHandler = new MauiEventHandler()
+        };
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -41,9 +44,7 @@ public sealed class SkiaGuiView : ContentView
             if (guiBackend != null) {
                 throw new InvalidOperationException("GuiApp already attached");
             }
-            guiBackend  = new SkiaSharpGuiBackend(assets) {
-                RuntimeEventHandler = new MauiEventHandler()
-            };
+            guiBackend  = new SkiaSharpGuiBackend(assets);
             app         = createGuiApp(new GuiContext(guiBackend, localHost));
             batch       = guiBackend.CreateBatch(localHost);
             app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
