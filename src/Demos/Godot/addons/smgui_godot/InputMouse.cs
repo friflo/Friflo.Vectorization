@@ -21,7 +21,7 @@ public sealed class GodotInputMouse
         this.control = control;
     }
         
-    public bool UpdateInput(GuiHost? host, InputEvent ev)
+    public bool UpdateInput(LocalHost? host, InputEvent ev)
     {
         if (host == null) return false;
         

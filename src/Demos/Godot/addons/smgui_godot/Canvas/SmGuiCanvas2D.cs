@@ -15,6 +15,7 @@ internal partial class SmGuiCanvas2D : Node2D
     private 			GodotCanvasBatch?	batch;
 #pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
     public				SmGuiApp?           App;
+    private readonly    LocalHost           localHost = new();
     private readonly    GodotInputMouse     inputMouse = null!;
     
     public SmGuiBackend CreateBackend(GuiHost host, IGuiAssets assets)
@@ -34,17 +35,17 @@ internal partial class SmGuiCanvas2D : Node2D
         var width  = (int)viewportSize.X;
         var height = (int)viewportSize.Y;
         
-        App?.GuiHost.NewFrame();
+        localHost.NewFrame();
         App?.RenderApp(batch!, width, height);
         
         var canvasTarget = GetCanvasItem();
         batch?.DrawCommandList(canvasTarget, 0, 0, width, height);
-        inputMouse.SetMouseCursor(App?.GuiHost);
+        inputMouse.SetMouseCursor(localHost);
 	}
 	
 	public override void _UnhandledInput(InputEvent ev) {
-		inputMouse.UpdateInput(App?.GuiHost, ev);
-		GodotInputKeys.UpdateInput(App?.GuiHost, ev);
+		inputMouse.UpdateInput(localHost, ev);
+		GodotInputKeys.UpdateInput(localHost, ev);
 	}
     
     public override void _ExitTree()

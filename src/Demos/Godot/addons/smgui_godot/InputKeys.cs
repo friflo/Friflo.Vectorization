@@ -11,7 +11,7 @@ namespace Friflo.SmGui.Godot;
 
 public static class GodotInputKeys
 {
-    public static void UpdateInput(GuiHost? host, InputEvent ev)
+    public static void UpdateInput(LocalHost? host, InputEvent ev)
     {
         if (host == null) {
             return;

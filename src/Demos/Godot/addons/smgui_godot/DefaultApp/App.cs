@@ -9,7 +9,7 @@ internal sealed class DefaultGuiApp : SmGuiApp
     /// shared by all sessions - plain field, no lock: all sessions run on the loop thread.
     internal            float           sharedSlider = 50;
 
-    internal DefaultGuiApp(SmGuiBackend backend) : base(backend)
+    internal DefaultGuiApp(GuiContext context) : base(context)
     {
         // assign view factory for remote sessions
         ViewFactory = session => new DefaultGuiView(this, session);

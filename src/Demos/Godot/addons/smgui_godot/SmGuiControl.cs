@@ -31,6 +31,7 @@ public partial class SmGuiControl : Control
     private             GodotGuiBackend?    guiBackend;
     private             GodotBatch?         batch;
     private             SmGuiApp?           app;
+    protected readonly  LocalHost           localHost = new();
     private             bool                appAssigned;
     private             int                 lastWidth;
     private             int                 lastHeight;
@@ -44,14 +45,14 @@ public partial class SmGuiControl : Control
     
     private GodotGuiBackend CreateDefaultBackend() {
         var backend = new GodotGuiBackend(SmGuiSettings.DefaultGuiAssets, SmGuiSettings.GetPipeline());
-        app?.GuiHost.SetClientActions(new GodotClientAction(this));
+        localHost.SetClientActions(new GodotClientAction(this));
         return backend;
     }
     
     private void SetApp(SmGuiApp? value) {
         app = value;
         appAssigned = true;
-        app?.GuiHost.SetClientActions(new GodotClientAction(this));
+        localHost.SetClientActions(new GodotClientAction(this));
     }
 
     protected override void Dispose(bool disposing) {
@@ -79,16 +80,10 @@ public partial class SmGuiControl : Control
         if (!backend.pipeline.IsDisposed)
         {
             if (app == null && !appAssigned) {
-                app = new DefaultGuiApp(Backend);
+                app = new DefaultGuiApp(new GuiContext(Backend, localHost));
             }
-            var guiHost = app?.GuiHost;
-            if (batch == null) {
-                if (guiHost == null) {
-                    return;
-                }
-                batch = Backend.CreateBatch(guiHost);    
-            }
-            guiHost?.NewFrame();
+            batch ??= Backend.CreateBatch(localHost);
+            localHost.NewFrame();
 
             app?.RenderApp(batch, renderWidth, renderHeight);
             
@@ -97,7 +92,7 @@ public partial class SmGuiControl : Control
             UpdateCanvasOutput(renderWidth, renderHeight);
             if (receivedMouseInput) {
                 receivedMouseInput = false;
-                inputMouse.SetMouseCursor(guiHost);
+                inputMouse.SetMouseCursor(localHost);
             }
         }
     }
@@ -132,7 +127,7 @@ public partial class SmGuiControl : Control
     }
 
     public override void _GuiInput(InputEvent ev) {
-        receivedMouseInput = inputMouse.UpdateInput(app?.GuiHost, ev);
-        GodotInputKeys.UpdateInput(app?.GuiHost, ev);
+        receivedMouseInput = inputMouse.UpdateInput(localHost, ev);
+        GodotInputKeys.UpdateInput(localHost, ev);
     }
 }
