@@ -50,11 +50,11 @@ public class FramePerf
         var stats = batch.LastFrameStats;
         
         if (gui.UiType.IsTui()) {
-            gui.LabelInt("commands ",       stats.TuiCommands);
-            gui.LabelInt("rects    ",       stats.TuiRects);
+            gui.LabelInt("rects  ",     stats.TuiRects);
+            gui.LabelInt("cells  ",     stats.TuiCells);
         } else {
-            gui.LabelInt("draws  ",         stats.DrawCalls);
-            gui.LabelInt("quads  ",         stats.QuadCount);
+            gui.LabelInt("draws  ",     stats.DrawCalls);
+            gui.LabelInt("quads  ",     stats.QuadCount);
         }
         
         gui.Label("allocated bytes", Color32.Teal);

@@ -32,11 +32,13 @@ public sealed partial class TuiBatch : SmBatch
     private  readonly   List<TuiRectCommand>    rectCommands    = [];
     private  readonly   List<char>              textBuffer      = [];
     private  readonly   List<Color32>           colorBuffer     = [];
+    private             int                     tuiCells;
     
     public              ReadOnlySpan<char>      Texts           => CollectionsMarshal.AsSpan(textBuffer);
     public              ReadOnlySpan<Color32>   Colors          => CollectionsMarshal.AsSpan(colorBuffer);
     public              int                     TuiCommandCount => rectCommands.Count;
     public              int                     TuiRectCount    => tuiRects.Count;
+    public              int                     TuiCellCount    => tuiCells;
     internal            ReadOnlySpan<TuiRect>   Rects           => CollectionsMarshal.AsSpan(tuiRects);
     public              float                   CharWidth       => charWidth;
     public              float                   LineHeight      => lineHeight;
@@ -175,6 +177,7 @@ public sealed partial class TuiBatch : SmBatch
         var rects       = tuiRects;
         var texts       = CollectionsMarshal.AsSpan(textBuffer);
         var colors      = CollectionsMarshal.AsSpan(colorBuffer);
+        int cellWrites  = 0;
         
         foreach (var segment in commandSegments)
         {
@@ -260,6 +263,7 @@ public sealed partial class TuiBatch : SmBatch
                                     cell.sixelId = rect.sixelId;
                                 }
                             }
+                            cellWrites += fillRow.Length;
                         }
                         continue;
                     }
@@ -344,10 +348,12 @@ public sealed partial class TuiBatch : SmBatch
                             n += 1;
                         }
                     }
+                    cellWrites += n;
                     // end: Text rendering branch
                 }
             }
         }
+        tuiCells = cellWrites;
     }
 
     /// <summary> Result in <see cref="FrameBuffer.ColorCells"/> </summary>

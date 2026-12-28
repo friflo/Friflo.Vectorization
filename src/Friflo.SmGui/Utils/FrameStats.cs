@@ -25,8 +25,10 @@ public struct FrameStats
     public int      QuadCount;          //  bytes 4
     public int      TrafficIn;          //  bytes 4
     public int      TrafficOut;         //  bytes 4
+    // --- TUI
     public int      TuiCommands;        //  bytes 4
     public int      TuiRects;           //  bytes 4
+    public int      TuiCells;           //  bytes 4
     
 
     public override string ToString() =>  $"RenderTime: {RenderTime.TotalMicroseconds}  Allocations: {RenderAlloc}";
@@ -61,6 +63,7 @@ public readonly ref struct FrameStatsScope
         if (localBatch is TuiBatch tuiBatch) {
             frameStats.TuiCommands  = tuiBatch.TuiCommandCount;
             frameStats.TuiRects     = tuiBatch.TuiRectCount;
+            frameStats.TuiCells     = tuiBatch.TuiCellCount;
         }
     }
 }
