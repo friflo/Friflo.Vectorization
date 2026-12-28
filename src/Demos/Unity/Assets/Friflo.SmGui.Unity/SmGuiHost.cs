@@ -47,14 +47,14 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     [SerializeField] private    RawImage?   outputImage;
     
     public          UnityGuiBackend     Backend {
-                                            get => guiBackend ??= CreateBackend();
+                                            get => guiBackend ??= new UnityGuiBackend();
                                             set => guiBackend = value;
                                         }
     public          SmGuiApp?           App {
                                             get => app;
                                             set => SetApp(value);
                                         }
-    public readonly LocalHost           localHost = new();
+    public          LocalHost?          localHost;
     public          bool                IsPlayer => Application.isPlaying;
 
     private         UnityGuiBackend?    guiBackend;
@@ -83,6 +83,9 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         CaptureWorldPose();
         SmGuiRenderFeature.AddHost(this);
         useGUILayout = false; // Prevent allocation by OnGUI() method
+        localHost = new LocalHost {
+            RuntimeEventHandler = new UnityEventHandler()
+        };
         
         // Keep vertex colors in gamma space for custom UI shader conversion.
         //  if (TryGetComponent<Canvas>(out var canvas)) {
@@ -90,18 +93,11 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         //  }
     }
     
-    private UnityGuiBackend CreateBackend() {
-        var backend = new UnityGuiBackend {
-            RuntimeEventHandler = new UnityEventHandler()
-        };
-        return backend;
-    }
-    
     private void SetApp(SmGuiApp? value)
     {
         app         = value;
         appAssigned = true;
-        localHost.SetClientActions(new UnityClientAction(this));
+        localHost?.SetClientActions(new UnityClientAction(this));
         var config = value?.SessionLoop.Config;
         if (config == null || !Application.isPlaying) {
             return;
@@ -203,6 +199,9 @@ public sealed partial class SmGuiHost : MonoBehaviour,
 
         var backend = Backend;
         if (backend.pipeline.IsDisposed) {
+            return;
+        }
+        if (localHost == null) {
             return;
         }
         if (app == null && !appAssigned) {
