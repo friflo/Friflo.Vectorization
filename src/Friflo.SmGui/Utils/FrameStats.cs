@@ -3,6 +3,7 @@
 
 using System.Diagnostics;
 using System;
+using Friflo.SmGui.TUI;
 
 // ReSharper disable InconsistentNaming
 // ReSharper disable once CheckNamespace
@@ -24,6 +25,9 @@ public struct FrameStats
     public int      QuadCount;          //  bytes 4
     public int      TrafficIn;          //  bytes 4
     public int      TrafficOut;         //  bytes 4
+    public int      TuiCommands;        //  bytes 4
+    public int      TuiRects;           //  bytes 4
+    
 
     public override string ToString() =>  $"RenderTime: {RenderTime.TotalMicroseconds}  Allocations: {RenderAlloc}";
 
@@ -44,11 +48,19 @@ public readonly ref struct FrameStatsScope
         startTime   = Stopwatch.GetTimestamp();
     }
 
-    public void Dispose() {
-        if (batch == null) return;
-        batch.frameStats.RenderAlloc    = GC.GetAllocatedBytesForCurrentThread() - startMem;
-        batch.frameStats.RenderTime     = Stopwatch.GetElapsedTime(startTime);
-        batch.frameStats.DrawCalls      = batch.DrawListCount;
-        batch.frameStats.QuadCount      = batch.vertexCount / 4;
+    public void Dispose()
+    {
+        var localBatch = batch;
+        if (localBatch == null) return;
+        ref var frameStats =  ref localBatch.frameStats;
+        frameStats.RenderAlloc  = GC.GetAllocatedBytesForCurrentThread() - startMem;
+        frameStats.RenderTime   = Stopwatch.GetElapsedTime(startTime);
+        frameStats.DrawCalls    = localBatch.DrawListCount;
+        frameStats.QuadCount    = localBatch.vertexCount / 4;
+        //
+        if (localBatch is TuiBatch tuiBatch) {
+            frameStats.TuiCommands  = tuiBatch.TuiCommandCount;
+            frameStats.TuiRects     = tuiBatch.TuiRectCount;
+        }
     }
 }

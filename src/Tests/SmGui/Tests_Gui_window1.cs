@@ -51,7 +51,7 @@ public class Tests_Gui_window1
             if (n == 0) start = Mem.GetAllocatedBytes();
         }
         Mem.AssertNoAlloc(start);
-        Assert.That(batch.RectCount,                Is.EqualTo(58));
+        Assert.That(batch.TuiRectCount,             Is.EqualTo(58));
         Assert.That(batch.Texts.Length,             Is.EqualTo(151));
         Assert.That(frameBuffer.ColorCells.Length,  Is.EqualTo(1500));
         
@@ -87,7 +87,7 @@ public class Tests_Gui_window1
             if (n == 0) start = Mem.GetAllocatedBytes();
         }
         Mem.AssertNoAlloc(start);
-        Assert.That(batch.RectCount,                Is.EqualTo(58));
+        Assert.That(batch.TuiRectCount,             Is.EqualTo(58));
         Assert.That(batch.Texts.Length,             Is.EqualTo(151));
         Assert.That(frameBuffer.ColorCells.Length,  Is.EqualTo(1500));
         

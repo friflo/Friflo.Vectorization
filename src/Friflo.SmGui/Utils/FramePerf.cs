@@ -49,8 +49,13 @@ public class FramePerf
         Fps(gui);
         var stats = batch.LastFrameStats;
         
-        gui.LabelInt("draws  ",         stats.DrawCalls);
-        gui.LabelInt("quads  ",         stats.QuadCount);
+        if (gui.UiType.IsTui()) {
+            gui.LabelInt("commands ",       stats.TuiCommands);
+            gui.LabelInt("rects    ",       stats.TuiRects);
+        } else {
+            gui.LabelInt("draws  ",         stats.DrawCalls);
+            gui.LabelInt("quads  ",         stats.QuadCount);
+        }
         
         gui.Label("allocated bytes", Color32.Teal);
         gui.LabelLong("  render  ",     stats.RenderAlloc);

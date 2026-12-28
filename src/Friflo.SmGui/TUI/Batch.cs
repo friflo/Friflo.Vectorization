@@ -33,14 +33,15 @@ public sealed partial class TuiBatch : SmBatch
     private  readonly   List<char>              textBuffer      = [];
     private  readonly   List<Color32>           colorBuffer     = [];
     
-    public              ReadOnlySpan<char>      Texts       => CollectionsMarshal.AsSpan(textBuffer);
-    public              ReadOnlySpan<Color32>   Colors      => CollectionsMarshal.AsSpan(colorBuffer);
-    public              int                     RectCount   => tuiRects.Count; // only for unit tests
-    internal            ReadOnlySpan<TuiRect>   Rects       => CollectionsMarshal.AsSpan(tuiRects);
-    public              float                   CharWidth   => charWidth;
-    public              float                   LineHeight  => lineHeight;
-    public              float                   XScale      => xScale;
-    public              float                   YScale      => yScale;
+    public              ReadOnlySpan<char>      Texts           => CollectionsMarshal.AsSpan(textBuffer);
+    public              ReadOnlySpan<Color32>   Colors          => CollectionsMarshal.AsSpan(colorBuffer);
+    public              int                     TuiCommandCount => rectCommands.Count;
+    public              int                     TuiRectCount    => tuiRects.Count;
+    internal            ReadOnlySpan<TuiRect>   Rects           => CollectionsMarshal.AsSpan(tuiRects);
+    public              float                   CharWidth       => charWidth;
+    public              float                   LineHeight      => lineHeight;
+    public              float                   XScale          => xScale;
+    public              float                   YScale          => yScale;
     
 
     public   override   string                  ToString()  => batchName;
