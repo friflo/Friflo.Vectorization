@@ -54,7 +54,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
                                             get => app;
                                             set => SetApp(value);
                                         }
-    public          LocalHost?          localHost;
+    public          LocalHost?          LocalHost { get; set; }
     public          bool                IsPlayer => Application.isPlaying;
 
     private         UnityGuiBackend?    guiBackend;
@@ -83,7 +83,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         CaptureWorldPose();
         SmGuiRenderFeature.AddHost(this);
         useGUILayout = false; // Prevent allocation by OnGUI() method
-        localHost = new LocalHost {
+        LocalHost = new LocalHost {
             RuntimeEventHandler = new UnityEventHandler()
         };
         
@@ -97,7 +97,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     {
         app         = value;
         appAssigned = true;
-        localHost?.SetClientActions(new UnityClientAction(this));
+        LocalHost?.SetClientActions(new UnityClientAction(this));
         var config = value?.SessionLoop.Config;
         if (config == null || !Application.isPlaying) {
             return;
@@ -201,14 +201,15 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (backend.pipeline.IsDisposed) {
             return;
         }
-        if (localHost == null) {
+        var host = LocalHost;
+        if (host == null) {
             return;
         }
         if (app == null && !appAssigned) {
-            app = new DefaultGuiApp(new GuiContext(Backend, localHost));
+            app = new DefaultGuiApp(new GuiContext(Backend, host));
         }
-        batch ??= Backend.CreateBatch(localHost);
-        localHost.NewFrame();
+        batch ??= Backend.CreateBatch(host);
+        host.NewFrame();
         if (isFocused) {
             // Forward keyboard input only while this UI component has focus.
             ForwardKeyboardInput(backend);
@@ -218,7 +219,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         batch.SetBackground(background);
         
         app?.RenderApp(batch, renderWidth, renderHeight);
-        inputMouse?.SetMouseCursor(localHost);
+        inputMouse?.SetMouseCursor(host);
 
         batch.DrawCommandList(cmd, cx);
 
