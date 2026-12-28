@@ -107,9 +107,9 @@ public sealed class LocalHost : GuiHost
     public  SmRuntime               Runtime             { get; init; } = new();
     public  SmRuntimeEventHandler?  RuntimeEventHandler { get; init; }
 
-    public new void NewFrame() => base.NewFrame();
+    public new void NewFrame()                                              => base.NewFrame();
 
-    public new void AddEvent(in SmEvent ev) => input.AddEvent(ev);
+    public new void AddEvent(in SmEvent ev)                                 => input.AddEvent(ev);
     public new void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
     public new void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
     
