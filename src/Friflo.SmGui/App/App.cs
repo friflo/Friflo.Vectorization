@@ -33,7 +33,9 @@ public abstract class SmGuiApp
     /// </summary>
     public  readonly SmSessionLoop  SessionLoop;
 
-    
+    /// <summary>
+    /// Factory used to create the <see cref="GuiView"/> for each session.
+    /// </summary>
     protected        ViewFactory    ViewFactory { get; init => SessionLoop.viewFactory = value; } = DefaultView.Create;
     
     protected SmGuiApp(GuiContext cx)
