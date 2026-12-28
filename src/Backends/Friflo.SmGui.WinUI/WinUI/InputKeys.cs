@@ -12,10 +12,10 @@ namespace Friflo.SmGui.WinUI;
 // [Public]
 public class WinUiInputKeys
 {
-    private readonly GuiHost        host;
+    private readonly LocalHost      host;
     private readonly SkiaGuiControl control;
 
-    internal WinUiInputKeys(SkiaGuiControl control, GuiHost host)
+    internal WinUiInputKeys(SkiaGuiControl control, LocalHost host)
     {
         this.host = host;
         this.control = control;

@@ -1,5 +1,4 @@
-﻿using Demos.BasicGui;
-using Friflo.SmGui;
+﻿using Friflo.SmGui;
 using Friflo.SmGui.WebRTC;
 
 namespace UnoApp;

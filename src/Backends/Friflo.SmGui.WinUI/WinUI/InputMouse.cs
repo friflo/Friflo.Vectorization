@@ -15,11 +15,11 @@ namespace Friflo.SmGui.WinUI;
 [Public]
 public sealed class WinUiInputMouse
 {
-    private readonly    GuiHost         host;
+    private readonly    LocalHost       host;
     private readonly    SkiaGuiControl  element;
     private             MouseCursor     mouseCursor;
 
-    internal WinUiInputMouse(SkiaGuiControl element, GuiHost host)
+    internal WinUiInputMouse(SkiaGuiControl element, LocalHost host)
     {
         this.element = element;
         this.host = host;
