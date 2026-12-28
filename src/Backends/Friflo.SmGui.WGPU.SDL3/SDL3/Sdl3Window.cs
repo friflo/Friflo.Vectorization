@@ -44,7 +44,7 @@ public class Sdl3Window
     // --- SmGui fields
     internal    InitOptions             initOptions;
     private     SmGuiApp?               app;
-    private readonly LocalHost          localHost = new();
+    private readonly LocalHost          localHost;
     private     SmGuiBackend?           guiBackend;
     private     Sdl3GuiInput?           sdlGuiInput;
     private     Sdl3Cursor?             sdlCursor;
@@ -53,6 +53,9 @@ public class Sdl3Window
     public Sdl3Window(string title, int width, int height, CreateGuiApp? createGuiApp, CreateRenderer createRenderer)
     {
         initOptions = new InitOptions{ title = title, width = width, height = height, createRenderer = createRenderer, createGuiApp = createGuiApp };
+        localHost = new LocalHost {
+            RuntimeEventHandler = Sdl3EventHandler.Instance
+        };
     }
     
     public int Run()

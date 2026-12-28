@@ -1,6 +1,6 @@
 ﻿using Friflo.SmGui;
 using Friflo.SmGui.WGPU;
-using Friflo.WGPU.SDL3;
+
 
 // ReSharper disable ConvertToPrimaryConstructor
 namespace Friflo.WGPU;
@@ -28,9 +28,7 @@ public sealed class WgpuRenderer : IWgpuRenderer
     
     public WgpuRenderer(WgpuHost wgpuHost)
     {
-        wgpuBackend = new WgpuGuiBackend(wgpuHost.Device, new DefaultGuiAssets()) {
-            RuntimeEventHandler = Sdl3EventHandler.Instance
-        };
+        wgpuBackend = new WgpuGuiBackend(wgpuHost.Device, new DefaultGuiAssets());
     }
     
     public void CreateBatch(SmGuiApp app, GuiHost guiHost, TextureFormat swapChainFormat) {

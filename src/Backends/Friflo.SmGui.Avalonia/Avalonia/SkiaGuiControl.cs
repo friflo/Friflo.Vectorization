@@ -26,7 +26,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         skiaBatch;
     private             SmGuiApp?               app;
-    private readonly    LocalHost               localHost = new();
+    private readonly    LocalHost               localHost;
     private             AvaloniaInputMouse?     inputMouse;
     private             AvaloniaInputKeys?      inputKeys;
     private             AvaloniaIdleLoop?       idleLoop;
@@ -48,6 +48,9 @@ public sealed class SkiaGuiControl : Control, IDisposable
 
         AttachedToVisualTree    += (_, _) => idleLoop?.Attach();
         DetachedFromVisualTree  += (_, _) => idleLoop?.Detach();
+        localHost = new LocalHost {
+            RuntimeEventHandler = new AvaloniaEventHandler()
+        };
     }
     
     internal void OnIdle() {
@@ -59,9 +62,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend  = new SkiaSharpGuiBackend(assets) {
-            RuntimeEventHandler = new AvaloniaEventHandler()
-        };
+        guiBackend  = new SkiaSharpGuiBackend(assets);
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         lock (batchLock) {
             skiaBatch = guiBackend.CreateBatch(localHost);

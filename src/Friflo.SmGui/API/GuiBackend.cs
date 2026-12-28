@@ -3,7 +3,7 @@
 
 using System;
 using System.IO;
-using Friflo.SmGui.Runtime;
+
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable InconsistentNaming
@@ -39,8 +39,6 @@ public abstract class SmGuiBackend : IDisposable
     private             SmFont?                 defaultFont;
     protected readonly  IGuiAssets              assets;
     public              IGuiAssets              Assets              => assets;
-    public              SmRuntime               Runtime             { get; init; } = new();
-    public              SmRuntimeEventHandler?  RuntimeEventHandler { get; init; }
     
     public    virtual   SmFont      DefaultFont => defaultFont ??= assets.CreateDefaultFont(this);
 

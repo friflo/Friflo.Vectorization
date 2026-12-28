@@ -49,7 +49,7 @@ var cpuBackend  = new CpuBackend("TUI", new DefaultGuiAssets());
 var appState    = new AppState(cpuBackend);
 
 // Create one session loop per App
-var loop = new SmSessionLoop(cpuBackend, new LoopOptions {
+var loop = new SmSessionLoop(cpuBackend, null, new LoopOptions {
     UseSecureSessionGuids = false
 }) {
     ViewFactory = session => new BasicTuiView(appState, session)

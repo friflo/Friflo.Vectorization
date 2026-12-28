@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Friflo.SmGui.Runtime;
 
 // ReSharper disable ConvertConstructorToMemberInitializers
 // ReSharper disable InlineTemporaryVariable
@@ -99,6 +100,9 @@ public class GuiHost
 /// </summary>
 public sealed class LocalHost : GuiHost
 {
+    public  SmRuntime               Runtime             { get; init; } = new();
+    public  SmRuntimeEventHandler?  RuntimeEventHandler { get; init; }
+
     public new void NewFrame() => base.NewFrame();
 
     public new void AddEvent(in SmEvent ev) => input.AddEvent(ev);

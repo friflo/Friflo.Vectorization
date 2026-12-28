@@ -99,7 +99,7 @@ public sealed partial class SmSessionLoop : IDisposable
     private             LocalClient?                                localClient;
 #endregion
     
-    public SmSessionLoop(SmGuiBackend localBackend, LoopOptions? options = null)
+    public SmSessionLoop(SmGuiBackend localBackend, LocalHost? localHost = null, LoopOptions? options = null)
     {
         this.localBackend   = localBackend;
         if (localBackend is not CpuBackend cpu) {
@@ -116,12 +116,14 @@ public sealed partial class SmSessionLoop : IDisposable
         appTimer            = new AppTimer(this, 60);
         
         useSecureSessionGuids   = options?.UseSecureSessionGuids ?? false;
-        eventQueue.runtime      = localBackend.Runtime;
+        if (localHost != null) {
+            eventQueue.runtime = localHost.Runtime;
+            var runtimeEventHandler = localHost.RuntimeEventHandler;
         
-        var runtimeEventHandler = localBackend.RuntimeEventHandler;
-        eventQueue.runtimeEventHandler = runtimeEventHandler;
-        if (runtimeEventHandler != null) {
-            runtimeEventHandler.ProcessReadyEvents += IterateSessions;
+            eventQueue.runtimeEventHandler = runtimeEventHandler;
+            if (runtimeEventHandler != null) {
+                runtimeEventHandler.ProcessReadyEvents += IterateSessions;
+            }
         }
     }
     

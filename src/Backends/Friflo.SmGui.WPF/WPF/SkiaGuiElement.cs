@@ -21,7 +21,7 @@ public sealed class SkiaGuiElement : SKGLElement
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
-    private readonly LocalHost      localHost = new();
+    private readonly LocalHost      localHost;
     private WpfInputKeys?           inputKeys;
     private WpfInputMouse?          inputMouse;
     private WpfIdleLoop?            idleLoop;
@@ -34,6 +34,9 @@ public sealed class SkiaGuiElement : SKGLElement
         Loaded      += OnLoaded;
         Unloaded    += OnUnloaded;
         designMode  = DesignerProperties.GetIsInDesignMode(this);
+        localHost = new LocalHost {
+            RuntimeEventHandler = new WpfEventHandler()
+        };
     }
     
     private void OnLoaded(object sender, RoutedEventArgs e) {
@@ -49,9 +52,7 @@ public sealed class SkiaGuiElement : SKGLElement
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend  = new SkiaSharpGuiBackend(assets) {
-            RuntimeEventHandler = new WpfEventHandler()
-        };
+        guiBackend  = new SkiaSharpGuiBackend(assets);
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost);
         inputKeys   = new WpfInputKeys(this, localHost);

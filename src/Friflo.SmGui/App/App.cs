@@ -40,7 +40,7 @@ public abstract class SmGuiApp : IDisposable
     protected SmGuiApp(GuiContext cx, LoopOptions? options = null)
     {
         localHost = cx.localHost;
-        SessionLoop = new SmSessionLoop(cx.backend, options) {
+        SessionLoop = new SmSessionLoop(cx.backend, cx.localHost, options) {
             ViewFactory = ViewFactory
         };
     }

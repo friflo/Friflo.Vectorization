@@ -20,13 +20,13 @@ internal static class Program
     private static async Task Main(string[] args)
     {
         var demo = args.Length > 0 ? args[0] : "BasicGui";
-        var backend  = new CpuBackend("Wasm", new DefaultGuiAssets()) {
+        var localHost = new LocalHost {
             Runtime             = new WasmRuntime(),
             RuntimeEventHandler = WasmRuntimeEventHandler.Instance
         };
-        var localHost = new LocalHost();
-        var app = CreatApp(demo, new GuiContext(backend, localHost));
-        var loop = app.SessionLoop;
+        var backend = new CpuBackend("Wasm", new DefaultGuiAssets());
+        var app     = CreatApp(demo, new GuiContext(backend, localHost));
+        var loop    = app.SessionLoop;
         
         var config = new AppConfig(loop);
         await SmSignalingClient.ConnectAsync(config, new Uri($"https://smgui.runasp.net/?app={demo}"), AppIdType.Auto);
