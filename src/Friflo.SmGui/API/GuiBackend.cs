@@ -33,7 +33,16 @@ public enum SmTextureUsage
   TransientAttachment   = 32,
 }
 
-
+/// <summary>
+/// Base class of a graphics backend: owns the GPU resources shared by all GUIs of a process.<br/>
+/// A backend creates vertex / index buffers, textures and fonts. Typically, one backend exists per process.
+/// </summary>
+/// <remarks>
+/// A backend is independent of any GUI state. Window positions, scroll positions and input belong to a
+/// <see cref="GuiHost"/>, so many independent GUIs can use the same backend.<br/>
+/// Backends are implemented by backend packages (e.g. Unity, Godot, MonoGame, OpenTK, Raylib, KNI, Skia, wgpu, Avalonia, MAUI, etc).<br/>
+/// <see cref="SmGuiApp"/>s receive a backend via <see cref="GuiContext"/> and use it to create textures or fonts.
+/// </remarks>
 public abstract class SmGuiBackend : IDisposable
 {
     private             SmFont?     defaultFont;
