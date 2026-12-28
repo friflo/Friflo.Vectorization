@@ -31,7 +31,7 @@ public partial class SmGuiControl : Control
     private             GodotGuiBackend?    guiBackend;
     private             GodotBatch?         batch;
     private             SmGuiApp?           app;
-    protected readonly  LocalHost           localHost = new();
+    protected readonly  LocalHost           localHost;
     private             bool                appAssigned;
     private             int                 lastWidth;
     private             int                 lastHeight;
@@ -41,18 +41,18 @@ public partial class SmGuiControl : Control
     
     public SmGuiControl() {
         inputMouse = new GodotInputMouse(this);
+        localHost = new LocalHost();
+        localHost.SetClientActions(new GodotClientAction(this));
     }
     
-    private GodotGuiBackend CreateDefaultBackend() {
-        var backend = new GodotGuiBackend(SmGuiSettings.DefaultGuiAssets, SmGuiSettings.GetPipeline());
-        localHost.SetClientActions(new GodotClientAction(this));
-        return backend;
+    private static GodotGuiBackend CreateDefaultBackend()
+    {
+        return new GodotGuiBackend(SmGuiSettings.DefaultGuiAssets, SmGuiSettings.GetPipeline());
     }
     
     private void SetApp(SmGuiApp? value) {
         app = value;
         appAssigned = true;
-        localHost.SetClientActions(new GodotClientAction(this));
     }
 
     protected override void Dispose(bool disposing) {
