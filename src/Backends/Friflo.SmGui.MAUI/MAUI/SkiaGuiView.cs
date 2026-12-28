@@ -21,7 +21,7 @@ public sealed class SkiaGuiView : ContentView
     internal readonly   SKGLView                skiaView;
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         batch;
-    private             AppHost?                host;
+    private             SmGuiApp?               app;
     
     public SkiaGuiView()
     {
@@ -43,13 +43,13 @@ public sealed class SkiaGuiView : ContentView
             guiBackend  = new SkiaSharpGuiBackend(assets) {
                 RuntimeEventHandler = new MauiEventHandler()
             };
-            host        = createGuiApp(guiBackend);
-            var guiHost = host.GuiHost;
+            app         = createGuiApp(guiBackend);
+            var guiHost = app.GuiHost;
             batch       = guiBackend.CreateBatch(guiHost);
-            host.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
+            app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
             
             guiHost.SetClientActions(new MauiClientAction(this));
-            MauiInput.AttachPointerGestures(this, host.GuiHost);
+            MauiInput.AttachPointerGestures(this, app.GuiHost);
         }
     }
 
@@ -57,7 +57,7 @@ public sealed class SkiaGuiView : ContentView
     {
         // Console.WriteLine($"Key: {e.Key} Character: `{e.Character}` {e.IsDown} ");
         var keyEvent = new KeyEvent { code = e.Key, isDown = e.IsDown };
-        host?.GuiHost.AddEvent(new SmEvent(e.IsDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
+        app?.GuiHost.AddEvent(new SmEvent(e.IsDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
         InvalidateGui();
         return e.Handled;
     }
@@ -97,16 +97,16 @@ public sealed class SkiaGuiView : ContentView
     
     private void RenderView()
     {
-        clearColor = host?.ClearValue ?? Color32.Transparent;
+        clearColor = app?.ClearValue ?? Color32.Transparent;
         if (guiBackend == null || batch == null) {
             return;
         }
         lock (paintLock) {
             using var stats = new FrameStatsScope(batch);
-            host?.GuiHost.NewFrame();
+            app?.GuiHost.NewFrame();
             var size = skiaView.CanvasSize;
-            host?.RenderApp(batch, (int)size.Width, (int)size.Height);
-            MauiCursor.SetMouseCursor(host?.GuiHost, this);
+            app?.RenderApp(batch, (int)size.Width, (int)size.Height);
+            MauiCursor.SetMouseCursor(app?.GuiHost, this);
         }
         skiaView.InvalidateSurface();
     }
@@ -135,8 +135,8 @@ public sealed class SkiaGuiView : ContentView
     
     private void Dispose()
     {
-        host?.Shutdown();
-        host = null;
+        app?.Shutdown();
+        app = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();

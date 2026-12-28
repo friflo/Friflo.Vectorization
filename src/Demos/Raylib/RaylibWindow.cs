@@ -15,7 +15,7 @@ namespace Raylib;
 /// </summary>
 public class RaylibWindow : IDisposable
 {
-    private             AppHost?            host;
+    private             SmGuiApp?           app;
     private             RaylibGuiBackend?   guiBackend;
     private             RaylibBatch?        batch;
     private readonly    RaylibInputMouse    inputMouse  = new();
@@ -40,9 +40,9 @@ public class RaylibWindow : IDisposable
     public void Run()
     {
         guiBackend  = new RaylibGuiBackend(new DefaultGuiAssets());
-        host        = createGuiApp(guiBackend);
-        batch       = guiBackend.CreateBatch(host.GuiHost);
-        host.GuiHost.SetClientActions(new RaylibClientAction());
+        app         = createGuiApp(guiBackend);
+        batch       = guiBackend.CreateBatch(app.GuiHost);
+        app.GuiHost.SetClientActions(new RaylibClientAction());
         SetWindowIcon();
 
         while (!Rl.WindowShouldClose())
@@ -55,16 +55,16 @@ public class RaylibWindow : IDisposable
     {
         using var stats = new FrameStatsScope(batch);
         Rl.BeginDrawing();
-        var color = host?.ClearValue ?? 0xBA64D2ff; // 0xACACACFF / 0xE4B9F1FF
+        var color = app?.ClearValue ?? 0xBA64D2ff; // 0xACACACFF / 0xE4B9F1FF
         Rl.ClearBackground(color.AsRaylibColor());
 
         var width   = Rl.GetScreenWidth();
         var height  = Rl.GetScreenHeight();
-        var guiHost = host?.GuiHost;
+        var guiHost = app?.GuiHost;
         inputMouse.UpdateInput(guiHost);
         inputKeys.UpdateInput(guiHost);
         guiHost?.NewFrame();
-        host?.RenderApp(batch!, width, height);
+        app?.RenderApp(batch!, width, height);
         if (!Rl.IsWindowReady()) {
             return;
         }
@@ -79,8 +79,8 @@ public class RaylibWindow : IDisposable
         if (Rl.IsWindowReady()) {
             Rl.CloseWindow();
         }
-        host?.Shutdown();
-        host = null;
+        app?.Shutdown();
+        app = null;
         batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();

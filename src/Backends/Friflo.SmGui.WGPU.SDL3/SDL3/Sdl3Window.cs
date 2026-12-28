@@ -43,7 +43,7 @@ public class Sdl3Window
     private     ExceptionDispatchInfo?  callbackException;
     // --- SmGui fields
     internal    InitOptions             initOptions;
-    private     AppHost?                host;
+    private     SmGuiApp?               app;
     private     SmGuiBackend?           guiBackend;
     private     Sdl3GuiInput?           sdlGuiInput;
     private     Sdl3Cursor?             sdlCursor;
@@ -158,14 +158,14 @@ public class Sdl3Window
         wgpuHost    = new WgpuHost(osHandle, osInstance, driver);
         renderer    = initOptions.createRenderer(wgpuHost);
         if (initOptions.createGuiApp != null) {
-            host = renderer.CreateGuiApp(initOptions.createGuiApp);
+            app = renderer.CreateGuiApp(initOptions.createGuiApp);
         }
         SetWindowSize();
 
         // --- setup SmGui (optional)
         guiBackend  = renderer.GuiBackend;
         if (guiBackend != null) {
-            host?.GuiHost.SetClientActions(new Sdl3ClientAction(window));
+            app?.GuiHost.SetClientActions(new Sdl3ClientAction(window));
             sdlGuiInput = new Sdl3GuiInput();
             sdlCursor   = new Sdl3Cursor();
         }
@@ -215,7 +215,7 @@ public class Sdl3Window
         if (target.IsNull) {     // window minimized?
             return SDL.AppResult.Continue;
         }
-        var guiHost = host?.GuiHost;
+        var guiHost = app?.GuiHost;
         guiHost?.NewFrame();
         
         renderer?.OnFrame(target);
@@ -249,16 +249,15 @@ public class Sdl3Window
                 }
                 break;
         }
-        if (host != null && wgpuHost != null) {
-            sdlGuiInput!.HandleGuiInput(host.GuiHost, ev, wgpuHost.DpiScale);
+        if (app != null && wgpuHost != null) {
+            sdlGuiInput!.HandleGuiInput(app.GuiHost, ev, wgpuHost.DpiScale);
         }
         return SDL.AppResult.Continue;
     }
     
     protected virtual void OnQuit()
     {
-        host?.Shutdown();
-        host = null;
+        app?.Shutdown();
         
         guiBackend?.Dispose();
         guiBackend = null;

@@ -16,11 +16,11 @@ public sealed class BasicDrawApp : SmGuiApp
         localView = new BasicDrawView(resources, CreateLocalSession());
     }
 
-    protected override void Dispose() {
+    public override void Dispose() {
         resources.Dispose();
     }
     
-    protected override void RenderApp(SmBatch batch,  int width, int height)
+    public override void RenderApp(SmBatch batch,  int width, int height)
     {
         SessionLoop.IterateSessions();
         localView.RenderGui(batch, width, height);

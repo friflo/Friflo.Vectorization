@@ -1,6 +1,7 @@
 // Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using Friflo.SmGui.Session;
 
 // ReSharper disable UnassignedField.Global
@@ -18,7 +19,7 @@ namespace Friflo.SmGui;
 /// It provides a lean API so that applications based on <see cref="SmGuiApp"/> remain decoupled from the underlying graphics backend.<br/>
 /// Note: This class is used in <c>Friflo.SmGui</c> only by <see cref="AppConfig"/>.
 /// </remarks>
-public abstract class SmGuiApp
+public abstract class SmGuiApp : IDisposable
 {
     /// <summary>
     /// Sets a custom background clear color for the backend window. <br/>
@@ -41,14 +42,14 @@ public abstract class SmGuiApp
         };
     }
     
-    internal void Shutdown() {
+    public void Shutdown() {
         SessionLoop.Dispose();
         Dispose();
     }
     
-    protected virtual void Dispose() { }
+    public virtual void Dispose() { }
     
-    protected internal abstract void RenderApp(SmBatch batch, int width, int height);
+    public abstract void RenderApp(SmBatch batch, int width, int height);
     
     /// <summary>
     /// Enables remote session support (such as an HTTP server or signaling client)
@@ -69,43 +70,13 @@ public abstract class SmGuiApp
         return SessionLoop.CreateLocalSession(GuiHost);
     }
     
-    internal readonly GuiHost GuiHost = new();
+    public readonly GuiHost GuiHost = new();
 }
 
 /// <summary>
 /// Factory delegate used to instantiate a <see cref="SmGuiApp"/> with a given backend.
 /// </summary>
-public delegate AppHost CreateGuiApp(SmGuiBackend backend);
-
-public sealed class AppHost
-{
-    private readonly    SmGuiApp        App;
-    public  readonly    GuiHost         GuiHost;
-    
-    public              Color32?        ClearValue  => App.ClearValue;
-    public              SmSessionLoop   SessionLoop => App.SessionLoop;
-
-    private AppHost(SmGuiApp app) {
-        App     = app;
-        GuiHost = app.GuiHost;
-    }
-    
-    public void RenderApp(SmBatch batch, int width, int height) {
-        App.RenderApp(batch, width, height);
-    }
-    
-    public void IterateSessions() {
-        App.SessionLoop.IterateSessions();
-    }
-    
-    public void Shutdown() {
-        App.Shutdown();
-    }
-    
-    public static implicit operator AppHost(SmGuiApp app) => new(app);
-}
-
-
+public delegate SmGuiApp CreateGuiApp(SmGuiBackend backend);
 
 
 

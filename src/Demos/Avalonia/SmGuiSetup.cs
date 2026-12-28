@@ -11,7 +11,7 @@ public static class SmGuiSetup
     private static readonly AppConfig Config = new();
     
     /// Creates an SmGui App entry point for the given backend and remote sessions.
-    public static AppHost CreateGuiApp(SmGuiBackend backend) {
+    public static SmGuiApp CreateGuiApp(SmGuiBackend backend) {
         return AppFactory.CreateApp(backend).WithSessions(Config);
     }
     
