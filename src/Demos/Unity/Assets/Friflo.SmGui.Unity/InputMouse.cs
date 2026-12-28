@@ -21,7 +21,7 @@ public sealed class UnityInputMouse
         this.host = host;
     }
         
-    public void UpdateInput(GuiHost? host, SmMouseButton mouseButton, Vector2 mousePos, SmEventType mouseEventType)
+    public void UpdateInput(LocalHost? host, SmMouseButton mouseButton, Vector2 mousePos, SmEventType mouseEventType)
     {
         if (host == null) return;
 

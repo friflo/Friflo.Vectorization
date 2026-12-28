@@ -51,7 +51,7 @@ public sealed partial class SmGuiHost
         
         // Debug.Log($"pos: {mousePos} {mouseEventType} {eventData.button}");
         var button = MapMouseButton(eventData.button);
-        inputMouse?.UpdateInput(app?.GuiHost, button, mousePos, mouseEventType);
+        inputMouse?.UpdateInput(localHost, button, mousePos, mouseEventType);
     }
     
     private static SmMouseButton MapMouseButton(PointerEventData.InputButton inputButton)

@@ -54,6 +54,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
                                             get => app;
                                             set => SetApp(value);
                                         }
+    public readonly LocalHost           localHost = new();
     public          bool                IsPlayer => Application.isPlaying;
 
     private         UnityGuiBackend?    guiBackend;
@@ -100,7 +101,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     {
         app         = value;
         appAssigned = true;
-        app?.GuiHost.SetClientActions(new UnityClientAction(this));
+        localHost.SetClientActions(new UnityClientAction(this));
         var config = value?.SessionLoop.Config;
         if (config == null || !Application.isPlaying) {
             return;
@@ -205,16 +206,10 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             return;
         }
         if (app == null && !appAssigned) {
-            app = new DefaultGuiApp(Backend);
+            app = new DefaultGuiApp(new GuiContext(Backend, localHost));
         }
-        var guiHost = app?.GuiHost;
-        if (batch == null) {
-            if (guiHost == null) {
-                return;
-            }
-            batch = Backend.CreateBatch(guiHost);
-        }
-        guiHost?.NewFrame();
+        batch ??= Backend.CreateBatch(localHost);
+        localHost.NewFrame();
         if (isFocused) {
             // Forward keyboard input only while this UI component has focus.
             ForwardKeyboardInput(backend);
@@ -224,7 +219,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         batch.SetBackground(background);
         
         app?.RenderApp(batch, renderWidth, renderHeight);
-        inputMouse?.SetMouseCursor(guiHost);
+        inputMouse?.SetMouseCursor(localHost);
 
         batch.DrawCommandList(cmd, cx);
 

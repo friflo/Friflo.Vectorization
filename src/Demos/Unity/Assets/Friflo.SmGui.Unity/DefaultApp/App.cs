@@ -7,7 +7,7 @@ public sealed class DefaultGuiApp : SmGuiApp
 {
     private  readonly   DefaultGuiView    localView;
 
-    public DefaultGuiApp(SmGuiBackend backend) : base(backend)
+    public DefaultGuiApp(GuiContext context) : base(context)
     {
         // assign view factory for remote sessions
         ViewFactory = session => new DefaultGuiView(this, session);

@@ -12,7 +12,7 @@ namespace Friflo.SmGui.Unity;
 
 public static class UnityInputKeys
 {
-    public static void UpdateInput(GuiHost? host, Event ev)
+    public static void UpdateInput(LocalHost? host, Event ev)
     {
         if (host == null) {
             return;
