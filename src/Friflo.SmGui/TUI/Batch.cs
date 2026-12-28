@@ -232,6 +232,7 @@ public sealed partial class TuiBatch : SmBatch
                                     cell.color      = Color32.BlendFast(cell.color,      fill.color);
                                 }
                             }
+                            cellWrites += (endY - startY) * (endX - startX);
                             continue;
                         }
                         for (int y = startY; y < endY; y++) {
