@@ -11,6 +11,20 @@ using System.Numerics;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui;
 
+/// <summary>
+/// Provides read-only access to the state of a GUI.<br/>
+/// <list type="bullet">
+///   <item>
+///     Mouse events caused by a user, such as position, buttons, and wheel via <see cref="input"/>.
+///   </item>
+///   <item>
+///     Stores window positions and sizes made by a user by dragging or resizing a window.
+///   </item>
+///   <item>
+///     Stores scroll positions made by a user by dragging scroll bars or via the mouse wheel.
+///   </item>
+/// </list>
+/// </summary>
 public class GuiHost
 {
     public   readonly   GuiInput                        input;
@@ -80,6 +94,9 @@ public class GuiHost
     }
 }
 
+/// <summary>
+/// Used exclusively by the app shell to push keyboard and mouse events to a <see cref="GuiHost"/> for a local backend.
+/// </summary>
 public sealed class LocalHost : GuiHost
 {
     public new void NewFrame() => base.NewFrame();
