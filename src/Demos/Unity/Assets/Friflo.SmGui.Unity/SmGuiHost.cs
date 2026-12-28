@@ -9,6 +9,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
+// ReSharper disable ConvertConstructorToMemberInitializers
 // ReSharper disable Unity.PerformanceCriticalCodeInvocation
 // ReSharper disable MergeIntoPattern
 // ReSharper disable InconsistentNaming
@@ -54,7 +55,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
                                             get => app;
                                             set => SetApp(value);
                                         }
-    public          LocalHost?          LocalHost { get; set; }
+    public readonly LocalHost           LocalHost;
     public          bool                IsPlayer => Application.isPlaying;
 
     private         UnityGuiBackend?    guiBackend;
@@ -72,7 +73,12 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     private         Canvas?             canvas;
     internal        bool                HasCommandsToDraw => !offscreen;
 
-    
+    public SmGuiHost() {
+        LocalHost = new LocalHost {
+            RuntimeEventHandler = new UnityEventHandler()
+        };
+    }
+        
     private void Awake()
     {
         EnsureCoreStackInEditor();
@@ -83,9 +89,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         CaptureWorldPose();
         SmGuiRenderFeature.AddHost(this);
         useGUILayout = false; // Prevent allocation by OnGUI() method
-        LocalHost = new LocalHost {
-            RuntimeEventHandler = new UnityEventHandler()
-        };
+
         
         // Keep vertex colors in gamma space for custom UI shader conversion.
         //  if (TryGetComponent<Canvas>(out var canvas)) {
