@@ -98,6 +98,10 @@ public class GuiHost
 /// <summary>
 /// Used exclusively by the app shell to push keyboard and mouse events to a GUI for a local backend.
 /// </summary>
+/// <remarks> 
+/// Intentionally not reachable from user code: only the shell may inject input events.<br/>
+/// Remote sessions use <see cref="GuiHost"/> directly, their events arrive through the remote channel.
+/// </remarks>
 public sealed class LocalHost : GuiHost
 {
     public  SmRuntime               Runtime             { get; init; } = new();
