@@ -36,9 +36,9 @@ public enum SmTextureUsage
 
 public abstract class SmGuiBackend : IDisposable
 {
-    private             SmFont?                 defaultFont;
-    protected readonly  IGuiAssets              assets;
-    public              IGuiAssets              Assets              => assets;
+    private             SmFont?     defaultFont;
+    protected readonly  IGuiAssets  assets;
+    public              IGuiAssets  Assets      => assets;
     
     public    virtual   SmFont      DefaultFont => defaultFont ??= assets.CreateDefaultFont(this);
 
