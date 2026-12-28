@@ -23,6 +23,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
     private     SkiaSharpGuiBackend?    guiBackend;
     private     SkiaSharpBatch?         batch;
     private     SmGuiApp?               app;
+    private readonly LocalHost          localHost = new();
     private     UnoInputKeys?           inputKeys;
     private     UnoInputMouse?          inputMouse;
     //
@@ -48,14 +49,13 @@ public sealed class SkiaGuiControl : SKCanvasElement
         guiBackend = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new UnoEventHandler(this)
         };
-        app        = createGuiApp(guiBackend);
-        var guiHost = app.GuiHost;
-        batch      = guiBackend.CreateBatch(guiHost);
+        app        = createGuiApp(new GuiContext(guiBackend, localHost));
+        batch      = guiBackend.CreateBatch(localHost);
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
-        guiHost.SetClientActions(new UnoClientAction());
-        inputKeys  = new UnoInputKeys(this, guiHost);
-        inputMouse = new UnoInputMouse(this, guiHost);
+        localHost.SetClientActions(new UnoClientAction());
+        inputKeys  = new UnoInputKeys(this, localHost);
+        inputMouse = new UnoInputMouse(this, localHost);
 
         InvalidateGui();
     }
@@ -103,7 +103,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
             skCanvas.Clear(color);
 
             if (guiBackend != null && batch != null) {
-                app?.GuiHost.NewFrame();
+                localHost.NewFrame();
                 app?.RenderApp(batch, pixelWidth, pixelHeight);
                 batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);
                 inputMouse?.SetMouseCursor();

@@ -12,10 +12,10 @@ namespace Friflo.SmGui.Uno;
 [Public]
 public class UnoInputKeys
 {
-    private readonly GuiHost        host;
+    private readonly LocalHost      host;
     private readonly SkiaGuiControl control;
 
-    internal UnoInputKeys(SkiaGuiControl control, GuiHost host)
+    internal UnoInputKeys(SkiaGuiControl control, LocalHost host)
     {
         this.host = host;
         this.control = control;

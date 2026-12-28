@@ -14,11 +14,11 @@ namespace Friflo.SmGui.Uno;
 [Public]
 public sealed class UnoInputMouse
 {
-    private readonly    GuiHost         host;
+    private readonly    LocalHost       host;
     private readonly    SkiaGuiControl  control;
     private             MouseCursor     mouseCursor;
 
-    internal UnoInputMouse(SkiaGuiControl control, GuiHost host)
+    internal UnoInputMouse(SkiaGuiControl control, LocalHost host)
     {
         this.control = control;
         this.host = host;
