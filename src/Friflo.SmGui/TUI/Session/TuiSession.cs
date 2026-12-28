@@ -27,7 +27,7 @@ internal sealed partial class TuiSession : SmSession
 {
     private  readonly   TuiColorMode        colorMode;
     private  readonly   TuiSessionShared    shared;         // instance: shared
-    private  readonly   CpuBackend          cpuBackend;     // instance: creates / owns
+    internal readonly   CpuBackend          cpuBackend;     // instance: creates / owns
     private  readonly   TuiBatch            tuiBatch;       // instance: creates / owns
     private  readonly   byte[]              sendBuffer      = new byte[60000];  // TODO  should be shared / grow if needed
     private             int                 sendBufferCount;
@@ -57,7 +57,6 @@ internal sealed partial class TuiSession : SmSession
     }
     
     // --- SmSession
-    protected internal override SmGuiBackend    Backend => cpuBackend;
     protected internal override SmBatch         Batch   => tuiBatch;
     
     internal override GuiReplay CreateReplay()

@@ -33,7 +33,7 @@ internal sealed class GuiSessionShared
 
 internal sealed partial class GuiSession : SmSession
 {
-    private  readonly   GuiBackend          guiBackend;         // instance: creates / owns
+    internal readonly   GuiBackend          guiBackend;         // instance: creates / owns
     private  readonly   GuiBatch            guiBatch;           // instance: creates / owns
     private  readonly   GuiSessionShared    shared;             // instance: shared
     
@@ -61,7 +61,6 @@ internal sealed partial class GuiSession : SmSession
         DebugInit();
     }
     
-    protected internal override SmGuiBackend    Backend => guiBackend;
     protected internal override SmBatch         Batch   => guiBatch;
 
 

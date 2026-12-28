@@ -14,7 +14,6 @@ internal sealed class LocalSession : SmSession
 {
     public LocalSession(SmClient client, GuiHost host, SessionKeys keys) : base(client, host, keys) { }
 
-    protected internal override SmGuiBackend    Backend => throw new NotImplementedException();
     protected internal override SmBatch         Batch   => throw new NotImplementedException();
     
     internal override           void            ProcessInput(ReadOnlySpan<byte> input) { }

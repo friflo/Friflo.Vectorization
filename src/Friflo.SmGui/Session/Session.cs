@@ -21,7 +21,6 @@ internal abstract class SmSession
     
     public    override          string          ToString()          => $"session: {keys.id}";
     
-    protected internal abstract SmGuiBackend    Backend             { get; }
     protected internal abstract SmBatch         Batch               { get; }
     internal           virtual  GuiReplay?      CreateReplay()      => null;
     internal           virtual  void            SendReplayCommands() { }

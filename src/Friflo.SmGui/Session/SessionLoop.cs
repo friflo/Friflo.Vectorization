@@ -169,7 +169,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var keys            = new SessionKeys(client.SessionId, default);
         var guiHost         = new GuiHost();
         var session         = new TuiSession(client, guiHost, keys, this, sessionTimer, TuiColorMode.RGB24);
-        var viewSession     = new ViewSession(this, session, client, session.Backend, sessionTimer);
+        var viewSession     = new ViewSession(this, session, client, session.cpuBackend, sessionTimer);
         ViewFactory(viewSession);
         session.viewSession = viewSession;
         
@@ -190,7 +190,7 @@ public sealed partial class SmSessionLoop : IDisposable
         var keys            = new SessionKeys(sessionId, sessionGuid);
         var host            = new GuiHost();
         var session         = new GuiSession(client, host, keys, this, sessionTimer);
-        var viewSession     = new ViewSession(this, session, client, session.Backend, sessionTimer);
+        var viewSession     = new ViewSession(this, session, client, session.guiBackend, sessionTimer);
         ViewFactory(viewSession);
         session.viewSession = viewSession;
         
