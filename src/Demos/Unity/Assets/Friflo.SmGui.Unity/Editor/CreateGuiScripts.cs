@@ -125,7 +125,7 @@ public class _CLASS_ : MonoBehaviour
 		host = GetComponent<SmGuiHost>();
 		var config = new AppConfig();
 		client = host.IsPlayer ? SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto) : null;
-		host.App = new _CLASS_App(host.Backend).WithSessions(config);
+		host.App = new _CLASS_App(new GuiContext(host.Backend, host.LocalHost)).WithSessions(config);
 	}
 	
 	private void OnDestroy() {
