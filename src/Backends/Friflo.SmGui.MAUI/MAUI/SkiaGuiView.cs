@@ -22,6 +22,7 @@ public sealed class SkiaGuiView : ContentView
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         batch;
     private             SmGuiApp?               app;
+    private readonly    LocalHost               localHost = new();
     
     public SkiaGuiView()
     {
@@ -43,13 +44,12 @@ public sealed class SkiaGuiView : ContentView
             guiBackend  = new SkiaSharpGuiBackend(assets) {
                 RuntimeEventHandler = new MauiEventHandler()
             };
-            app         = createGuiApp(guiBackend);
-            var guiHost = app.GuiHost;
-            batch       = guiBackend.CreateBatch(guiHost);
+            app         = createGuiApp(new GuiContext(guiBackend, localHost));
+            batch       = guiBackend.CreateBatch(localHost);
             app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
             
-            guiHost.SetClientActions(new MauiClientAction(this));
-            MauiInput.AttachPointerGestures(this, app.GuiHost);
+            localHost.SetClientActions(new MauiClientAction(this));
+            MauiInput.AttachPointerGestures(this, localHost);
         }
     }
 
@@ -57,7 +57,7 @@ public sealed class SkiaGuiView : ContentView
     {
         // Console.WriteLine($"Key: {e.Key} Character: `{e.Character}` {e.IsDown} ");
         var keyEvent = new KeyEvent { code = e.Key, isDown = e.IsDown };
-        app?.GuiHost.AddEvent(new SmEvent(e.IsDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
+        localHost.AddEvent(new SmEvent(e.IsDown ? SmEventType.KeyDown : SmEventType.KeyUp, keyEvent));
         InvalidateGui();
         return e.Handled;
     }
@@ -103,10 +103,10 @@ public sealed class SkiaGuiView : ContentView
         }
         lock (paintLock) {
             using var stats = new FrameStatsScope(batch);
-            app?.GuiHost.NewFrame();
+            localHost.NewFrame();
             var size = skiaView.CanvasSize;
             app?.RenderApp(batch, (int)size.Width, (int)size.Height);
-            MauiCursor.SetMouseCursor(app?.GuiHost, this);
+            MauiCursor.SetMouseCursor(localHost, this);
         }
         skiaView.InvalidateSurface();
     }

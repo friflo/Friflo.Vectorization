@@ -25,7 +25,7 @@ public static class MauiInput
     }
 
     [Public]
-    public static void AttachPointerGestures(SkiaGuiView targetView, GuiHost host)
+    public static void AttachPointerGestures(SkiaGuiView targetView, LocalHost host)
     {
         // Attach pointer gestures to the MAUI view to feed SmGui mouse state.
         var pointerGesture = new PointerGestureRecognizer();
