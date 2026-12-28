@@ -23,7 +23,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
     private     SkiaSharpGuiBackend?    guiBackend;
     private     SkiaSharpBatch?         batch;
     private     SmGuiApp?               app;
-    private readonly LocalHost          localHost = new();
+    private readonly LocalHost          localHost;
     private     UnoInputKeys?           inputKeys;
     private     UnoInputMouse?          inputMouse;
     //
@@ -39,6 +39,9 @@ public sealed class SkiaGuiControl : SKCanvasElement
         SizeChanged += OnSizeChanged;
         Loaded      += OnLoaded;
         Unloaded    += OnUnloaded;
+        localHost    = new LocalHost {
+            RuntimeEventHandler = new UnoEventHandler(this)
+        };
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -46,9 +49,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend = new SkiaSharpGuiBackend(assets) {
-            RuntimeEventHandler = new UnoEventHandler(this)
-        };
+        guiBackend = new SkiaSharpGuiBackend(assets);
         app        = createGuiApp(new GuiContext(guiBackend, localHost));
         batch      = guiBackend.CreateBatch(localHost);
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
