@@ -74,11 +74,16 @@ public abstract class SmGuiApp
     }
 }
 
+
 /// <summary>
 /// Factory delegate used to instantiate a <see cref="SmGuiApp"/> with a given backend.
 /// </summary>
 public delegate SmGuiApp CreateGuiApp(GuiContext cx);
 
+
+/// <summary>
+/// Initialization context passed to <see cref="CreateGuiApp"/> containing the graphics backend and a <see cref="LocalHost"/>.
+/// </summary>
 public readonly struct GuiContext
 {
     public   readonly   SmGuiBackend    backend;
