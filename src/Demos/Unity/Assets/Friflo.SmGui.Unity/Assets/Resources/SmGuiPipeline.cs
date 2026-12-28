@@ -8,6 +8,7 @@
 #endif
 
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 // ReSharper disable InconsistentNaming
@@ -40,7 +41,10 @@ public sealed class SmGuiPipeline : ScriptableObject
     internal static readonly int ScissorRectId      = Shader.PropertyToID("_ScissorRect");
     internal static readonly int UseScissorClipId   = Shader.PropertyToID("_UseScissorClip");
 
+    [NoAutoStaticsCleanup] // prevents  warning UAL0013: A type with static fields,
     private static SmGuiPipeline? _instance;
+    
+    [NoAutoStaticsCleanup] // prevents  warning UAL0013: A type with static fields,
     private static bool           _hooksRegistered;
 
     public static SmGuiPipeline Instance

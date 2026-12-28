@@ -5,6 +5,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
@@ -22,6 +23,7 @@ internal sealed class SmGuiRenderFeature : ScriptableRendererFeature
 
     private                 SmGuiRenderPass?    renderPass;
     
+    [NoAutoStaticsCleanup] // prevents  warning UAL0013: A type with static fields,
     private static readonly List<SmGuiHost>     Hosts = [];
 
 
