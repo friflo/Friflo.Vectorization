@@ -208,7 +208,7 @@ public sealed partial class SmSessionLoop : IDisposable
             return localSession;
         }
         if (localHost == null) {
-            throw new InvalidOperationException("SmSessionLoop() was created with localHost == null");
+            throw new InvalidOperationException("GuiContext / SmSessionLoop was created with localHost == null");
         }
         var client          = new LocalClient(this);
         var sessionId       = client.SessionId;
