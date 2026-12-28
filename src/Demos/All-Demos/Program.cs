@@ -17,20 +17,20 @@ HttpUtils.Start(webApp);
 // WebRTC browser sessions: signaling server hosts the page.  nuget: Friflo.SmGui.WebRTC
 var client = SmSignalingClient.Connect(config, new Uri(SignalingServer.Url), AppIdType.Auto);
 
-MonoGameRunner.Run("BasicGui",  backend => new Demos.BasicGui.BasicGuiApp(backend).     WithSessions(config));
-MonoGameRunner.Run("BasicDraw", backend => new Demos.BasicDraw.BasicDrawApp(backend).   WithSessions(config));
+MonoGameRunner.Run("BasicGui",  cx => new Demos.BasicGui.BasicGuiApp(cx).     WithSessions(config));
+MonoGameRunner.Run("BasicDraw", cx => new Demos.BasicDraw.BasicDrawApp(cx).   WithSessions(config));
 
-WgpuRunner.Run  ("BasicGui",    backend => new Demos.BasicGui.BasicGuiApp(backend).     WithSessions(config));
-WgpuRunner.Run  ("BasicDraw",   backend => new Demos.BasicDraw.BasicDrawApp(backend).   WithSessions(config));
+WgpuRunner.Run  ("BasicGui",    cx => new Demos.BasicGui.BasicGuiApp(cx).     WithSessions(config));
+WgpuRunner.Run  ("BasicDraw",   cx => new Demos.BasicDraw.BasicDrawApp(cx).   WithSessions(config));
 
-KniRunner.Run   ("BasicGui",    backend => new Demos.BasicGui.BasicGuiApp(backend).     WithSessions(config));
-KniRunner.Run   ("BasicDraw",   backend => new Demos.BasicDraw.BasicDrawApp(backend).   WithSessions(config));
+KniRunner.Run   ("BasicGui",    cx => new Demos.BasicGui.BasicGuiApp(cx).     WithSessions(config));
+KniRunner.Run   ("BasicDraw",   cx => new Demos.BasicDraw.BasicDrawApp(cx).   WithSessions(config));
 
-RaylibRunner.Run("BasicGui",    backend => new Demos.BasicGui.BasicGuiApp(backend).     WithSessions(config));
-RaylibRunner.Run("BasicDraw",   backend => new Demos.BasicDraw.BasicDrawApp(backend).   WithSessions(config));
+RaylibRunner.Run("BasicGui",    cx => new Demos.BasicGui.BasicGuiApp(cx).     WithSessions(config));
+RaylibRunner.Run("BasicDraw",   cx => new Demos.BasicDraw.BasicDrawApp(cx).   WithSessions(config));
 
-OpenTkRunner.Run("BasicGui",    backend => new Demos.BasicGui.BasicGuiApp(backend).     WithSessions(config));
-OpenTkRunner.Run("BasicDraw",   backend => new Demos.BasicDraw.BasicDrawApp(backend).   WithSessions(config));
+OpenTkRunner.Run("BasicGui",    cx => new Demos.BasicGui.BasicGuiApp(cx).     WithSessions(config));
+OpenTkRunner.Run("BasicDraw",   cx => new Demos.BasicDraw.BasicDrawApp(cx).   WithSessions(config));
 
 HttpUtils.Stop(webApp);
 client.Close();
