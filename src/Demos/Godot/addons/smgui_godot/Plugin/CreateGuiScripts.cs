@@ -85,7 +85,7 @@ internal partial class CreateGuiScripts : GodotObject
 			{
 				var config = new AppConfig();
 				client = IsPlayer ? SmSignalingClient.Connect(config, new Uri("https://smgui.runasp.net/?app=godot-app"), AppIdType.Auto) : null;
-				App = new _CLASS_App(Backend).WithSessions(config);
+				App = new _CLASS_App(new GuiContext(Backend, localHost)).WithSessions(config);
 			}
 			
 			protected override void Dispose(bool disposing)
