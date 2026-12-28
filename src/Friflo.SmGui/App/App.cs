@@ -32,14 +32,12 @@ public abstract class SmGuiApp : IDisposable
     /// See <see cref="AppConfig"/> example how to set up an HTTP server or a signaling client.
     /// </summary>
     public  readonly SmSessionLoop  SessionLoop;
-    
-    private readonly GuiHost        localHost;
+
     
     protected        ViewFactory    ViewFactory { get; init => SessionLoop.viewFactory = value; } = DefaultView.Create;
     
     protected SmGuiApp(GuiContext cx, LoopOptions? options = null)
     {
-        localHost = cx.localHost;
         SessionLoop = new SmSessionLoop(cx.backend, cx.localHost, options) {
             ViewFactory = ViewFactory
         };
@@ -70,7 +68,7 @@ public abstract class SmGuiApp : IDisposable
     }
     
     protected ViewSession CreateLocalSession() {
-        return SessionLoop.CreateLocalSession(localHost);
+        return SessionLoop.CreateLocalSession();
     }
 }
 

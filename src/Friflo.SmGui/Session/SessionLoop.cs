@@ -97,6 +97,7 @@ public sealed partial class SmSessionLoop : IDisposable
     internal readonly   SmGuiBackend                                localBackend;
     private             ViewSession?                                localSession;
     private             LocalClient?                                localClient;
+    private  readonly   LocalHost?                                  localHost;
 #endregion
     
     public SmSessionLoop(SmGuiBackend localBackend, LocalHost? localHost = null, LoopOptions? options = null)
@@ -116,14 +117,16 @@ public sealed partial class SmSessionLoop : IDisposable
         appTimer            = new AppTimer(this, 60);
         
         useSecureSessionGuids   = options?.UseSecureSessionGuids ?? false;
-        if (localHost != null) {
-            eventQueue.runtime = localHost.Runtime;
-            var runtimeEventHandler = localHost.RuntimeEventHandler;
-        
-            eventQueue.runtimeEventHandler = runtimeEventHandler;
-            if (runtimeEventHandler != null) {
-                runtimeEventHandler.ProcessReadyEvents += IterateSessions;
-            }
+        this.localHost = localHost;
+        if (localHost == null) {
+            return;
+        }
+        eventQueue.runtime = localHost.Runtime;
+        var runtimeEventHandler = localHost.RuntimeEventHandler;
+    
+        eventQueue.runtimeEventHandler = runtimeEventHandler;
+        if (runtimeEventHandler != null) {
+            runtimeEventHandler.ProcessReadyEvents += IterateSessions;
         }
     }
     
@@ -199,17 +202,20 @@ public sealed partial class SmSessionLoop : IDisposable
         SessionsChanged?.Invoke(new SessionsChangedArgs(client.SessionId, SessionsChangedType.Added));
     }
     
-    internal ViewSession CreateLocalSession(GuiHost host)
+    internal ViewSession CreateLocalSession()
     {
         if (localSession != null) {
             return localSession;
+        }
+        if (localHost == null) {
+            throw new InvalidOperationException("SmSessionLoop() was created with localHost == null");
         }
         var client          = new LocalClient(this);
         var sessionId       = client.SessionId;
         var sessionTimer    = new SessionTimer(appTimer, sessionId);
         var sessionGuid     = useSecureSessionGuids ? new SessionGuid(Guid.NewGuid()) : new SessionGuid(sessionId.id);
         var keys            = new SessionKeys(sessionId, sessionGuid);
-        var session         = new LocalSession(client, host, keys);
+        var session         = new LocalSession(client, localHost, keys);
         var viewSession     = new ViewSession(this, session, client, localBackend, sessionTimer);
         session.viewSession = viewSession;
         localClient         = client;
