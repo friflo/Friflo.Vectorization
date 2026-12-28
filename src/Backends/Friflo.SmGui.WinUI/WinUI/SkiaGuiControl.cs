@@ -25,7 +25,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
     private     SkiaSharpGuiBackend?    guiBackend;
     private     SkiaSharpBatch?         batch;
     private     SmGuiApp?               app;
-    private readonly LocalHost          localHost = new();
+    private readonly LocalHost          localHost;
     private     WinUiInputKeys?         inputKeys;
     private     WinUiInputMouse?        inputMouse;
     //
@@ -42,6 +42,9 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         SizeChanged  += OnSizeChanged;
         Loaded       += OnLoaded;
         Unloaded     += OnUnloaded;
+        localHost     = new LocalHost {
+            RuntimeEventHandler = new WinUiEventHandler(this)
+        };
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -49,9 +52,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         if (guiBackend != null) {
             throw new InvalidOperationException("GuiApp already attached");
         }
-        guiBackend = new SkiaSharpGuiBackend(assets) {
-            RuntimeEventHandler = new WinUiEventHandler(this)
-        };
+        guiBackend = new SkiaSharpGuiBackend(assets);
         app        = createGuiApp(new GuiContext(guiBackend, localHost));
         batch      = guiBackend.CreateBatch(localHost);
         app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true);
