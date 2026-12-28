@@ -11,7 +11,7 @@ using System.Numerics;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui;
 
-public sealed class GuiHost
+public class GuiHost
 {
     public   readonly   GuiInput                        input;
     internal readonly   Dictionary<string, GuiWindow>   windows     = new();
@@ -28,7 +28,7 @@ public sealed class GuiHost
         clientAction    = NoopClientAction.Instance;
     }
     
-    public void NewFrame()
+    internal void NewFrame()
     {
         foreach (var window in windowOrder) {
             window.NewFrame();
@@ -36,12 +36,12 @@ public sealed class GuiHost
         input.NewFrame();
     }
 
-    public void AddEvent(in SmEvent ev) => input.AddEvent(ev);
+    internal void AddEvent(in SmEvent ev) => input.AddEvent(ev);
     
-    public void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
-    public void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
+    internal void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
+    internal void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
     
-    public void SetClientActions(ClientAction clientAction) {
+    internal void SetClientActions(ClientAction clientAction) {
         this.clientAction = clientAction ?? throw new ArgumentNullException(nameof(clientAction));
     }
     
@@ -78,4 +78,15 @@ public sealed class GuiHost
     {
         return GetTopWindowAt(screenPos) == targetWindow;
     }
+}
+
+public sealed class LocalHost : GuiHost
+{
+    public new void NewFrame() => base.NewFrame();
+
+    public new void AddEvent(in SmEvent ev) => input.AddEvent(ev);
+    public new void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
+    public new void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
+    
+    public new void SetClientActions(ClientAction clientAction)             => base.SetClientActions(clientAction);
 }

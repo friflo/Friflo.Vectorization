@@ -11,7 +11,7 @@ namespace Friflo.SmGui.MonoGame;
 
 public class MonoGameInputMouse
 {
-    public void UpdateInput(GuiHost? host)
+    public void UpdateInput(LocalHost? host)
     {
         if (host == null) return;
         // --- mouse events

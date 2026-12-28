@@ -16,6 +16,7 @@ namespace Raylib;
 public class RaylibWindow : IDisposable
 {
     private             SmGuiApp?           app;
+    private readonly    LocalHost           localHost = new();
     private             RaylibGuiBackend?   guiBackend;
     private             RaylibBatch?        batch;
     private readonly    RaylibInputMouse    inputMouse  = new();
@@ -40,9 +41,9 @@ public class RaylibWindow : IDisposable
     public void Run()
     {
         guiBackend  = new RaylibGuiBackend(new DefaultGuiAssets());
-        app         = createGuiApp(guiBackend);
-        batch       = guiBackend.CreateBatch(app.GuiHost);
-        app.GuiHost.SetClientActions(new RaylibClientAction());
+        app         = createGuiApp(new GuiContext(guiBackend, localHost));
+        batch       = guiBackend.CreateBatch(localHost);
+        localHost.SetClientActions(new RaylibClientAction());
         SetWindowIcon();
 
         while (!Rl.WindowShouldClose())
@@ -60,16 +61,15 @@ public class RaylibWindow : IDisposable
 
         var width   = Rl.GetScreenWidth();
         var height  = Rl.GetScreenHeight();
-        var guiHost = app?.GuiHost;
-        inputMouse.UpdateInput(guiHost);
-        inputKeys.UpdateInput(guiHost);
-        guiHost?.NewFrame();
+        inputMouse.UpdateInput(localHost);
+        inputKeys.UpdateInput(localHost);
+        localHost.NewFrame();
         app?.RenderApp(batch!, width, height);
         if (!Rl.IsWindowReady()) {
             return;
         }
         batch?.DrawCommandList(0, 0, width, height);
-        inputMouse.SetMouseCursor(guiHost);
+        inputMouse.SetMouseCursor(localHost);
         
         Rl.EndDrawing();
     }

@@ -26,6 +26,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
     private             SkiaSharpGuiBackend?    guiBackend;
     private             SkiaSharpBatch?         skiaBatch;
     private             SmGuiApp?               app;
+    private readonly    LocalHost               localHost = new();
     private             AvaloniaInputMouse?     inputMouse;
     private             AvaloniaInputKeys?      inputKeys;
     private             AvaloniaIdleLoop?       idleLoop;
@@ -61,17 +62,16 @@ public sealed class SkiaGuiControl : Control, IDisposable
         guiBackend  = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new AvaloniaEventHandler()
         };
-        app         = createGuiApp(guiBackend);
-        var guiHost = app.GuiHost;
+        app         = createGuiApp(new GuiContext(guiBackend, localHost));
         lock (batchLock) {
-            skiaBatch = guiBackend.CreateBatch(guiHost);
+            skiaBatch = guiBackend.CreateBatch(localHost);
         }
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
-        inputMouse  = new AvaloniaInputMouse(this, guiHost);
-        inputKeys   = new AvaloniaInputKeys(this, guiHost);
+        inputMouse  = new AvaloniaInputMouse(this, localHost);
+        inputKeys   = new AvaloniaInputKeys(this, localHost);
 
-        guiHost.SetClientActions(new AvaloniaClientAction(this));
+        localHost.SetClientActions(new AvaloniaClientAction(this));
     }
     
     internal void InvalidateGui() {
@@ -92,7 +92,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         var batch = skiaBatch;
         using var stats = new FrameStatsScope(batch);
         if (guiBackend != null && batch != null) {
-            app?.GuiHost.NewFrame();
+            localHost.NewFrame();
             lock (batchLock) {
                 app?.RenderApp(batch, (int)canvasBounds.Width, (int)canvasBounds.Height);
             }

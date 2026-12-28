@@ -15,7 +15,7 @@ public class RaylibInputKeys
     private readonly    KeyboardKey[] allKeys       = Enum.GetValues<KeyboardKey>();
     private readonly    bool[]        keyDownStates = new bool[512];
 
-    public void UpdateInput(GuiHost? host)
+    public void UpdateInput(LocalHost? host)
     {
         if (host == null) return;
         // --- keyboard events

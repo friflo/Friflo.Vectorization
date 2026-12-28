@@ -11,10 +11,10 @@ namespace Friflo.SmGui.WinForms;
 [Public]
 public class WinFormsInputKeys
 {
-    private readonly    GuiHost         host;
+    private readonly    LocalHost       host;
     private readonly    SkiaGuiControl  control;
     
-    internal WinFormsInputKeys(SkiaGuiControl control, GuiHost host) {
+    internal WinFormsInputKeys(SkiaGuiControl control, LocalHost host) {
         this.host    = host;
         this.control = control;
         control.KeyDown         += HandleKeyDown;

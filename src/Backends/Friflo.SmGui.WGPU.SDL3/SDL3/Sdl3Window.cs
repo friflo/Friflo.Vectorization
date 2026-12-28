@@ -44,6 +44,7 @@ public class Sdl3Window
     // --- SmGui fields
     internal    InitOptions             initOptions;
     private     SmGuiApp?               app;
+    private readonly LocalHost          localHost = new();
     private     SmGuiBackend?           guiBackend;
     private     Sdl3GuiInput?           sdlGuiInput;
     private     Sdl3Cursor?             sdlCursor;
@@ -157,15 +158,17 @@ public class Sdl3Window
         // --- setup wgpu resources 
         wgpuHost    = new WgpuHost(osHandle, osInstance, driver);
         renderer    = initOptions.createRenderer(wgpuHost);
-        if (initOptions.createGuiApp != null) {
-            app = renderer.CreateGuiApp(initOptions.createGuiApp);
+        guiBackend  = renderer.GuiBackend;
+        if (guiBackend != null && initOptions.createGuiApp != null) {
+            app     = initOptions.createGuiApp(new GuiContext(guiBackend, localHost));
+            renderer.CreateBatch(app, localHost, wgpuHost.SwapChainFormat);
         }
         SetWindowSize();
 
         // --- setup SmGui (optional)
-        guiBackend  = renderer.GuiBackend;
+
         if (guiBackend != null) {
-            app?.GuiHost.SetClientActions(new Sdl3ClientAction(window));
+            localHost.SetClientActions(new Sdl3ClientAction(window));
             sdlGuiInput = new Sdl3GuiInput();
             sdlCursor   = new Sdl3Cursor();
         }
@@ -215,12 +218,11 @@ public class Sdl3Window
         if (target.IsNull) {     // window minimized?
             return SDL.AppResult.Continue;
         }
-        var guiHost = app?.GuiHost;
-        guiHost?.NewFrame();
+        localHost.NewFrame();
         
         renderer?.OnFrame(target);
         
-        if (guiHost != null) sdlCursor!.SetCursor(guiHost.input.CurrentCursor);
+        sdlCursor?.SetCursor(localHost.input.CurrentCursor);
         
         wgpuHost.Context.Queue.Submit();
         wgpuHost.Surface.Present();
@@ -250,7 +252,7 @@ public class Sdl3Window
                 break;
         }
         if (app != null && wgpuHost != null) {
-            sdlGuiInput!.HandleGuiInput(app.GuiHost, ev, wgpuHost.DpiScale);
+            sdlGuiInput!.HandleGuiInput(localHost, ev, wgpuHost.DpiScale);
         }
         return SDL.AppResult.Continue;
     }

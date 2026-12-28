@@ -15,11 +15,11 @@ namespace Friflo.SmGui.WPF;
 [Public]
 public class WpfInputMouse : IDisposable
 {
-    private readonly    GuiHost         host;
+    private readonly    LocalHost       host;
     private readonly    SkiaGuiElement  element;
     private             MouseCursor     mouseCursor;
 
-    internal WpfInputMouse (SkiaGuiElement element, GuiHost host) {
+    internal WpfInputMouse (SkiaGuiElement element, LocalHost host) {
         this.host    = host;
         this.element = element;
         element.MouseDown   += MouseDown;

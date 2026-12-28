@@ -12,7 +12,7 @@ namespace Friflo.SmGui.OpenTK;
 
 public class OpenTkInputMouse
 {
-    public void UpdateInput(GuiHost? host, NativeWindow window)
+    public void UpdateInput(LocalHost? host, NativeWindow window)
     {
         if (host == null) return;
         // --- mouse events

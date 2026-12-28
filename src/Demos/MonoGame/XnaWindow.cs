@@ -13,6 +13,7 @@ namespace MonoGame;
 public class XnaWindow : Game
 {
     private             SmGuiApp?               app;
+    private readonly    LocalHost               localHost = new();
     private             MonoGameGuiBackend?     guiBackend;
     private             MonoGameBatch?          batch;
     private readonly    MonoGameInputMouse      inputMouse  = new();
@@ -42,9 +43,9 @@ public class XnaWindow : Game
     protected override void Initialize()
     {
         guiBackend  = new MonoGameGuiBackend(GraphicsDevice, new DefaultGuiAssets());
-        app         = createGuiApp(guiBackend);
-        batch       = guiBackend.CreateBatch(app.GuiHost);
-        app.GuiHost.SetClientActions(new MonoGameClientAction(this, graphics));
+        app         = createGuiApp(new GuiContext(guiBackend, localHost));
+        batch       = guiBackend.CreateBatch(localHost);
+        localHost.SetClientActions(new MonoGameClientAction(this, graphics));
         base.Initialize();
     }
 
@@ -63,13 +64,12 @@ public class XnaWindow : Game
         
         var width   = device.PresentationParameters.BackBufferWidth;
         var height  = device.PresentationParameters.BackBufferHeight;
-        var guiHost = app?.GuiHost;
-        inputMouse.UpdateInput(guiHost);
-        inputKeys.UpdateInput(guiHost);
-        guiHost?.NewFrame();
+        inputMouse.UpdateInput(localHost);
+        inputKeys.UpdateInput(localHost);
+        localHost.NewFrame();
         app?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(device, 0, 0, width, height);
-        inputMouse.SetMouseCursor(guiHost);
+        inputMouse.SetMouseCursor(localHost);
 
         base.Draw(gameTime);
     }

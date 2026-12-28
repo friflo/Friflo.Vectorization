@@ -13,10 +13,10 @@ namespace Friflo.SmGui.WPF;
 [Public]
 public class WpfInputKeys : IDisposable
 {
-    private readonly GuiHost        host;
+    private readonly LocalHost      host;
     private readonly SkiaGuiElement element;
 
-    internal WpfInputKeys(SkiaGuiElement element, GuiHost host)
+    internal WpfInputKeys(SkiaGuiElement element, LocalHost host)
     {
         this.host    = host;
         this.element = element;

@@ -24,7 +24,8 @@ internal static class Program
             Runtime             = new WasmRuntime(),
             RuntimeEventHandler = WasmRuntimeEventHandler.Instance
         };
-        var app = CreatApp(demo, backend);
+        var localHost = new LocalHost();
+        var app = CreatApp(demo, new GuiContext(backend, localHost));
         var loop = app.SessionLoop;
         
         var config = new AppConfig(loop);
@@ -34,13 +35,13 @@ internal static class Program
         loop.SessionsChanged += _ =>  JSHost.GlobalThis.SetProperty("onSessionsChanged", loop.SessionCount);
     }
     
-    private static SmGuiApp CreatApp(string demo,SmGuiBackend backend)
+    private static SmGuiApp CreatApp(string demo, GuiContext cx)
     {
         switch (demo) {
             default:
-            case "HelloWorld":  return new HelloGuiApp(backend);
-            case "BasicDraw":   return new BasicDrawApp(backend);
-            case "BasicGui":    return new BasicGuiApp(backend);
+            case "HelloWorld":  return new HelloGuiApp(cx);
+            case "BasicDraw":   return new BasicDrawApp(cx);
+            case "BasicGui":    return new BasicGuiApp(cx);
         }
     }
 }

@@ -32,7 +32,7 @@ public class Tests_Gui_window1
     public void Tests_Gui_window1_TUI_char()
     {
         var backend     = new CpuBackend("Test", new TuiAssets());
-        var host        = new GuiHost();
+        var host        = new LocalHost();
         var frameBuffer = new FrameBuffer();
         var batch       = backend.CreateTuiBatch(host, TuiColorMode.Monochrome);
 
@@ -68,7 +68,7 @@ public class Tests_Gui_window1
     public void Tests_Gui_window1_TUI_color()
     {
         var backend     = new CpuBackend("Test", new TuiAssets());
-        var host        = new GuiHost();
+        var host        = new LocalHost();
         var frameBuffer = new FrameBuffer();
         var batch       = backend.CreateTuiBatch(host, TuiColorMode.Monochrome);
 

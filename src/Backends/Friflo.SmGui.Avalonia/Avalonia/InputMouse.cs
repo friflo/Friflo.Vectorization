@@ -14,11 +14,11 @@ namespace Friflo.SmGui.Avalonia;
 [Public]
 public sealed class AvaloniaInputMouse: IDisposable
 {
-    private readonly    GuiHost         host;
+    private readonly    LocalHost       host;
     private readonly    SkiaGuiControl  control;
     private             MouseCursor     mouseCursor;
 
-    internal AvaloniaInputMouse(SkiaGuiControl control, GuiHost host)
+    internal AvaloniaInputMouse(SkiaGuiControl control, LocalHost host)
     {
         this.control = control;
         this.host    = host;

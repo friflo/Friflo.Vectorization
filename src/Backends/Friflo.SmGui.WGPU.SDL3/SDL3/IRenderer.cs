@@ -22,7 +22,7 @@ public interface IWgpuRenderer
     public void             OnShutdown();
     
     // --- SmGui setup
-    public SmGuiApp?        CreateGuiApp   (CreateGuiApp createGui) => null;
+    public void             CreateBatch(SmGuiApp app, GuiHost guiHost, TextureFormat swapChainFormat) { }
     public SmGuiBackend?    GuiBackend      => null;
 }
 

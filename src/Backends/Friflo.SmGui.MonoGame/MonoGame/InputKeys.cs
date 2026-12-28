@@ -14,7 +14,7 @@ public class MonoGameInputKeys
     private readonly Keys[] allKeys          = Enum.GetValues<Keys>();
     private readonly bool[] keyDownStates    = new bool[256];
     
-    public void UpdateInput(GuiHost? host)
+    public void UpdateInput(LocalHost? host)
     {
         if (host == null) return;
         // --- keyboard events

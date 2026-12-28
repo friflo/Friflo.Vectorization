@@ -12,10 +12,10 @@ namespace Friflo.SmGui.Avalonia;
 [Public]
 public class AvaloniaInputKeys : IDisposable
 {
-    private readonly GuiHost        host;
+    private readonly LocalHost      host;
     private readonly SkiaGuiControl control;
 
-    internal AvaloniaInputKeys(SkiaGuiControl control, GuiHost host)
+    internal AvaloniaInputKeys(SkiaGuiControl control, LocalHost host)
     {
         this.host    = host;
         this.control = control;

@@ -21,6 +21,7 @@ public sealed class SkiaGuiElement : SKGLElement
     private SkiaSharpGuiBackend?    guiBackend;
     private SkiaSharpBatch?         batch;
     private SmGuiApp?               app;
+    private readonly LocalHost      localHost = new();
     private WpfInputKeys?           inputKeys;
     private WpfInputMouse?          inputMouse;
     private WpfIdleLoop?            idleLoop;
@@ -51,13 +52,12 @@ public sealed class SkiaGuiElement : SKGLElement
         guiBackend  = new SkiaSharpGuiBackend(assets) {
             RuntimeEventHandler = new WpfEventHandler()
         };
-        app         = createGuiApp(guiBackend);
-        var guiHost = app.GuiHost;
-        batch       = guiBackend.CreateBatch(guiHost);
-        inputKeys   = new WpfInputKeys(this, guiHost);
-        inputMouse  = new WpfInputMouse(this, guiHost);
+        app         = createGuiApp(new GuiContext(guiBackend, localHost));
+        batch       = guiBackend.CreateBatch(localHost);
+        inputKeys   = new WpfInputKeys(this, localHost);
+        inputMouse  = new WpfInputMouse(this, localHost);
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
-        guiHost.SetClientActions(new WpfClientAction(this));
+        localHost.SetClientActions(new WpfClientAction(this));
     }
 
     internal void OnIdle()
@@ -89,7 +89,7 @@ public sealed class SkiaGuiElement : SKGLElement
         skCanvas.Clear(color.AsSkColor());
 
         if (guiBackend != null && batch != null) {
-            app?.GuiHost.NewFrame();
+            localHost.NewFrame();
             app?.RenderApp(batch, pixelWidth, pixelHeight);
             inputMouse?.SetMouseCursor();
             batch.DrawCommandList(skCanvas, 0, 0, pixelWidth, pixelHeight);

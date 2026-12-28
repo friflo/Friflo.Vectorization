@@ -18,13 +18,14 @@ public class Cli : IDisposable
 {
     private readonly        CpuBackend      guiBackend;
     private readonly        SmGuiApp        app;
+    private readonly        LocalHost       localHost = new();
     private readonly        SmSessionLoop   loop;
     private static readonly TextWriter      Cout = Console.Out;
 
     public Cli(string title, CreateGuiApp createGuiApp)
     {
         guiBackend  = new CpuBackend("CLI", new DefaultGuiAssets());
-        app         = createGuiApp(guiBackend);
+        app         = createGuiApp(new GuiContext(guiBackend, localHost));
         loop        = app.SessionLoop;
         Cout.WriteLine($"{title} started");
         Cout.WriteLine($"Web:    {loop.Config.WebApp}");

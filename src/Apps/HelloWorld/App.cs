@@ -9,7 +9,7 @@ public sealed class HelloGuiApp : SmGuiApp
     /// shared by all sessions - plain field, no lock: all sessions run on the loop thread.
     internal            float           sharedSlider = 50;
 
-    public HelloGuiApp(SmGuiBackend backend) : base(backend)
+    public HelloGuiApp(GuiContext cx) : base(cx)
     {
         // assign view factory for remote sessions
         ViewFactory = session => new HelloGuiView(this, session);

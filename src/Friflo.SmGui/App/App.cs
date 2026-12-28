@@ -33,11 +33,14 @@ public abstract class SmGuiApp : IDisposable
     /// </summary>
     public  readonly SmSessionLoop  SessionLoop;
     
+    private readonly GuiHost        localHost;
+    
     protected        ViewFactory    ViewFactory { get; init => SessionLoop.viewFactory = value; } = DefaultView.Create;
     
-    protected SmGuiApp(SmGuiBackend backend, LoopOptions? options = null)
+    protected SmGuiApp(GuiContext cx, LoopOptions? options = null)
     {
-        SessionLoop = new SmSessionLoop(backend, options) {
+        localHost = cx.localHost;
+        SessionLoop = new SmSessionLoop(cx.backend, options) {
             ViewFactory = ViewFactory
         };
     }
@@ -67,16 +70,25 @@ public abstract class SmGuiApp : IDisposable
     }
     
     protected ViewSession CreateLocalSession() {
-        return SessionLoop.CreateLocalSession(GuiHost);
+        return SessionLoop.CreateLocalSession(localHost);
     }
-    
-    public readonly GuiHost GuiHost = new();
 }
 
 /// <summary>
 /// Factory delegate used to instantiate a <see cref="SmGuiApp"/> with a given backend.
 /// </summary>
-public delegate SmGuiApp CreateGuiApp(SmGuiBackend backend);
+public delegate SmGuiApp CreateGuiApp(GuiContext cx);
+
+public readonly struct GuiContext
+{
+    public   readonly   SmGuiBackend    backend;
+    internal readonly   LocalHost       localHost;
+    
+    public GuiContext(SmGuiBackend backend, LocalHost localHost) {
+        this.backend    = backend;
+        this.localHost  = localHost;
+    }
+}
 
 
 

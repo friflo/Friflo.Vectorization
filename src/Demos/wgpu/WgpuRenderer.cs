@@ -18,7 +18,6 @@ public sealed class WgpuRenderer : IWgpuRenderer
     private             WgpuBatch?              batch;
     private readonly    GpuRenderPassDescriptor renderPassDescriptor    = new () { colorAttachments = [ default ] };
     private readonly    PerfLog                 perfLog                 = new();
-    private readonly    TextureFormat           swapChainFormat;
     
 
     public void OnShutdown()
@@ -32,18 +31,16 @@ public sealed class WgpuRenderer : IWgpuRenderer
         wgpuBackend = new WgpuGuiBackend(wgpuHost.Device, new DefaultGuiAssets()) {
             RuntimeEventHandler = Sdl3EventHandler.Instance
         };
-        swapChainFormat = wgpuHost.SwapChainFormat;
     }
     
-    public SmGuiApp CreateGuiApp(CreateGuiApp createGui) {
-        app     = createGui(GuiBackend);
-        batch   = wgpuBackend.CreateBatch(app.GuiHost, swapChainFormat);
-        return app;
+    public void CreateBatch(SmGuiApp app, GuiHost guiHost, TextureFormat swapChainFormat) {
+        this.app = app;
+        batch = wgpuBackend.CreateBatch(guiHost, swapChainFormat);
     }
     
     public void OnWindowChanged(int width, int height)
     {
-        var color = app!.ClearValue ?? 0x999C9EFF;
+        var color = app?.ClearValue ?? 0x999C9EFF;
         renderPassDescriptor.colorAttachments[0] = new GpuRenderPassColorAttachment {
             loadOp      = LoadOp.Clear,
             storeOp     = StoreOp.Store,

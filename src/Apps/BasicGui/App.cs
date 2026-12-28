@@ -9,9 +9,9 @@ public sealed class BasicGuiApp : SmGuiApp
     internal readonly   DemoResources   resources;
     internal            float           sharedSlider = 0.8f;
 
-    public BasicGuiApp(SmGuiBackend backend) : base(backend)
+    public BasicGuiApp(GuiContext cx) : base(cx)
     {
-        resources   = new DemoResources(backend);
+        resources   = new DemoResources(cx.backend);
         // assign view factory for remote sessions
         ViewFactory = session => new BasicGuiView(this, session);
         localView   = new BasicGuiView(this, CreateLocalSession());

@@ -50,7 +50,7 @@ internal class Sdl3GuiInput : IDisposable
     private nint gamepad;
 
     /// <summary> Use <c> dpiScale = new Vector2(1, 1) </c> if not available. </summary>
-    internal void HandleGuiInput(GuiHost host, in SDL.Event ev, Vector2 dpiScale)
+    internal void HandleGuiInput(LocalHost host, in SDL.Event ev, Vector2 dpiScale)
     {
         var type = (SDL.EventType)ev.Type;
         switch (type)

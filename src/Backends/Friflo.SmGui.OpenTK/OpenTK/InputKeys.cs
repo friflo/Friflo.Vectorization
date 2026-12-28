@@ -15,7 +15,7 @@ public class OpenTkInputKeys
     private readonly Keys[] allKeys          = Enum.GetValues<Keys>();
     private readonly bool[] keyDownStates    = new bool[512];
     
-    public void UpdateInput(GuiHost? host, NativeWindow window)
+    public void UpdateInput(LocalHost? host, NativeWindow window)
     {
         if (host == null) return;
         // --- keyboard events

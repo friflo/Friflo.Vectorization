@@ -104,7 +104,7 @@ public static class Tests_Gui
 
         using var context   = device.BeginContext();
         using var guiBackend= new WgpuGuiBackend(device, new DefaultGuiAssets());
-        var host            = new GuiHost();
+        var host            = new LocalHost();
         using var batch     = guiBackend.CreateBatch(host, TextureFormat.RGBA8Unorm);
         using var target    = context.BeginRenderTarget(renderTargetView, "Texture-Encoder"u8);
         

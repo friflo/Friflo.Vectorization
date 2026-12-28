@@ -23,7 +23,7 @@ public static class SignalingServer
 /// </summary>
 public static class AppFactory
 {
-    public static SmGuiApp CreateApp(SmGuiBackend backend) => new BasicGuiApp(backend);
-//  public static SmGuiApp CreateApp(SmGuiBackend backend) => new BasicDrawApp(backend);
-//  public static SmGuiApp CreateApp(SmGuiBackend backend) => new HelloGuiApp(backend);
+    public static SmGuiApp CreateApp(GuiContext cx) => new BasicGuiApp(cx);
+//  public static SmGuiApp CreateApp(GuiContext cx) => new BasicDrawApp(cx);
+//  public static SmGuiApp CreateApp(GuiContext cx) => new HelloGuiApp(cx);
 }
