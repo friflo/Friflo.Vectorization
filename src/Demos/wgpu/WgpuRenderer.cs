@@ -22,7 +22,7 @@ public sealed class WgpuRenderer : IWgpuRenderer
 
     public void OnShutdown()
     {
-        app?.Dispose();
+        app?.Shutdown();
         batch?.Dispose();
     }
     

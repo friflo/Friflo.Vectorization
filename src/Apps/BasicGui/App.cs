@@ -17,7 +17,7 @@ public sealed class BasicGuiApp : SmGuiApp
         localView   = new BasicGuiView(this, CreateLocalSession());
     }
 
-    public override void Dispose() {
+    protected override void Dispose() {
         resources.Dispose();
     }
     
