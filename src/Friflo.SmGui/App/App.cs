@@ -3,6 +3,7 @@
 
 using Friflo.SmGui.Session;
 
+// ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable UnassignedField.Global
 // ReSharper disable InconsistentNaming
 // ReSharper disable ConvertToPrimaryConstructor
@@ -35,9 +36,9 @@ public abstract class SmGuiApp
     
     protected        ViewFactory    ViewFactory { get; init => SessionLoop.viewFactory = value; } = DefaultView.Create;
     
-    protected SmGuiApp(GuiContext cx, LoopOptions? options = null)
+    protected SmGuiApp(GuiContext cx)
     {
-        SessionLoop = new SmSessionLoop(cx.backend, cx.localHost, options) {
+        SessionLoop = new SmSessionLoop(cx.backend, cx.localHost, cx.LoopOptions) {
             ViewFactory = ViewFactory
         };
     }
@@ -79,6 +80,8 @@ public delegate SmGuiApp CreateGuiApp(GuiContext cx);
 public readonly struct GuiContext
 {
     public   readonly   SmGuiBackend    backend;
+    public              LoopOptions?    LoopOptions { get; init; }
+    
     internal readonly   LocalHost       localHost;
     
     public GuiContext(SmGuiBackend backend, LocalHost localHost) {
