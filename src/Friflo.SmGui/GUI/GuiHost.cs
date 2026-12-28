@@ -53,9 +53,6 @@ public class GuiHost
 
     internal void AddEvent(in SmEvent ev) => input.AddEvent(ev);
     
-    internal void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
-    internal void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
-    
     internal void SetClientActions(ClientAction clientAction) {
         this.clientAction = clientAction ?? throw new ArgumentNullException(nameof(clientAction));
     }
@@ -110,8 +107,8 @@ public sealed class LocalHost : GuiHost
     public new void NewFrame()                                              => base.NewFrame();
 
     public new void AddEvent(in SmEvent ev)                                 => input.AddEvent(ev);
-    public new void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
-    public new void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
+    public     void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
+    public     void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
     
     public new void SetClientActions(ClientAction clientAction)             => base.SetClientActions(clientAction);
 }
