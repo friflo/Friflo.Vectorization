@@ -12,7 +12,7 @@ using System.Numerics;
 namespace Friflo.SmGui;
 
 /// <summary>
-/// Provides read-only access to the state of a GUI.<br/>
+/// Provides read-only access to the state of a GUI.
 /// <list type="bullet">
 ///   <item>
 ///     Mouse events caused by a user, such as position, buttons, and wheel via <see cref="input"/>.
@@ -95,7 +95,7 @@ public class GuiHost
 }
 
 /// <summary>
-/// Used exclusively by the app shell to push keyboard and mouse events to a <see cref="GuiHost"/> for a local backend.
+/// Used exclusively by the app shell to push keyboard and mouse events to a GUI for a local backend.
 /// </summary>
 public sealed class LocalHost : GuiHost
 {
