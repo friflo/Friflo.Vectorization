@@ -79,9 +79,5 @@
   <ItemGroup>
     <None Remove="*.csproj.lscache" />
   </ItemGroup>
-  
-  <ItemGroup>
-    <!-- <ClCompile Include="shaders\draw2d.hlsl" /> -->
-  </ItemGroup>
 
 </Project>

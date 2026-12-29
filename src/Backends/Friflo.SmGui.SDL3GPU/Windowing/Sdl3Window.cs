@@ -231,7 +231,7 @@ public class Sdl3Window
 
         sdlCursor?.SetCursor(localHost.input.CurrentCursor);
 
-        SDL.SubmitGPUCommandBuffer(cmdBuf);
+        var success = SDL.SubmitGPUCommandBuffer(cmdBuf);
 
         return SDL.AppResult.Continue;
     }
