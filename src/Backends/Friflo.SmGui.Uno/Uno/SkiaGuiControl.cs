@@ -51,7 +51,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
         }
         guiBackend = new SkiaSharpGuiBackend(assets);
         app        = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch      = guiBackend.CreateBatch(localHost);
+        batch      = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         
         localHost.SetClientActions(new UnoClientAction());

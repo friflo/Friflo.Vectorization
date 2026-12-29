@@ -54,7 +54,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         }
         guiBackend = new SkiaSharpGuiBackend(assets);
         app        = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch      = guiBackend.CreateBatch(localHost);
+        batch      = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true);
         
         localHost.SetClientActions(new WinUiClientAction());
