@@ -1,15 +1,12 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if false
-
-
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using SDL3;
 
-
+// ReSharper disable HeuristicUnreachableCode
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable InconsistentNaming
 // ReSharper disable UnusedMember.Global
@@ -22,7 +19,7 @@ public sealed class Sdl3Backend : SmGuiBackend
     internal readonly   IntPtr          samplerLinear;
     internal readonly   IntPtr          samplerNearest;
 
-    public unsafe Sdl3Backend(IntPtr device, IGuiAssets assets) : base(assets) {
+    public Sdl3Backend(IntPtr device, IGuiAssets assets) : base(assets) {
         this.device = device;
 
         var linearInfo = new SDL.GPUSamplerCreateInfo {
@@ -42,8 +39,8 @@ public sealed class Sdl3Backend : SmGuiBackend
             AddressModeW    = SDL.GPUSamplerAddressMode.ClampToEdge
         };
 
-        samplerLinear   = SDL.CreateGPUSampler(device, &linearInfo);
-        samplerNearest  = SDL.CreateGPUSampler(device, &nearestInfo);
+        samplerLinear   = SDL.CreateGPUSampler(device, linearInfo);
+        samplerNearest  = SDL.CreateGPUSampler(device, nearestInfo);
     }
 
     public override void Dispose() {
@@ -62,21 +59,21 @@ public sealed class Sdl3Backend : SmGuiBackend
         return UploadTexture(name, width, height, rgbaPixels, SDL.GPUTextureUsageFlags.Sampler);
     }
 
-    protected override unsafe SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount) {
+    protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount) {
         var createInfo = new SDL.GPUBufferCreateInfo {
             Usage = SDL.GPUBufferUsageFlags.Vertex,
             Size  = (uint)(vertexCount * Marshal.SizeOf<Vertex2D>())
         };
-        var buffer = SDL.CreateGPUBuffer(device, &createInfo);
+        var buffer = SDL.CreateGPUBuffer(device, createInfo);
         return new Sdl3Buffer<Vertex2D>(device, buffer, vertexCount);
     }
 
-    protected override unsafe SmBuffer<uint> CreateIndexBuffer(int indexCount) {
+    protected override SmBuffer<uint> CreateIndexBuffer(int indexCount) {
         var createInfo = new SDL.GPUBufferCreateInfo {
             Usage = SDL.GPUBufferUsageFlags.Index,
             Size  = (uint)(indexCount * sizeof(uint))
         };
-        var buffer = SDL.CreateGPUBuffer(device, &createInfo);
+        var buffer = SDL.CreateGPUBuffer(device, createInfo);
         return new Sdl3Buffer<uint>(device, buffer, indexCount);
     }
 
@@ -85,7 +82,7 @@ public sealed class Sdl3Backend : SmGuiBackend
         return UploadTexture(name, image.width, image.height, image.data, SDL.GPUTextureUsageFlags.Sampler);
     }
 
-    private unsafe SmTexture UploadTexture(string name, int width, int height, byte[] rgbaPixels, SDL.GPUTextureUsageFlags usage) {
+    private SmTexture UploadTexture(string name, int width, int height, byte[] rgbaPixels, SDL.GPUTextureUsageFlags usage) {
         var texInfo = new SDL.GPUTextureCreateInfo {
             Type                = SDL.GPUTextureType.TextureType2D,
             Format              = SDL.GPUTextureFormat.R8G8B8A8Unorm,  //GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
@@ -95,14 +92,14 @@ public sealed class Sdl3Backend : SmGuiBackend
             LayerCountOrDepth   = 1,
             NumLevels           = 1
         };
-        var texture = SDL.CreateGPUTexture(device, &texInfo);
+        var texture = SDL.CreateGPUTexture(device, texInfo);
 
         var byteSize = (uint)(width * height * 4);
         var transferInfo = new SDL.GPUTransferBufferCreateInfo {
             Usage = SDL.GPUTransferBufferUsage.Upload,
             Size  = byteSize
         };
-        var transferBuffer = SDL.CreateGPUTransferBuffer(device, &transferInfo);
+        var transferBuffer = SDL.CreateGPUTransferBuffer(device, transferInfo);
         var mapped = SDL.MapGPUTransferBuffer(device, transferBuffer, false);
 
         Marshal.Copy(rgbaPixels, 0, mapped, (int)byteSize);
@@ -117,7 +114,7 @@ public sealed class Sdl3Backend : SmGuiBackend
             PixelsPerRow    = (uint)width,
             RowsPerLayer    = (uint)height
         };
-        var dst = new SDL.GPUTextureLocation {
+        var dst = new SDL.GPUTextureRegion {
             Texture = texture,
             MipLevel = 0,
             Layer = 0,
@@ -125,7 +122,7 @@ public sealed class Sdl3Backend : SmGuiBackend
             Y = 0,
             Z= 0
         };
-        SDL.UploadToGPUTexture(copyPass, &src, &dst, false);
+        SDL.UploadToGPUTexture(copyPass, src, dst, false);
 
         SDL.EndGPUCopyPass(copyPass);
         SDL.SubmitGPUCommandBuffer(cmd);
@@ -136,4 +133,3 @@ public sealed class Sdl3Backend : SmGuiBackend
     }
 }
 
-#endif

@@ -1,8 +1,6 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if false
-
 
 using System;
 using System.Runtime.InteropServices;
@@ -36,7 +34,7 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
             Usage = SDL.GPUTransferBufferUsage.Upload,
             Size  = byteSize
         };
-        var transferBuffer = SDL.CreateGPUTransferBuffer(device, &transferInfo);
+        var transferBuffer = SDL.CreateGPUTransferBuffer(device, transferInfo);
         var mapped = SDL.MapGPUTransferBuffer(device, transferBuffer, false);
 
         fixed (T* src = &hostArray[start]) {
@@ -56,7 +54,7 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
             Offset = (uint)(start * Marshal.SizeOf<T>()),
             Size   = byteSize
         };
-        SDL.UploadToGPUBuffer(copyPass, &srcLocation, &dstRegion, true);
+        SDL.UploadToGPUBuffer(copyPass, srcLocation, dstRegion, true);
 
         SDL.EndGPUCopyPass(copyPass);
         SDL.SubmitGPUCommandBuffer(cmd);
@@ -64,4 +62,3 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
     }
 }
 
-#endif

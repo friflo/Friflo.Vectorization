@@ -1,7 +1,6 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if false
 
 using SDL3;
 
@@ -13,7 +12,7 @@ namespace Friflo.SmGui.SDL3GPU;
 public static class Sdl3Extensions
 {
     public static SmTexture AsSmTexture(this Sdl3Texture texture) {
-        return new SmTexture(texture, (ulong)texture.Texture);
+        return new SmTexture(texture, 0);
     }
 
     public static Sdl3Texture AsGpuTexture(in this SmTexture tmTexture) {
@@ -29,4 +28,3 @@ public static class Sdl3Extensions
     };
 }
 
-#endif

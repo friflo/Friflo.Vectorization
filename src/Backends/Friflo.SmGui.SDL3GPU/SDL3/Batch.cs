@@ -1,7 +1,6 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if false
 
 using System;
 using System.Numerics;
@@ -13,12 +12,12 @@ using SDL3;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SDL3GPU;
 
-public sealed partial class Sdl3Batch : SmBatch
+public sealed class Sdl3Batch : SmBatch
 {
-    private  readonly   IntPtr                  device;
-    private  readonly   IntPtr                  samplerLinear;      // the default sampler
-    private  readonly   IntPtr                  samplerNearest;
-    private  readonly   IntPtr[]                pipelines;          // one graphics pipeline per BlendState
+    private  readonly   IntPtr      device;
+    private  readonly   IntPtr      samplerLinear;      // the default sampler
+    private  readonly   IntPtr      samplerNearest;
+    private  readonly   IntPtr[]    pipelines;          // one graphics pipeline per BlendState
 
     internal Sdl3Batch(Sdl3Backend backend, GuiHost host, SDL.GPUTextureFormat targetFormat, int maxVertices)
         : base(default, backend, host, maxVertices, null)
@@ -60,18 +59,18 @@ public sealed partial class Sdl3Batch : SmBatch
             var createInfo = new SDL.GPUGraphicsPipelineCreateInfo {
                 PrimitiveType = SDL.GPUPrimitiveType.TriangleList,
                 VertexInputState = new SDL.GPUVertexInputState {
-                    VertexBufferDescriptions      = &vertexBufferDesc,
+                    VertexBufferDescriptions      = (nint)(&vertexBufferDesc),
                     NumVertexBuffers              = 1,
-                    VertexAttributes               = vertexAttributes,
+                    VertexAttributes               = (nint)(&vertexAttributes),
                     NumVertexAttributes           = 3
                 },
                 TargetInfo = new SDL.GPUGraphicsPipelineTargetInfo {
-                    ColorTargetDescriptions       = &colorTarget,
+                    ColorTargetDescriptions       = (nint)(&colorTarget),
                     NumColorTargets               = 1
                 }
             };
 
-            pipelines[index] = SDL.CreateGPUGraphicsPipeline(device, &createInfo);
+            pipelines[index] = SDL.CreateGPUGraphicsPipeline(device, createInfo);
         }
         return pipelines;
     }
@@ -91,12 +90,12 @@ public sealed partial class Sdl3Batch : SmBatch
             StoreOp = SDL.GPUStoreOp.Store
         };
 
-        var pass = SDL.BeginGPURenderPass(commandBuffer, &colorTargetInfo, 1, IntPtr.Zero);
+        var pass = SDL.BeginGPURenderPass(commandBuffer, (nint)(&colorTargetInfo), 1, IntPtr.Zero);
 
         var vertexBinding = new SDL.GPUBufferBinding { Buffer = vertices.buffer, Offset = 0 };
         var indexBinding  = new SDL.GPUBufferBinding { Buffer = indices.buffer,  Offset = 0 };
-        SDL.BindGPUVertexBuffers(pass, 0, &vertexBinding, 1);
-        SDL.BindGPUIndexBuffer(pass, &indexBinding, SDL.GPUIndexElementSize.IndexElementSize32Bit);
+        SDL.BindGPUVertexBuffers(pass, 0, (nint)(&vertexBinding), 1);
+        SDL.BindGPUIndexBuffer(pass, indexBinding, SDL.GPUIndexElementSize.IndexElementSize32Bit);
 
         foreach (var cmd in DrawList)
         {
@@ -108,22 +107,23 @@ public sealed partial class Sdl3Batch : SmBatch
                     W = (int)scissor.size.X,
                     H = (int)scissor.size.Y
                 };
-                SDL.SetGPUScissor(pass, &rect);
+                SDL.SetGPUScissor(pass, rect);
             }
 
             var pipeline        = pipelines[(int)cmd.blendState];
             var sampler         = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;
             var sdlTexture      = (Sdl3Texture)cmd.texture.native;
+            /* TODO
             var uniforms        = new SmUniforms(cmd.projection);
 
             SDL.BindGPUGraphicsPipeline(pass, pipeline);
             SDL.PushGPUVertexUniformData(commandBuffer, 0, &uniforms, (uint)Unsafe.SizeOf<SmUniforms>());
-
+            */
             var samplerBinding = new SDL.GPUTextureSamplerBinding {
                 Texture = sdlTexture.Texture,
                 Sampler = sampler
             };
-            SDL.BindGPUFragmentSamplers(pass, 0, &samplerBinding, 1);
+            SDL.BindGPUFragmentSamplers(pass, 0, (nint)(&samplerBinding), 1);
 
             SDL.DrawGPUIndexedPrimitives(pass, (uint)cmd.vertexView.length, 1, (uint)cmd.indexView.offset, cmd.vertexView.offset, 0);
         }
@@ -132,4 +132,3 @@ public sealed partial class Sdl3Batch : SmBatch
     }
 }
 
-#endif
