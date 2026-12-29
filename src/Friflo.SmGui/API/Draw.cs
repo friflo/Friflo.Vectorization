@@ -39,7 +39,13 @@ internal struct ZIndex
     [FieldOffset(4)] internal   uint    globalZ;
 } 
 
-
+/// <summary>
+/// 2D drawing API covering render states (scissor, sampler, viewport, transform, blend state, z-index),
+/// shapes and gradients, quads, sprites and 9-slice rendering, and text drawing, measuring, and layout.
+/// </summary>
+/// <remarks>
+/// Executes allocation-free.
+/// </remarks>
 public readonly ref partial struct SmDraw
 {
     internal readonly   SmBatch         batch;  //  8 bytes

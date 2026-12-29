@@ -20,7 +20,16 @@ public static class HorizontalAlignment  // move const values to UI class
     public const float Right    = 1f;
 }
 
-
+/// <summary>
+/// Immediate-mode GUI API providing widgets (buttons, labels, checkboxes, sliders),
+/// containers and scrolling, layout groups and spacing, focus handling, styling,
+/// and custom draw areas.
+/// </summary>
+/// <remarks>
+/// Executes allocation-free. Provides labels and formatted numbers, window/child/scroll scopes,
+/// horizontal and vertical layout groups, style pushing/popping, custom draw regions (<see cref="BeginSpace"/>),
+/// and direct access to colors, sizes, input, drawing, batching, session timing, and TUI cell-grid helpers.
+/// </remarks>
 public readonly ref struct Gui
 {
     public readonly     GuiWidget       widget;     // 32 bytes
