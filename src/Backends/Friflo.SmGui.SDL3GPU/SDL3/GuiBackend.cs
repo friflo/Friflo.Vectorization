@@ -19,7 +19,9 @@ public sealed class Sdl3Backend : SmGuiBackend
     internal readonly   IntPtr          samplerLinear;
     internal readonly   IntPtr          samplerNearest;
 
-    public Sdl3Backend(IntPtr device, IGuiAssets assets) : base(assets) {
+    public Sdl3Backend(IntPtr device, IGuiAssets assets)
+        : base(assets)
+    {
         this.device = device;
 
         var linearInfo = new SDL.GPUSamplerCreateInfo {
@@ -43,23 +45,27 @@ public sealed class Sdl3Backend : SmGuiBackend
         samplerNearest  = SDL.CreateGPUSampler(device, nearestInfo);
     }
 
-    public override void Dispose() {
+    public override void Dispose()
+    {
         base.Dispose();
         SDL.ReleaseGPUSampler(device, samplerLinear);
         SDL.ReleaseGPUSampler(device, samplerNearest);
     }
 
-    public Sdl3Batch CreateBatch(GuiHost host, SDL.GPUTextureFormat targetFormat, int maxVertices) {
+    public Sdl3Batch CreateBatch(GuiHost host, SDL.GPUTextureFormat targetFormat, int maxVertices)
+    {
         var batch = new Sdl3Batch(this, host, targetFormat, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }
 
-    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels) {
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
+    {
         return UploadTexture(name, width, height, rgbaPixels, SDL.GPUTextureUsageFlags.Sampler);
     }
 
-    protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount) {
+    protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
+    {
         var createInfo = new SDL.GPUBufferCreateInfo {
             Usage = SDL.GPUBufferUsageFlags.Vertex,
             Size  = (uint)(vertexCount * Marshal.SizeOf<Vertex2D>())
@@ -68,7 +74,8 @@ public sealed class Sdl3Backend : SmGuiBackend
         return new Sdl3Buffer<Vertex2D>(device, buffer, vertexCount);
     }
 
-    protected override SmBuffer<uint> CreateIndexBuffer(int indexCount) {
+    protected override SmBuffer<uint> CreateIndexBuffer(int indexCount)
+    {
         var createInfo = new SDL.GPUBufferCreateInfo {
             Usage = SDL.GPUBufferUsageFlags.Index,
             Size  = (uint)(indexCount * sizeof(uint))
@@ -77,12 +84,14 @@ public sealed class Sdl3Backend : SmGuiBackend
         return new Sdl3Buffer<uint>(device, buffer, indexCount);
     }
 
-    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst) {
+    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
+    {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
         return UploadTexture(name, image.width, image.height, image.data, SDL.GPUTextureUsageFlags.Sampler);
     }
 
-    private SmTexture UploadTexture(string name, int width, int height, byte[] rgbaPixels, SDL.GPUTextureUsageFlags usage) {
+    private SmTexture UploadTexture(string name, int width, int height, byte[] rgbaPixels, SDL.GPUTextureUsageFlags usage)
+    {
         var texInfo = new SDL.GPUTextureCreateInfo {
             Type                = SDL.GPUTextureType.TextureType2D,
             Format              = SDL.GPUTextureFormat.R8G8B8A8Unorm,  //GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
@@ -125,7 +134,7 @@ public sealed class Sdl3Backend : SmGuiBackend
         SDL.UploadToGPUTexture(copyPass, src, dst, false);
 
         SDL.EndGPUCopyPass(copyPass);
-        SDL.SubmitGPUCommandBuffer(cmd);
+        var success = SDL.SubmitGPUCommandBuffer(cmd);
         SDL.ReleaseGPUTransferBuffer(device, transferBuffer);
 
         var native = new Sdl3Texture(device, name, width, height, rgbaPixels, texture);

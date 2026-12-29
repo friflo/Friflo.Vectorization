@@ -143,7 +143,8 @@ public class Sdl3Window
         if (initOptions.createGuiApp != null) {
             app     = initOptions.createGuiApp(new GuiContext(guiBackend, localHost));
         }
-        batch = guiBackend.CreateBatch(localHost, SDL.GPUTextureFormat.R8G8B8A8Unorm, SmBatch.DefaultVertexCount);
+        var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(device, window); // SDL.GPUTextureFormat.R8G8B8A8Unorm
+        batch = guiBackend.CreateBatch(localHost, swapchainFormat, SmBatch.DefaultVertexCount);
         SetWindowSize();
 
         // --- setup SmGui (optional)
@@ -195,7 +196,6 @@ public class Sdl3Window
     
     protected virtual unsafe SDL.AppResult OnIterate()
     {
-        return SDL.AppResult.Continue;
         
         var cmdBuf = SDL.AcquireGPUCommandBuffer(device);
         if (cmdBuf == IntPtr.Zero) {
@@ -223,7 +223,7 @@ public class Sdl3Window
         if (renderPass != IntPtr.Zero) {
             localHost.NewFrame();
             app?.RenderApp(batch!, (int)width, (int)height);
-            batch?.DrawCommandList(device, renderPass, swapchainTexture, width, height);
+            batch?.DrawCommandList(cmdBuf, renderPass, swapchainTexture, width, height);
             // inputMouse.SetMouseCursor(localHost);
             
             SDL.EndGPURenderPass(renderPass);

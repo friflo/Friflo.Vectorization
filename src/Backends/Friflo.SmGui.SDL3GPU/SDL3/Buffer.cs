@@ -28,7 +28,8 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
         SDL.ReleaseGPUBuffer(device, buffer);
     }
 
-    public override unsafe void Write(int start, int length) {
+    public override unsafe void Write(int start, int length)
+    {
         var byteSize = (uint)(length * Marshal.SizeOf<T>());
         var transferInfo = new SDL.GPUTransferBufferCreateInfo {
             Usage = SDL.GPUTransferBufferUsage.Upload,
@@ -57,7 +58,7 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
         SDL.UploadToGPUBuffer(copyPass, srcLocation, dstRegion, true);
 
         SDL.EndGPUCopyPass(copyPass);
-        SDL.SubmitGPUCommandBuffer(cmd);
+        var success = SDL.SubmitGPUCommandBuffer(cmd);
         SDL.ReleaseGPUTransferBuffer(device, transferBuffer);
     }
 }
