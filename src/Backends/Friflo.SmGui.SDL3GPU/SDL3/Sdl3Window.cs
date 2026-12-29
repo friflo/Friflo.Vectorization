@@ -6,7 +6,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Numerics;
 using System.Runtime.ExceptionServices;
-using System.Runtime.InteropServices;
 using Friflo.SmGui;
 using Friflo.SmGui.SDL3GPU;
 using SDL3;
@@ -27,6 +26,7 @@ internal struct InitOptions {
     public  int             width;
     public  int             height;
     public  CreateGuiApp?   createGuiApp;
+    public  IGuiAssets      assets;
 }
 
 
@@ -44,13 +44,14 @@ public class Sdl3Window
     private     SmGuiApp?               app;
     private readonly LocalHost          localHost;
     private     Sdl3Backend?            guiBackend;
+    private     Sdl3Batch?              batch;
     private     Sdl3GuiInput?           sdlGuiInput;
     private     Sdl3Cursor?             sdlCursor;
 #endregion
 
-    public Sdl3Window(string title, int width, int height, CreateGuiApp? createGuiApp)
+    public Sdl3Window(string title, int width, int height, CreateGuiApp? createGuiApp, IGuiAssets assets)
     {
-        initOptions = new InitOptions{ title = title, width = width, height = height, createGuiApp = createGuiApp };
+        initOptions = new InitOptions{ title = title, width = width, height = height, createGuiApp = createGuiApp, assets = assets };
         localHost = new LocalHost {
             RuntimeEventHandler = Sdl3EventHandler.Instance
         };
@@ -115,7 +116,7 @@ public class Sdl3Window
 
         SDL.ShowWindow(window);
         
-        CreateWgpuHost();
+        CreateSdl3Host();
         
         var backend = "SDL3 GPU"; // wgpuHost?.Adapter.GetAdapterInfo().BackendType;
         SDL.SetWindowTitle(window, $"{initOptions.title} - {backend}");
@@ -123,47 +124,25 @@ public class Sdl3Window
         return SDL.AppResult.Continue;
     }
     
-    protected void CreateWgpuHost()
+    protected void CreateSdl3Host()
     {
-        nint osHandle;
-        nint osInstance;
-        var props   = SDL.GetWindowProperties(window);
-        string driver;
-        if (OperatingSystem.IsWindows()) {
-            driver      = "Windows";
-            osHandle    = SDL.GetPointerProperty(props, SDL.Props.WindowWin32HWNDPointer,       IntPtr.Zero);
-            osInstance  = SDL.GetPointerProperty(props, SDL.Props.WindowWin32InstancePointer,   IntPtr.Zero);
-        } else if (OperatingSystem.IsMacOS()) {
-            driver      = "macOS";
-            osHandle    = SDL.GetPointerProperty(props, SDL.Props.WindowCocoaWindowPointer,     IntPtr.Zero);
-            osInstance  = IntPtr.Zero;
-        } else if (OperatingSystem.IsLinux()) {
-            // Try Wayland first, fall back to X11
-            var waylandDisplay = SDL.GetPointerProperty(props, SDL.Props.WindowWaylandDisplayPointer, IntPtr.Zero);
-            var waylandSurface = SDL.GetPointerProperty(props, SDL.Props.WindowWaylandSurfacePointer, IntPtr.Zero);
+        // Create GPU device for the compiled SPIR-V shaders
+        var device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.SPIRV, true, (string?)null);
+        if (device == IntPtr.Zero) {
+            throw new InvalidOperationException($"SDL.CreateGPUDevice failed: {SDL.GetError()}");
+        }
 
-            if (waylandDisplay != IntPtr.Zero && waylandSurface != IntPtr.Zero) {
-                driver     = "Wayland";
-                osInstance = waylandDisplay; // Display handle
-                osHandle   = waylandSurface; // Surface handle
-            } else {
-                // X11 fallback
-                driver     = "X11";
-                osInstance =       SDL.GetPointerProperty(props, SDL.Props.WindowX11DisplayPointer, IntPtr.Zero);
-                osHandle   = (nint)SDL.GetNumberProperty (props, SDL.Props.WindowX11WindowNumber, 0);
-            }
-        } else {
-            throw new NotImplementedException($"no code to setup SDL3 for OS: {RuntimeInformation.OSDescription}");
+        // Claim the SDL window to create its swapchain on the GPU device
+        if (!SDL.ClaimWindowForGPUDevice(device, window)) {
+            throw new InvalidOperationException($"SDL.ClaimWindowForGPUDevice failed: {SDL.GetError()}");
         }
-        return;
-        
+
         // --- setup GPU resources
-        nint device = default;
-        guiBackend  = new Sdl3Backend(device, null); // new DefaultGuiAssets());
-        if (guiBackend != null && initOptions.createGuiApp != null) {
+        guiBackend  = new Sdl3Backend(device, initOptions.assets);
+        if (initOptions.createGuiApp != null) {
             app     = initOptions.createGuiApp(new GuiContext(guiBackend, localHost));
-            guiBackend.CreateBatch(localHost, SDL.GPUTextureFormat.R8G8B8A8Unorm, SmBatch.DefaultVertexCount);
         }
+        batch = guiBackend.CreateBatch(localHost, SDL.GPUTextureFormat.R8G8B8A8Unorm, SmBatch.DefaultVertexCount);
         SetWindowSize();
 
         // --- setup SmGui (optional)

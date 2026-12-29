@@ -55,7 +55,10 @@
     <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
   <!-- packaging: end -->
-  
+
+  <ItemGroup>
+    <EmbeddedResource Include="shaders\*.spv" />
+  </ItemGroup>
   
   <ItemGroup>
     <ProjectReference Include="..\..\Friflo.SmGui\Friflo.SmGui.csproj" />

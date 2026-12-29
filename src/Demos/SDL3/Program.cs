@@ -32,7 +32,7 @@ public static class Sdl3Runner
     public static void Run(string title, CreateGuiApp createGuiApp)
     {
         if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Gamepad)) throw new Exception($"SDL3 initialization failed: {SDL.GetError()}");
-        var window = new Sdl3Window($"{title} - wgpu", 1280, 1200, createGuiApp); // , wgpuHost => new WgpuRenderer(wgpuHost));
+        var window = new Sdl3Window($"{title} - wgpu", 1280, 1200, createGuiApp, new DefaultGuiAssets()); // , wgpuHost => new WgpuRenderer(wgpuHost));
         window.Run();
     }
 }
