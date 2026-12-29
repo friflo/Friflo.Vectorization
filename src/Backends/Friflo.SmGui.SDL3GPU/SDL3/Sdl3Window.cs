@@ -1,14 +1,14 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-#if false
-
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Numerics;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using Friflo.SmGui;
+using Friflo.SmGui.SDL3GPU;
 using SDL3;
 
 // ReSharper disable ClassWithVirtualMembersNeverInherited.Global
@@ -43,7 +43,7 @@ public class Sdl3Window
     internal    InitOptions             initOptions;
     private     SmGuiApp?               app;
     private readonly LocalHost          localHost;
-    private     SmGuiBackend?           guiBackend;
+    private     Sdl3Backend?            guiBackend;
     private     Sdl3GuiInput?           sdlGuiInput;
     private     Sdl3Cursor?             sdlCursor;
 #endregion
@@ -117,7 +117,7 @@ public class Sdl3Window
         
         CreateWgpuHost();
         
-        var backend = wgpuHost?.Adapter.GetAdapterInfo().BackendType;
+        var backend = "SDL3 GPU"; // wgpuHost?.Adapter.GetAdapterInfo().BackendType;
         SDL.SetWindowTitle(window, $"{initOptions.title} - {backend}");
         
         return SDL.AppResult.Continue;
@@ -155,14 +155,14 @@ public class Sdl3Window
         } else {
             throw new NotImplementedException($"no code to setup SDL3 for OS: {RuntimeInformation.OSDescription}");
         }
+        return;
         
-        // --- setup wgpu resources 
-        wgpuHost    = new WgpuHost(osHandle, osInstance, driver);
-        renderer    = initOptions.createRenderer(wgpuHost);
-        guiBackend  = renderer.GuiBackend;
+        // --- setup GPU resources
+        nint device = default;
+        guiBackend  = new Sdl3Backend(device, null); // new DefaultGuiAssets());
         if (guiBackend != null && initOptions.createGuiApp != null) {
             app     = initOptions.createGuiApp(new GuiContext(guiBackend, localHost));
-            renderer.CreateBatch(app, localHost, wgpuHost.SwapChainFormat);
+            guiBackend.CreateBatch(localHost, SDL.GPUTextureFormat.R8G8B8A8Unorm, SmBatch.DefaultVertexCount);
         }
         SetWindowSize();
 
@@ -180,6 +180,7 @@ public class Sdl3Window
     
     public void SetDefaultWindowIcon()
     {
+        return;
         var theme = SDL.GetSystemTheme();
         var image = theme == SDL.SystemTheme.Dark ? "Friflo.WGPU.SDL3.Assets.wgpu-transparent-dark-128x128.bmp.gz" : 
                                                     "Friflo.WGPU.SDL3.Assets.wgpu-transparent-light-128x128.bmp.gz";
@@ -206,13 +207,14 @@ public class Sdl3Window
         SDL.GetWindowSizeInPixels(window, out var pixelWidth, out var pixelHeight);
         SDL.GetWindowSize(window, out int windowWidth, out int windowHeight);
         
-        wgpuHost?.ResizeTarget(pixelWidth, pixelHeight, windowWidth, windowHeight);
-        renderer?.OnWindowChanged(pixelWidth, pixelHeight);
+//        wgpuHost?.ResizeTarget(pixelWidth, pixelHeight, windowWidth, windowHeight);
+//        renderer?.OnWindowChanged(pixelWidth, pixelHeight);
     }
     
     
     protected virtual SDL.AppResult OnIterate()
     {
+/*
         if (wgpuHost == null) return SDL.AppResult.Continue;
         
         using var target = wgpuHost.Context.BeginRenderTarget(wgpuHost.Surface, wgpuHost.TargetSize, "RenderTarget-Encoder"u8);
@@ -227,7 +229,7 @@ public class Sdl3Window
         
         wgpuHost.Context.Queue.Submit();
         wgpuHost.Surface.Present();
-        
+*/
         return SDL.AppResult.Continue;
     }
     
@@ -252,8 +254,8 @@ public class Sdl3Window
                 }
                 break;
         }
-        if (app != null && wgpuHost != null) {
-            sdlGuiInput!.HandleGuiInput(localHost, ev, wgpuHost.DpiScale);
+        if (app != null) { // && wgpuHost != null) {
+            sdlGuiInput!.HandleGuiInput(localHost, ev,  new Vector2(1, 1)); // wgpuHost.DpiScale);
         }
         return SDL.AppResult.Continue;
     }
@@ -278,4 +280,4 @@ public class Sdl3Window
     }
 }
 
-#endif
+
