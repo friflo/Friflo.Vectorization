@@ -40,12 +40,13 @@ public readonly ref partial struct GuiWidget
         ref var layoutOffset = ref CollectionsMarshal.GetValueRefOrAddDefault(guiState.layoutOffsets, scope.end.centerId, out _);
         var startIndex       = layoutOffset.startIndex;
         
-        draw.batch.layoutOffset = input.layoutOffset = scope.end.oldLayoutOffset;
+        var batch = draw.batch;
+        batch.layoutOffset = input.layoutOffset = scope.end.oldLayoutOffset;
         var availableWidth  = Window.CurrentLayout.boundsSize.X;
         var offset          = (availableWidth - maxSize.X) * scope.end.align;
         var tui             = draw.Tui;
         if (tui == null) {
-            var vertices = draw.batch.vertexBuffer.Span.Slice(startIndex, draw.batch.vertexCount - startIndex);
+            var vertices = batch.vertexBuffer.Span.Slice(startIndex, batch.vertexCount - startIndex);
             foreach (ref var vertex in vertices) {
                 vertex.position.X += offset;
             }

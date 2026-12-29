@@ -67,8 +67,9 @@ public readonly ref partial struct SmDraw
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void DrawQuads(ReadOnlySpan<Vertex2D> vertices, in SmTexture texture)
     {
-        if ((vertices.Length & 3) != 0) {
-            ThrowInvalidVertexCount(vertices.Length);
+        var length = vertices.Length;
+        if ((length & 3) != 0) {
+            ThrowInvalidVertexCount(length);
         }
         if (vertices.IsEmpty) return;
 
@@ -77,22 +78,12 @@ public readonly ref partial struct SmDraw
             bat.Flush();
             bat.currentTexture = texture;
         }
-        while (vertices.Length > 0)
-        {
-            int availableSpace = bat.vertexBuffer.Length - bat.vertexCount;
-
-            if (availableSpace < 4) {
-                bat.Flush();
-                availableSpace = bat.vertexBuffer.Length;
-            }
-            int copyCount = Math.Min(vertices.Length, availableSpace);
-
-            var destination = bat.vertexBuffer.Span.Slice(bat.vertexCount, copyCount);
-            vertices[..copyCount].CopyTo(destination);
-
-            bat.vertexCount += copyCount;
-            vertices = vertices[copyCount..];
+        if (bat.vertexCount + length > bat.vertexBufferLength) {
+            bat.ResizeBuffers(length);
         }
+        var destination = bat.vertexBuffer.Span.Slice(bat.vertexCount, length);
+        vertices.CopyTo(destination);
+        bat.vertexCount += length;
     }
 
     [System.Diagnostics.CodeAnalysis.DoesNotReturn]
