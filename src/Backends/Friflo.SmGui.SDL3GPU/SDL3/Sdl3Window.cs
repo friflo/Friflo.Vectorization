@@ -38,6 +38,7 @@ public class Sdl3Window
    
 #region private fields
     private     nint                    window;
+    private     nint                    device;
     private     ExceptionDispatchInfo?  callbackException;
     // --- SmGui fields
     internal    InitOptions             initOptions;
@@ -127,7 +128,7 @@ public class Sdl3Window
     protected void CreateSdl3Host()
     {
         // Create GPU device for the compiled SPIR-V shaders
-        var device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.SPIRV, true, (string?)null);
+        device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.SPIRV, true, (string?)null);
         if (device == IntPtr.Zero) {
             throw new InvalidOperationException($"SDL.CreateGPUDevice failed: {SDL.GetError()}");
         }
@@ -186,29 +187,52 @@ public class Sdl3Window
         SDL.GetWindowSizeInPixels(window, out var pixelWidth, out var pixelHeight);
         SDL.GetWindowSize(window, out int windowWidth, out int windowHeight);
         
+//        var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(device, window);
 //        wgpuHost?.ResizeTarget(pixelWidth, pixelHeight, windowWidth, windowHeight);
 //        renderer?.OnWindowChanged(pixelWidth, pixelHeight);
     }
     
     
-    protected virtual SDL.AppResult OnIterate()
+    protected virtual unsafe SDL.AppResult OnIterate()
     {
-/*
-        if (wgpuHost == null) return SDL.AppResult.Continue;
+        return SDL.AppResult.Continue;
         
-        using var target = wgpuHost.Context.BeginRenderTarget(wgpuHost.Surface, wgpuHost.TargetSize, "RenderTarget-Encoder"u8);
-        if (target.IsNull) {     // window minimized?
+        var cmdBuf = SDL.AcquireGPUCommandBuffer(device);
+        if (cmdBuf == IntPtr.Zero) {
             return SDL.AppResult.Continue;
         }
-        localHost.NewFrame();
-        
-        renderer?.OnFrame(target);
-        
+
+        // Acquires swapchain texture and waits if GPU is behind; returns false on minimize/error
+        if (!SDL.WaitAndAcquireGPUSwapchainTexture(cmdBuf, window, out var swapchainTexture, out var width, out var height)
+            || swapchainTexture == IntPtr.Zero
+            || width == 0 || height == 0)
+        {
+            SDL.SubmitGPUCommandBuffer(cmdBuf);
+            return SDL.AppResult.Continue;
+        }
+
+        // ClearValue for the swapchain color target (RGBA in 0..1 float)
+        var colorTarget = new SDL.GPUColorTargetInfo {
+            Texture     = swapchainTexture,
+            ClearColor  = new SDL.FColor { R = 0.1f, G = 0.1f, B = 0.12f, A = 1.0f },
+            LoadOp      = SDL.GPULoadOp.Clear,
+            StoreOp     = SDL.GPUStoreOp.Store
+        };
+
+        var renderPass = SDL.BeginGPURenderPass(cmdBuf, (nint)(&colorTarget), 1, IntPtr.Zero);
+        if (renderPass != IntPtr.Zero) {
+            localHost.NewFrame();
+            app?.RenderApp(batch!, (int)width, (int)height);
+            batch?.DrawCommandList(device, renderPass, swapchainTexture, width, height);
+            // inputMouse.SetMouseCursor(localHost);
+            
+            SDL.EndGPURenderPass(renderPass);
+        }
+
         sdlCursor?.SetCursor(localHost.input.CurrentCursor);
-        
-        wgpuHost.Context.Queue.Submit();
-        wgpuHost.Surface.Present();
-*/
+
+        SDL.SubmitGPUCommandBuffer(cmdBuf);
+
         return SDL.AppResult.Continue;
     }
     

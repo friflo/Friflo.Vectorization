@@ -32,7 +32,7 @@ public sealed class Sdl3Batch : SmBatch
     protected override void InitBatch() { }
 
 
-    public unsafe void DrawCommandList(IntPtr commandBuffer, IntPtr swapchainTexture, uint width, uint height)
+    public unsafe void DrawCommandList(IntPtr commandBuffer, IntPtr pass, IntPtr swapchainTexture, uint width, uint height)
     {
         EndBatch();
 
@@ -41,13 +41,13 @@ public sealed class Sdl3Batch : SmBatch
         var vertices = (Sdl3Buffer<Vertex2D>)gpuVertexBuffer;
         var indices  = (Sdl3Buffer<uint>)    gpuIndexBuffer;
 
-        var colorTargetInfo = new SDL.GPUColorTargetInfo {
+        /* var colorTargetInfo = new SDL.GPUColorTargetInfo {
             Texture = swapchainTexture,
             LoadOp  = SDL.GPULoadOp.Load,
             StoreOp = SDL.GPUStoreOp.Store
         };
 
-        var pass = SDL.BeginGPURenderPass(commandBuffer, (nint)(&colorTargetInfo), 1, IntPtr.Zero);
+        var pass = SDL.BeginGPURenderPass(commandBuffer, (nint)(&colorTargetInfo), 1, IntPtr.Zero); */
 
         var vertexBinding = new SDL.GPUBufferBinding { Buffer = vertices.buffer, Offset = 0 };
         var indexBinding  = new SDL.GPUBufferBinding { Buffer = indices.buffer,  Offset = 0 };
@@ -87,7 +87,7 @@ public sealed class Sdl3Batch : SmBatch
             SDL.DrawGPUIndexedPrimitives(pass, (uint)cmd.vertexView.length, 1, (uint)cmd.indexView.offset, cmd.vertexView.offset, 0);
         }
 
-        SDL.EndGPURenderPass(pass);
+        // SDL.EndGPURenderPass(pass);
     }
 }
 
