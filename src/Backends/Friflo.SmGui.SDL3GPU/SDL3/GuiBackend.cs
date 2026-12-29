@@ -3,8 +3,11 @@
 
 #if false
 
+
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
+using SDL3;
 
 
 // ReSharper disable ConvertToPrimaryConstructor
@@ -15,71 +18,120 @@ namespace Friflo.SmGui.SDL3GPU;
 
 public sealed class Sdl3Backend : SmGuiBackend
 {
-    private  readonly   GpuDevice       device;
-    internal readonly   GpuSampler      samplerLinear;
-    internal readonly   GpuSampler      samplerNearest;
-    
-    public Sdl3Backend(GpuDevice device, IGuiAssets assets) : base(assets) {
-        this.device             = device;
-        samplerLinear   = device.CreateSampler(new GpuSamplerDescriptor { label = "Linear Sampler",  magFilter = FilterMode.Linear,  minFilter = FilterMode.Linear  });
-        samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
+    internal readonly   IntPtr          device;
+    internal readonly   IntPtr          samplerLinear;
+    internal readonly   IntPtr          samplerNearest;
+
+    public unsafe Sdl3Backend(IntPtr device, IGuiAssets assets) : base(assets) {
+        this.device = device;
+
+        var linearInfo = new SDL.GPUSamplerCreateInfo {
+            MinFilter       = SDL.GPUFilter.Linear,
+            MagFilter       = SDL.GPUFilter.Linear,
+            MipmapMode      = SDL.GPUSamplerMipmapMode.Linear,
+            AddressModeU    = SDL.GPUSamplerAddressMode.ClampToEdge,
+            AddressModeV    = SDL.GPUFilter.Linear == 0 ? 0 : SDL.GPUSamplerAddressMode.ClampToEdge,
+            AddressModeW    = SDL.GPUSamplerAddressMode.ClampToEdge
+        };
+        var nearestInfo = new SDL.GPUSamplerCreateInfo {
+            MinFilter       = SDL.GPUFilter.Nearest,
+            MagFilter       = SDL.GPUFilter.Nearest,
+            MipmapMode      = SDL.GPUSamplerMipmapMode.Nearest,
+            AddressModeU    = SDL.GPUSamplerAddressMode.ClampToEdge,
+            AddressModeV    = SDL.GPUSamplerAddressMode.ClampToEdge,
+            AddressModeW    = SDL.GPUSamplerAddressMode.ClampToEdge
+        };
+
+        samplerLinear   = SDL.CreateGPUSampler(device, &linearInfo);
+        samplerNearest  = SDL.CreateGPUSampler(device, &nearestInfo);
     }
-    
+
     public override void Dispose() {
         base.Dispose();
-        samplerLinear.Dispose();
-        samplerNearest.Dispose();
+        SDL.ReleaseGPUSampler(device, samplerLinear);
+        SDL.ReleaseGPUSampler(device, samplerNearest);
     }
-    
-    public Sdl3Batch CreateBatch(GuiHost host, TextureFormat targetFormat, int maxVertices) {
+
+    public Sdl3Batch CreateBatch(GuiHost host, SDL.GPUTextureFormat targetFormat, int maxVertices) {
         var batch = new Sdl3Batch(this, host, targetFormat, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }
-    
-    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
-    {
-        var texture = device.CreateTexture(new GpuTextureDescriptor {
-            label   = name,
-            size    = [width, height],
-            format  = TextureFormat.RGBA8Unorm,
-            usage   = TextureUsage.TextureBinding | TextureUsage.CopyDst
-        });
-        texture.Write(rgbaPixels, bytesPerRow: width * 4, rowsPerImage: height);
 
-        var textureView = texture.CreateView(); // Note: textures created via SmGui use always the default GpuTextureView
-        var native = new Sdl3Texture(name, width, height, rgbaPixels, textureView);
-        return native.AsSmTexture();
+    public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels) {
+        return UploadTexture(name, width, height, rgbaPixels, SDL.GPUTextureUsageFlags.Sampler);
     }
 
-    protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
-    {
-        var vertices = new Memory<Vertex2D>(new Vertex2D[vertexCount]);
-        var buffer   = device.CreateBuffer(vertices, "SmBatch Vertices", BufferProfile.StaticIn, BufferType.Vertex);
-        return new Sdl3Buffer<Vertex2D>(buffer);
+    protected override unsafe SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount) {
+        var createInfo = new SDL.GPUBufferCreateInfo {
+            Usage = SDL.GPUBufferUsageFlags.Vertex,
+            Size  = (uint)(vertexCount * Marshal.SizeOf<Vertex2D>())
+        };
+        var buffer = SDL.CreateGPUBuffer(device, &createInfo);
+        return new Sdl3Buffer<Vertex2D>(device, buffer, vertexCount);
     }
 
-    protected override SmBuffer<uint> CreateIndexBuffer(int indexCount)
-    {
-        var indices = new Memory<uint>(new uint[indexCount]);
-        var buffer  = device.CreateBuffer(indices, "SmBatch Indices", BufferProfile.StaticIn, BufferType.Index);
-        return new Sdl3Buffer<uint>(buffer);
+    protected override unsafe SmBuffer<uint> CreateIndexBuffer(int indexCount) {
+        var createInfo = new SDL.GPUBufferCreateInfo {
+            Usage = SDL.GPUBufferUsageFlags.Index,
+            Size  = (uint)(indexCount * sizeof(uint))
+        };
+        var buffer = SDL.CreateGPUBuffer(device, &createInfo);
+        return new Sdl3Buffer<uint>(device, buffer, indexCount);
     }
-    
-    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
-    {
+
+    public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst) {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
+        return UploadTexture(name, image.width, image.height, image.data, SDL.GPUTextureUsageFlags.Sampler);
+    }
 
-        var texture = device.CreateTexture(new GpuTextureDescriptor {
-            label  = name,
-            size   = [image.width, image.height],
-            format = TextureFormat.RGBA8Unorm,
-            usage  = (TextureUsage)usage
-        });
-        texture.Write(image.data, bytesPerRow: image.width * 4, rowsPerImage: image.height);
-        
-        var textureView = texture.CreateView(); // Note: textures created via SmGui use always the default GpuTextureView
-        var native = new Sdl3Texture(name, image.width, image.height, image.data, textureView);
+    private unsafe SmTexture UploadTexture(string name, int width, int height, byte[] rgbaPixels, SDL.GPUTextureUsageFlags usage) {
+        var texInfo = new SDL.GPUTextureCreateInfo {
+            Type                = SDL.GPUTextureType.TextureType2D,
+            Format              = SDL.GPUTextureFormat.R8G8B8A8Unorm,  //GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
+            Usage               = usage,
+            Width               = (uint)width,
+            Height              = (uint)height,
+            LayerCountOrDepth   = 1,
+            NumLevels           = 1
+        };
+        var texture = SDL.CreateGPUTexture(device, &texInfo);
+
+        var byteSize = (uint)(width * height * 4);
+        var transferInfo = new SDL.GPUTransferBufferCreateInfo {
+            Usage = SDL.GPUTransferBufferUsage.Upload,
+            Size  = byteSize
+        };
+        var transferBuffer = SDL.CreateGPUTransferBuffer(device, &transferInfo);
+        var mapped = SDL.MapGPUTransferBuffer(device, transferBuffer, false);
+
+        Marshal.Copy(rgbaPixels, 0, mapped, (int)byteSize);
+        SDL.UnmapGPUTransferBuffer(device, transferBuffer);
+
+        var cmd = SDL.AcquireGPUCommandBuffer(device);
+        var copyPass = SDL.BeginGPUCopyPass(cmd);
+
+        var src = new SDL.GPUTextureTransferInfo {
+            TransferBuffer  = transferBuffer,
+            Offset          = 0,
+            PixelsPerRow    = (uint)width,
+            RowsPerLayer    = (uint)height
+        };
+        var dst = new SDL.GPUTextureLocation {
+            Texture = texture,
+            MipLevel = 0,
+            Layer = 0,
+            X = 0,
+            Y = 0,
+            Z= 0
+        };
+        SDL.UploadToGPUTexture(copyPass, &src, &dst, false);
+
+        SDL.EndGPUCopyPass(copyPass);
+        SDL.SubmitGPUCommandBuffer(cmd);
+        SDL.ReleaseGPUTransferBuffer(device, transferBuffer);
+
+        var native = new Sdl3Texture(device, name, width, height, rgbaPixels, texture);
         return native.AsSmTexture();
     }
 }

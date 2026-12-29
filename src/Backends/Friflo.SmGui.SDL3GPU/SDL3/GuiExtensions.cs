@@ -3,24 +3,30 @@
 
 #if false
 
+using SDL3;
+
+
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SDL3GPU;
 
 public static class Sdl3Extensions
 {
-    public static SmTexture AsSmTexture(this Sdl3Texture texture)
-    {
-        return new SmTexture(texture, texture.TextureView.Handle);
+    public static SmTexture AsSmTexture(this Sdl3Texture texture) {
+        return new SmTexture(texture, (ulong)texture.Texture);
     }
-    
-    public static Sdl3Texture AsGpuTexture(in this SmTexture tmTexture)
-    {
+
+    public static Sdl3Texture AsGpuTexture(in this SmTexture tmTexture) {
         return (Sdl3Texture)tmTexture.native;
     }
-    
+
     private const float Scale = 1 / 255f;
-    public static GpuColor AsGpuColor(this Color32 c) =>  new GpuColor(c.R * Scale, c.G * Scale, c.B * Scale, c.A * Scale);
+    public static SDL.FColor AsGpuColor(this Color32 c) => new SDL.FColor {
+        R = c.R * Scale,
+        G = c.G * Scale,
+        B = c.B * Scale,
+        A = c.A * Scale
+    };
 }
 
 #endif

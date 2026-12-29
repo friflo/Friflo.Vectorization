@@ -3,7 +3,10 @@
 
 #if false
 
+
 using System;
+using System.Runtime.InteropServices;
+using SDL3;
 
 
 // ReSharper disable ConvertToPrimaryConstructor
@@ -12,19 +15,52 @@ namespace Friflo.SmGui.SDL3GPU;
 
 internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
 {
-    internal readonly GpuBuffer<T>  native;
-    public   override Memory<T>     Memory => native.hostMemory;
-    
-    public Sdl3Buffer(GpuBuffer<T> buffer) {
-        native = buffer;
+    private  readonly   IntPtr          device;
+    internal readonly   IntPtr          buffer;
+    private  readonly   T[]             hostArray;
+    public   override   Memory<T>       Memory => hostArray;
+
+    public Sdl3Buffer(IntPtr device, IntPtr buffer, int count) {
+        this.device = device;
+        this.buffer = buffer;
+        hostArray   = new T[count];
     }
 
     public override void Dispose() {
-        native.Dispose();
+        SDL.ReleaseGPUBuffer(device, buffer);
     }
-    
-    public override void Write(int start, int length) {
-        native.In(start, length).Write();
+
+    public override unsafe void Write(int start, int length) {
+        var byteSize = (uint)(length * Marshal.SizeOf<T>());
+        var transferInfo = new SDL.GPUTransferBufferCreateInfo {
+            Usage = SDL.GPUTransferBufferUsage.Upload,
+            Size  = byteSize
+        };
+        var transferBuffer = SDL.CreateGPUTransferBuffer(device, &transferInfo);
+        var mapped = SDL.MapGPUTransferBuffer(device, transferBuffer, false);
+
+        fixed (T* src = &hostArray[start]) {
+            Buffer.MemoryCopy(src, (void*)mapped, byteSize, byteSize);
+        }
+        SDL.UnmapGPUTransferBuffer(device, transferBuffer);
+
+        var cmd = SDL.AcquireGPUCommandBuffer(device);
+        var copyPass = SDL.BeginGPUCopyPass(cmd);
+
+        var srcLocation = new SDL.GPUTransferBufferLocation {
+            TransferBuffer = transferBuffer,
+            Offset          = 0
+        };
+        var dstRegion = new SDL.GPUBufferRegion {
+            Buffer = buffer,
+            Offset = (uint)(start * Marshal.SizeOf<T>()),
+            Size   = byteSize
+        };
+        SDL.UploadToGPUBuffer(copyPass, &srcLocation, &dstRegion, true);
+
+        SDL.EndGPUCopyPass(copyPass);
+        SDL.SubmitGPUCommandBuffer(cmd);
+        SDL.ReleaseGPUTransferBuffer(device, transferBuffer);
     }
 }
 
