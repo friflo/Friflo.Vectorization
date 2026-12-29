@@ -5,6 +5,7 @@
 using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using SDL3;
 
 
@@ -113,12 +114,14 @@ public sealed class Sdl3Batch : SmBatch
             var pipeline        = pipelines[(int)cmd.blendState];
             var sampler         = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;
             var sdlTexture      = (Sdl3Texture)cmd.texture.native;
-            /* TODO
-            var uniforms        = new SmUniforms(cmd.projection);
+
+            var uniform = new Draw2DUniform {
+                projection = cmd.projection
+            };
 
             SDL.BindGPUGraphicsPipeline(pass, pipeline);
-            SDL.PushGPUVertexUniformData(commandBuffer, 0, &uniforms, (uint)Unsafe.SizeOf<SmUniforms>());
-            */
+            SDL.PushGPUVertexUniformData(commandBuffer, 0, (nint)(&uniform), (uint)Unsafe.SizeOf<Draw2DUniform>());
+
             var samplerBinding = new SDL.GPUTextureSamplerBinding {
                 Texture = sdlTexture.Texture,
                 Sampler = sampler
@@ -130,5 +133,12 @@ public sealed class Sdl3Batch : SmBatch
 
         SDL.EndGPURenderPass(pass);
     }
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Draw2DUniform
+{
+    // Orthographic projection matrix (converts pixel coordinates to NDC)
+    public Matrix4x4 projection;
 }
 

@@ -78,7 +78,7 @@
   </ItemGroup>
   
   <ItemGroup>
-    <Folder Include="shaders\" />
+    <!-- <ClCompile Include="shaders\draw2d.hlsl" /> -->
   </ItemGroup>
 
 </Project>
