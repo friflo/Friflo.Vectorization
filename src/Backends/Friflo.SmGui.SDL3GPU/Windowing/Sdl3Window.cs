@@ -214,7 +214,7 @@ public class Sdl3Window
         // ClearValue for the swapchain color target (RGBA in 0..1 float)
         var colorTarget = new SDL.GPUColorTargetInfo {
             Texture     = swapchainTexture,
-            ClearColor  = new SDL.FColor { R = 0.1f, G = 0.1f, B = 0.12f, A = 1.0f },
+            ClearColor  = new SDL.FColor { R = 0.5f, G = 0.5f, B = 0.5f, A = 1.0f },
             LoadOp      = SDL.GPULoadOp.Clear,
             StoreOp     = SDL.GPUStoreOp.Store
         };
