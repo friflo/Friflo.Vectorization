@@ -26,55 +26,11 @@ public sealed class Sdl3Batch : SmBatch
         device          = backend.device;
         samplerLinear   = backend.samplerLinear;
         samplerNearest  = backend.samplerNearest;
-        pipelines       = CreatePipelines(device, targetFormat);
+        pipelines       = Sdl3Pipeline.CreatePipelines(device, targetFormat);
     }
 
     protected override void InitBatch() { }
 
-    // SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM / SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM
-    /// <summary> Create multiple pipelines. A single would be sufficient, if not supporting <see cref="BlendState"/>. </summary>
-    private static unsafe IntPtr[] CreatePipelines(IntPtr device, SDL.GPUTextureFormat targetFormat)
-    {
-        var pipelines = new IntPtr[6];
-        var vertexAttributes = stackalloc SDL.GPUVertexAttribute[3];
-        vertexAttributes[0] = new SDL.GPUVertexAttribute { Location = 0, BufferSlot = 0, Format = SDL.GPUVertexElementFormat.Float2,       Offset = 0  }; // Vertex2D.position
-        vertexAttributes[1] = new SDL.GPUVertexAttribute { Location = 1, BufferSlot = 0, Format = SDL.GPUVertexElementFormat.Float2,       Offset = 8  }; // Vertex2D.uv
-        vertexAttributes[2] = new SDL.GPUVertexAttribute { Location = 2, BufferSlot = 0, Format = SDL.GPUVertexElementFormat.Ubyte4Norm,   Offset = 16 }; // Vertex2D.color
-
-        var vertexBufferDesc = new SDL.GPUVertexBufferDescription {
-            Slot                = 0,
-            Pitch               = (uint)Unsafe.SizeOf<Vertex2D>(),
-            InputRate           = SDL.GPUVertexInputRate.Vertex,
-            InstanceStepRate    = 0
-        };
-
-        for (int index = 0; index < pipelines.Length; index++) {
-            var blendIndex  = (BlendState)index;
-            var blendState  = Sdl3Effect.CreateBlendState(blendIndex);
-
-            var colorTarget = new SDL.GPUColorTargetDescription {
-                Format      = targetFormat,
-                BlendState  = blendState
-            };
-
-            var createInfo = new SDL.GPUGraphicsPipelineCreateInfo {
-                PrimitiveType = SDL.GPUPrimitiveType.TriangleList,
-                VertexInputState = new SDL.GPUVertexInputState {
-                    VertexBufferDescriptions      = (nint)(&vertexBufferDesc),
-                    NumVertexBuffers              = 1,
-                    VertexAttributes               = (nint)(&vertexAttributes),
-                    NumVertexAttributes           = 3
-                },
-                TargetInfo = new SDL.GPUGraphicsPipelineTargetInfo {
-                    ColorTargetDescriptions       = (nint)(&colorTarget),
-                    NumColorTargets               = 1
-                }
-            };
-
-            pipelines[index] = SDL.CreateGPUGraphicsPipeline(device, createInfo);
-        }
-        return pipelines;
-    }
 
     public unsafe void DrawCommandList(IntPtr commandBuffer, IntPtr swapchainTexture, uint width, uint height)
     {
