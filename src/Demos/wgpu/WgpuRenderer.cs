@@ -33,7 +33,7 @@ public sealed class WgpuRenderer : IWgpuRenderer
     
     public void CreateBatch(SmGuiApp app, GuiHost guiHost, TextureFormat swapChainFormat) {
         this.app = app;
-        batch = wgpuBackend.CreateBatch(guiHost, swapChainFormat);
+        batch = wgpuBackend.CreateBatch(guiHost, swapChainFormat, SmBatch.DefaultVertexCount);
     }
     
     public void OnWindowChanged(int width, int height)

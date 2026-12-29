@@ -42,7 +42,7 @@ public class RaylibWindow : IDisposable
     {
         guiBackend  = new RaylibGuiBackend(new DefaultGuiAssets());
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch       = guiBackend.CreateBatch(localHost);
+        batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         localHost.SetClientActions(new RaylibClientAction());
         SetWindowIcon();
 

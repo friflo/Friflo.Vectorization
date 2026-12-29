@@ -22,7 +22,7 @@ public sealed class KniGuiBackend : SmGuiBackend
         // samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
     }
     
-    public KniBatch CreateBatch(GuiHost host, int maxVertices = 60_000) {
+    public KniBatch CreateBatch(GuiHost host, int maxVertices) {
         var batch = new KniBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;

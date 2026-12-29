@@ -110,7 +110,7 @@ public class Tests_Gui_window1
     {
         var         backend = new CpuBackend("CPU", new TuiAssets());
         var         host    = new GuiHost();
-        var         batch   = backend.CreateGuiBatch(host);
+        var         batch   = backend.CreateGuiBatch(host, default, SmBatch.DefaultVertexCount);
         EnsureBatchApi(batch);
         long        start   = 0;
         const int   repeat  = 10; // 500_000 - 3.8 sec    bottleneck: FillArc() - GuiSizes.CornerSegments = 3

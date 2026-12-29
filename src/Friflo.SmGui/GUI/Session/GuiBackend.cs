@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using Friflo.SmGui.Headless;
 
+// ReSharper disable ConvertToAutoProperty
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.Session;
@@ -58,7 +59,7 @@ internal class GuiBackend : SmGuiBackend
     
     internal GuiBatch CreateBatch(SessionId sessionId, GuiHost host, SessionTimer timer, UiType uiType)  // WS_TAG
     {
-        var batch = new GuiBatch(sessionId, this, host, 60000, timer) { UiType = uiType };
+        var batch = new GuiBatch(sessionId, this, host, SmBatch.DefaultVertexCount, timer) { UiType = uiType };
         InitBatch(batch);
         return batch;
     }
@@ -70,7 +71,6 @@ internal sealed class GuiBuffer<T> : SmBuffer<T> where T : unmanaged
     
     public  override    Memory<T>   Memory => memory;
 
-    public  override    string      ToString() => $"{typeof(T).Name}[{memory.Length}]";
 
     internal GuiBuffer(int length) {
         if (length == 0) return;

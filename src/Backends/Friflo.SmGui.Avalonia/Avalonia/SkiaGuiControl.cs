@@ -65,7 +65,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         guiBackend  = new SkiaSharpGuiBackend(assets);
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         lock (batchLock) {
-            skiaBatch = guiBackend.CreateBatch(localHost);
+            skiaBatch = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         }
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
         

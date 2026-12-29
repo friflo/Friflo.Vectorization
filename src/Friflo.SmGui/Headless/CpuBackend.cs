@@ -37,7 +37,7 @@ public sealed class CpuBackend : SmGuiBackend
         base.Dispose();
     }
     
-    public CpuGuiBatch CreateGuiBatch(GuiHost host, SessionId sessionId = default, int maxVertices = 60_000, SessionTimer? timer = null, UiType uiType = UiType.None) {
+    public CpuGuiBatch CreateGuiBatch(GuiHost host, SessionId sessionId, int maxVertices, SessionTimer? timer = null, UiType uiType = UiType.None) {
         var batch = new CpuGuiBatch(sessionId, this, host, maxVertices, timer) { UiType = uiType };
         InitBatch(batch);
         return batch;

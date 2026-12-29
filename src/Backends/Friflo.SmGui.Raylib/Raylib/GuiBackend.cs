@@ -15,7 +15,7 @@ public sealed class RaylibGuiBackend : SmGuiBackend
     public RaylibGuiBackend(IGuiAssets assets) : base(assets) {
     }
 
-    public RaylibBatch CreateBatch(GuiHost host, int maxVertices = 60_000) {
+    public RaylibBatch CreateBatch(GuiHost host, int maxVertices) {
         var batch = new RaylibBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;

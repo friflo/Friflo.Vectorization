@@ -54,7 +54,7 @@ public sealed class SkiaGuiElement : SKGLElement
         }
         guiBackend  = new SkiaSharpGuiBackend(assets);
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch       = guiBackend.CreateBatch(localHost);
+        batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         inputKeys   = new WpfInputKeys(this, localHost);
         inputMouse  = new WpfInputMouse(this, localHost);
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;

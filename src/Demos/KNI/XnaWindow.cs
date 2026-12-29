@@ -46,7 +46,7 @@ public class XnaWindow : Game
     {
         guiBackend  = new KniGuiBackend(GraphicsDevice, new DefaultGuiAssets());
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch       = guiBackend.CreateBatch(localHost);
+        batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         localHost.SetClientActions(new KniClientAction(this, graphics));
         base.Initialize();
     }

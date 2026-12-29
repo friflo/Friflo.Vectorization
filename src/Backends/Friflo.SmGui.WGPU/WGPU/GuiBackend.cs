@@ -31,7 +31,7 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         samplerNearest.Dispose();
     }
     
-    public WgpuBatch CreateBatch(GuiHost host, TextureFormat targetFormat, int maxVertices = 60_000) {
+    public WgpuBatch CreateBatch(GuiHost host, TextureFormat targetFormat, int maxVertices) {
         var batch = new WgpuBatch(this, host, targetFormat, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;

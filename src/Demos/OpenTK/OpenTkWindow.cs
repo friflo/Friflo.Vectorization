@@ -69,7 +69,7 @@ class OpenTkWindow : GameWindow
         
         guiBackend  = new OpenTkGuiBackend(new DefaultGuiAssets());
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch       = guiBackend.CreateBatch(localHost);
+        batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         
         localHost.SetClientActions(new OpenTkClientAction(this));
         if (OperatingSystem.IsWindows()) {

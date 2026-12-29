@@ -1,7 +1,6 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
-using System;
 using System.IO;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -22,7 +21,7 @@ public sealed class MonoGameGuiBackend : SmGuiBackend
         // samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
     }
     
-    public MonoGameBatch CreateBatch(GuiHost host, int maxVertices = 60_000) {
+    public MonoGameBatch CreateBatch(GuiHost host, int maxVertices) {
         var batch = new MonoGameBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;

@@ -39,7 +39,7 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
         base.Dispose();
     }
 
-    public OpenTkBatch CreateBatch(GuiHost host, int maxVertices = 60_000)
+    public OpenTkBatch CreateBatch(GuiHost host, int maxVertices)
     {
         var batch = new OpenTkBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);

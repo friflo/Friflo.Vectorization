@@ -68,6 +68,9 @@ public abstract partial class SmBatch : IDisposable
     public ref readonly FrameStats                  LastFrameStats  => ref frameStats;
     
     public     override string                      ToString()  => UiType.ToString();
+    
+    public const        int                         DefaultVertexCount = 4000; // 1000 quads 
+
 #endregion
 
 #region protected

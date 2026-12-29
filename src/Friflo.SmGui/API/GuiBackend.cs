@@ -14,9 +14,11 @@ namespace Friflo.SmGui;
 
 public abstract class SmBuffer<T> : IDisposable where T : unmanaged
 {
-    public abstract void        Dispose();
-    public abstract Memory<T>   Memory { get; }
-    public abstract void        Write(int start, int length);
+    public  abstract    void        Dispose();
+    public  abstract    Memory<T>   Memory { get; }
+    public  abstract    void        Write(int start, int length);
+    
+    public  override    string      ToString() => $"{typeof(T).Name}[{Memory.Length}]";
 }
 
 
