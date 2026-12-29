@@ -25,7 +25,10 @@ public readonly ref partial struct SmDraw
             bat.AsRasterBatch.FillQuad(v0, v1, v2, v3, color);
             return;
         }
-        if (bat.vertexCount + 4 > bat.vertexBuffer.Length || !bat.currentTexture.hasWhitePixel) {
+        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
+            bat.ResizeBuffers();
+        }
+        if (!bat.currentTexture.hasWhitePixel) {
             bat.Flush();
             bat.currentTexture = bat.currentFontTexture;
         }
@@ -42,7 +45,10 @@ public readonly ref partial struct SmDraw
     public void DrawQuad(in VertexQuad quad, in SmTexture texture)
     {
         var bat = batch;
-        if (bat.vertexCount + 4 > bat.vertexBuffer.Length || bat.currentTexture != texture) {
+        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
+            bat.ResizeBuffers();
+        }
+        if (bat.currentTexture != texture) {
             bat.Flush();
             bat.currentTexture = texture;
         }
@@ -53,7 +59,10 @@ public readonly ref partial struct SmDraw
     public void DrawQuad(in Vertex2D v0, in Vertex2D v1, in Vertex2D v2, in Vertex2D v3, in SmTexture texture)
     {
         var bat = batch;
-        if (bat.vertexCount + 4 > bat.vertexBuffer.Length || bat.currentTexture != texture) {
+        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
+            bat.ResizeBuffers();
+        }
+        if (bat.currentTexture != texture) {
             bat.Flush();
             bat.currentTexture = texture;
         }

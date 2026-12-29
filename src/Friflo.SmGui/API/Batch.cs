@@ -71,8 +71,8 @@ public abstract partial class SmBatch : IDisposable
 #endregion
 
 #region protected
-    protected readonly  SmBuffer<Vertex2D>  gpuVertexBuffer;
-    protected readonly  SmBuffer<uint>      gpuIndexBuffer;
+    protected           SmBuffer<Vertex2D>  gpuVertexBuffer;
+    protected           SmBuffer<uint>      gpuIndexBuffer;
     protected internal  Vector2             viewport;
     protected           Color32             background;
 #endregion
@@ -82,7 +82,8 @@ public abstract partial class SmBatch : IDisposable
     private             DrawCommand[]       drawList        = [];
     private   readonly  List<DrawCommand>   drawCommands 	= [];
     internal  readonly  List<CmdSegment>    commandSegments = [];
-    internal  readonly  Memory<Vertex2D>    vertexBuffer;
+    internal            Memory<Vertex2D>    vertexBuffer;
+    internal            int                 vertexBufferLength;
     
     internal  readonly  Stack<RectVector2>  scissorStack        = [];
     internal  readonly  Stack<Matrix4x4>    transformStack      = [];
@@ -156,16 +157,15 @@ public abstract partial class SmBatch : IDisposable
         if (this is TuiBatch typeTuiBatch) {
             tui = typeTuiBatch;
         }
-        // --- vertex & index buffer - to draw quads
-        int maxQuads   = maxVertices / 4;
-        int maxIndices = maxQuads * 6;
-
-        guiBackend      = backend;
-        gpuVertexBuffer = backend.CreateVertexBuffer(maxVertices);
-        vertexBuffer    = gpuVertexBuffer.Memory;
+        // --- create vertex & index buffer - to draw quads
+        int maxQuads        = maxVertices / 4;
+        guiBackend          = backend;
+        gpuVertexBuffer     = backend.CreateVertexBuffer(maxVertices);
+        vertexBuffer        = gpuVertexBuffer.Memory;
+        vertexBufferLength  = vertexBuffer.Length;
 
         // generate quad indexes only once
-        gpuIndexBuffer  = CreateIndexBuffer(backend, maxIndices);
+        gpuIndexBuffer  = CreateIndexBuffer(backend, maxQuads * 6);
         
         backendDefaultFont      = backend.DefaultFont;
         currentFont             = backend.DefaultFont;
@@ -189,6 +189,11 @@ public abstract partial class SmBatch : IDisposable
         }
         indexBuffer.Write(0, count);
         return indexBuffer;
+    }
+    
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal void ResizeBuffers() {
+        
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

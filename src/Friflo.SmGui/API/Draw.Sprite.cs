@@ -47,7 +47,10 @@ public readonly ref partial struct SmDraw
     {
         if (Tui != null) return;
         var bat = batch;
-        if (bat.vertexCount + 4 > bat.vertexBuffer.Length || bat.currentTexture != texture) {
+        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
+            bat.ResizeBuffers();
+        }
+        if (bat.currentTexture != texture) {
             bat.Flush();
             bat.currentTexture = texture;
         }
@@ -121,7 +124,10 @@ public readonly ref partial struct SmDraw
             return;
         }
         var bat = batch;
-        if (bat.vertexCount + 4 > bat.vertexBuffer.Length || bat.currentTexture != texture) {
+        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
+            bat.ResizeBuffers();
+        }
+        if (bat.currentTexture != texture) {
             bat.Flush();
             bat.currentTexture = texture;
         }
