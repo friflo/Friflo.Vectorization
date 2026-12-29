@@ -212,7 +212,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         if (app == null && !appAssigned) {
             app = new DefaultGuiApp(new GuiContext(Backend, host));
         }
-        batch ??= Backend.CreateBatch(host);
+        batch ??= Backend.CreateBatch(host, SmBatch.DefaultVertexCount);
         host.NewFrame();
         if (isFocused) {
             // Forward keyboard input only while this UI component has focus.

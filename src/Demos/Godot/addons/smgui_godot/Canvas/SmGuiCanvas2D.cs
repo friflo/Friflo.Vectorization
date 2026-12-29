@@ -21,7 +21,7 @@ internal partial class SmGuiCanvas2D : Node2D
     public SmGuiBackend CreateBackend(GuiHost host, IGuiAssets assets)
 	{
 		guiBackend       = new GodotCanvasBackend(assets);
-		batch            = guiBackend.CreateBatch(host);
+		batch            = guiBackend.CreateBatch(host, SmBatch.DefaultVertexCount);
 		return guiBackend;
 	}
 

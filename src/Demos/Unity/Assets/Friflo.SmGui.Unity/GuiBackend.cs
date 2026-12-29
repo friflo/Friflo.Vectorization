@@ -31,7 +31,7 @@ public sealed class UnityGuiBackend : SmGuiBackend
         base.Dispose();
     }
 
-    public UnityBatch CreateBatch(GuiHost host, int maxVertices = 60_000)
+    public UnityBatch CreateBatch(GuiHost host, int maxVertices)
     {
         var batch = new UnityBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);

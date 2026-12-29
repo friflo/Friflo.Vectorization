@@ -82,7 +82,7 @@ public partial class SmGuiControl : Control
             if (app == null && !appAssigned) {
                 app = new DefaultGuiApp(new GuiContext(Backend, localHost));
             }
-            batch ??= Backend.CreateBatch(localHost);
+            batch ??= Backend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
             localHost.NewFrame();
 
             app?.RenderApp(batch, renderWidth, renderHeight);

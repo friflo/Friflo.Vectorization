@@ -69,7 +69,7 @@ public abstract partial class SmBatch : IDisposable
     
     public     override string                      ToString()  => UiType.ToString();
     
-    public const        int                         DefaultVertexCount = 4000; // 1000 quads 
+    public const        int                         DefaultVertexCount = 4000; // 1000 quads
 
 #endregion
 
