@@ -15,6 +15,7 @@ using Friflo.SmGui.Session;
 using Friflo.SmGui.TUI;
 using Hide = System.Diagnostics.DebuggerHiddenAttribute;
 
+// ReSharper disable ReplaceSliceWithRangeIndexer
 // ReSharper disable InlineTemporaryVariable
 // ReSharper disable InvertIf
 // ReSharper disable ConvertIfStatementToReturnStatement
@@ -66,8 +67,6 @@ public abstract partial class SmBatch : IDisposable
     public     readonly SessionId                   SessionId;
     public ref readonly FrameStats                  LastFrameStats  => ref frameStats;
     
-    //     readonly SmGuiBackend                    backend;    - intentionally no back reference to its backend. Prevents calling NewFrame() within a Gui scope.
-    
     public     override string                      ToString()  => UiType.ToString();
 #endregion
 
@@ -79,6 +78,7 @@ public abstract partial class SmBatch : IDisposable
 #endregion
 
 #region private / internal
+    private             SmGuiBackend?       guiBackend;
     private             DrawCommand[]       drawList        = [];
     private   readonly  List<DrawCommand>   drawCommands 	= [];
     internal  readonly  List<CmdSegment>    commandSegments = [];
@@ -139,7 +139,8 @@ public abstract partial class SmBatch : IDisposable
         session = null;
     }
     
-    protected SmBatch(SessionId sessionId, SmGuiBackend backend, GuiHost host, SessionTimer? timer) : this(sessionId, backend, host, 4, timer)
+    protected SmBatch(SessionId sessionId, SmGuiBackend backend, GuiHost host, SessionTimer? timer)
+        : this(sessionId, backend, host, 4, timer)
     {
         isRasterBatch = true;
     }
@@ -159,12 +160,24 @@ public abstract partial class SmBatch : IDisposable
         int maxQuads   = maxVertices / 4;
         int maxIndices = maxQuads * 6;
 
+        guiBackend      = backend;
         gpuVertexBuffer = backend.CreateVertexBuffer(maxVertices);
         vertexBuffer    = gpuVertexBuffer.Memory;
 
         // generate quad indexes only once
-        gpuIndexBuffer = backend.CreateIndexBuffer(maxIndices);
-        var indices =  gpuIndexBuffer.Memory.Span;
+        gpuIndexBuffer  = CreateIndexBuffer(backend, maxIndices);
+        
+        backendDefaultFont      = backend.DefaultFont;
+        currentFont             = backend.DefaultFont;
+        currentFontTexture      = backend.DefaultFont.texture;
+        
+        rasterAssets            = backend.Assets;
+    }
+    
+    private static SmBuffer<uint> CreateIndexBuffer(SmGuiBackend backend, int count)
+    {
+        var indexBuffer = backend.CreateIndexBuffer(count);
+        var indices =  indexBuffer.Memory.Span;
         for (int i = 0, v = 0; i < indices.Length; i += 6, v += 4)
         {
             indices[i + 0] = (uint)(v + 0);
@@ -174,13 +187,8 @@ public abstract partial class SmBatch : IDisposable
             indices[i + 4] = (uint)(v + 3);
             indices[i + 5] = (uint)(v + 0);
         }
-        gpuIndexBuffer.Write(0, maxIndices);
-        
-        backendDefaultFont      = backend.DefaultFont;
-        currentFont             = backend.DefaultFont;
-        currentFontTexture      = backend.DefaultFont.texture;
-        
-        rasterAssets            = backend.Assets;
+        indexBuffer.Write(0, count);
+        return indexBuffer;
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -203,6 +211,7 @@ public abstract partial class SmBatch : IDisposable
     
     public virtual void Dispose()
     {
+        guiBackend = null;
         gpuVertexBuffer.Dispose();
         gpuIndexBuffer.Dispose();
     }
