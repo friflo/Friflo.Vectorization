@@ -30,9 +30,6 @@ public readonly ref partial struct SmDraw
             return;
         }
         var texView = bat.currentTexture.hasWhitePixel ? bat.currentTexture : bat.currentFontTexture;
-        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
-            bat.ResizeBuffers();
-        }
         if (bat.currentTexture != texView) {
             bat.Flush();
             bat.currentTexture = texView;
@@ -60,9 +57,6 @@ public readonly ref partial struct SmDraw
     {
         var bat = batch;
         var texView = bat.currentTexture.hasWhitePixel ? bat.currentTexture : bat.currentFontTexture;
-        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
-            bat.ResizeBuffers();
-        }
         if (bat.currentTexture != texView) {
             bat.Flush();
             bat.currentTexture = texView;
@@ -135,17 +129,14 @@ public readonly ref partial struct SmDraw
         var uv      = texView.whiteUv;
         var packed  = color.Packed;
 
+        if (bat.currentTexture != texView) {
+            bat.Flush();
+            bat.currentTexture = texView;
+        }
         int numTriangles = vertices.Length - 2;
 
         for (int i = 0; i < numTriangles; i += 2)
         {
-            if (bat.vertexCount + 4 > bat.vertexBufferLength) {
-                bat.ResizeBuffers();
-            }
-            if (bat.currentTexture != texView) {
-                bat.Flush();
-                bat.currentTexture = texView;
-            }
             ref var quad = ref AddQuad();
             if (i + 1 < numTriangles) {
                 // Pack 2 strip triangles into 1 quad:

@@ -158,14 +158,13 @@ public abstract partial class SmBatch : IDisposable
             tui = typeTuiBatch;
         }
         // --- create vertex & index buffer - to draw quads
-        int maxQuads        = maxVertices / 4;
         guiBackend          = backend;
         gpuVertexBuffer     = backend.CreateVertexBuffer(maxVertices);
         vertexBuffer        = gpuVertexBuffer.Memory;
         vertexBufferLength  = vertexBuffer.Length;
 
         // generate quad indexes only once
-        gpuIndexBuffer  = CreateIndexBuffer(backend, maxQuads * 6);
+        gpuIndexBuffer  = CreateIndexBuffer(backend, maxVertices / 4 * 6);
         
         backendDefaultFont      = backend.DefaultFont;
         currentFont             = backend.DefaultFont;
@@ -192,8 +191,21 @@ public abstract partial class SmBatch : IDisposable
     }
     
     [MethodImpl(MethodImplOptions.NoInlining)]
-    internal void ResizeBuffers() {
+    internal void ResizeBuffers(int count)
+    {
+        var backend         = guiBackend ?? throw new ObjectDisposedException(nameof(SmBatch));
+        int newLength       = Math.Max(vertexBufferLength + count, 2 * vertexBufferLength);
+        var newVertexBuffer = backend.CreateVertexBuffer(newLength);
+        gpuVertexBuffer.Memory.CopyTo(newVertexBuffer.Memory);
         
+        vertexBuffer        = newVertexBuffer.Memory;
+        vertexBufferLength  = vertexBuffer.Length;
+        gpuVertexBuffer.Dispose();
+        gpuVertexBuffer     = newVertexBuffer;
+
+        // generate quad indexes only once
+        gpuIndexBuffer.Dispose();
+        gpuIndexBuffer  = CreateIndexBuffer(backend, newLength / 4 * 6);
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

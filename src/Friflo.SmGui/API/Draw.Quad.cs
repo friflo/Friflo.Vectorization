@@ -25,9 +25,6 @@ public readonly ref partial struct SmDraw
             bat.AsRasterBatch.FillQuad(v0, v1, v2, v3, color);
             return;
         }
-        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
-            bat.ResizeBuffers();
-        }
         if (!bat.currentTexture.hasWhitePixel) {
             bat.Flush();
             bat.currentTexture = bat.currentFontTexture;
@@ -45,9 +42,6 @@ public readonly ref partial struct SmDraw
     public void DrawQuad(in VertexQuad quad, in SmTexture texture)
     {
         var bat = batch;
-        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
-            bat.ResizeBuffers();
-        }
         if (bat.currentTexture != texture) {
             bat.Flush();
             bat.currentTexture = texture;
@@ -59,9 +53,6 @@ public readonly ref partial struct SmDraw
     public void DrawQuad(in Vertex2D v0, in Vertex2D v1, in Vertex2D v2, in Vertex2D v3, in SmTexture texture)
     {
         var bat = batch;
-        if (bat.vertexCount + 4 > bat.vertexBufferLength) {
-            bat.ResizeBuffers();
-        }
         if (bat.currentTexture != texture) {
             bat.Flush();
             bat.currentTexture = texture;
@@ -127,9 +118,13 @@ public readonly ref partial struct SmDraw
     /// [3] Bottom-Left
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private ref VertexQuad AddQuad() {
+    private ref VertexQuad AddQuad()
+    {
         var bat     = batch;
         var start   = bat.vertexCount;
+        if (start + 4 > bat.vertexBufferLength) {
+            bat.ResizeBuffers(4);
+        }
         bat.vertexCount = start + 4;
         ref var firstVertex = ref MemoryMarshal.GetReference(bat.vertexBuffer.Span.Slice(start));
         return ref Unsafe.As<Vertex2D, VertexQuad>(ref firstVertex);
