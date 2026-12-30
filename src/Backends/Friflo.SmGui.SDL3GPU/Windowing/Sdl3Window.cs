@@ -128,7 +128,7 @@ public class Sdl3Window
     protected void CreateSdl3Host()
     {
         // Create GPU device for the compiled SPIR-V shaders
-        device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.SPIRV, true, (string?)null);
+        device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.SPIRV, true, null);
         if (device == IntPtr.Zero) {
             throw new InvalidOperationException($"SDL.CreateGPUDevice failed: {SDL.GetError()}");
         }
@@ -185,8 +185,8 @@ public class Sdl3Window
     
     private void SetWindowSize()
     {
-        SDL.GetWindowSizeInPixels(window, out var pixelWidth, out var pixelHeight);
-        SDL.GetWindowSize(window, out int windowWidth, out int windowHeight);
+//        SDL.GetWindowSizeInPixels(window, out var pixelWidth, out var pixelHeight);
+//        SDL.GetWindowSize(window, out int windowWidth, out int windowHeight);
         
 //        var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(device, window);
 //        wgpuHost?.ResizeTarget(pixelWidth, pixelHeight, windowWidth, windowHeight);
@@ -219,7 +219,7 @@ public class Sdl3Window
 
             sdlCursor?.SetCursor(localHost.input.CurrentCursor);
         }
-        var success = SDL.SubmitGPUCommandBuffer(cmdBuf);
+        SDL.SubmitGPUCommandBuffer(cmdBuf);
 
         return SDL.AppResult.Continue;
     }
