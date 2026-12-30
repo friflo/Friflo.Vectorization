@@ -274,6 +274,10 @@ public class Sdl3Window
         sdlCursor?.Shutdown();
         sdlCursor = null;
         
+        SDL.ReleaseWindowFromGPUDevice(device, window);
+        SDL.DestroyGPUDevice(device);
+        device = IntPtr.Zero;
+        
         SDL.DestroyWindow(window);
         window = IntPtr.Zero;
         
