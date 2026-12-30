@@ -59,7 +59,7 @@ public sealed class Sdl3Batch : SmBatch
                 SDL.SetGPUScissor(pass, rect);
             }
 
-            var pipeline        = pipelines[(int)BlendState.Opaque];    // TODO use   pipelines[(int)BlendState];
+            var pipeline        = pipelines[(int)cmd.blendState];
             var sampler         = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;
             var sdlTexture      = (Sdl3Texture)cmd.texture.native;
 
