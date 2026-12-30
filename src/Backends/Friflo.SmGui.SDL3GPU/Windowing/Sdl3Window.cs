@@ -119,8 +119,8 @@ public class Sdl3Window
         
         CreateSdl3Host();
         
-        var backend = "SDL3 GPU"; // wgpuHost?.Adapter.GetAdapterInfo().BackendType;
-        SDL.SetWindowTitle(window, $"{initOptions.title} - {backend}");
+        var driver = SDL.GetGPUDeviceDriver(device);
+        SDL.SetWindowTitle(window, $"{initOptions.title} - {driver}");
         
         return SDL.AppResult.Continue;
     }
