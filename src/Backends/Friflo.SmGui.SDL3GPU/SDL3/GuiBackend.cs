@@ -67,7 +67,9 @@ public sealed class Sdl3Backend : SmGuiBackend
 
     public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
-        return UploadTexture(name, width, height, rgbaPixels);
+        var texture = new Sdl3Texture(device, name, width, height, rgbaPixels);
+        texture.UploadTexture();
+        return texture.AsSmTexture();
     }
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
@@ -93,64 +95,9 @@ public sealed class Sdl3Backend : SmGuiBackend
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
-        return UploadTexture(name, image.width, image.height, image.data);
-    }
-
-    private SmTexture UploadTexture(string name, int width, int height, byte[] rgbaPixels)
-    {
-        var texInfo = new SDL.GPUTextureCreateInfo {
-            Type                = SDL.GPUTextureType.TextureType2D,
-            Format              = SDL.GPUTextureFormat.R8G8B8A8Unorm,  //GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
-            Usage               = SDL.GPUTextureUsageFlags.Sampler,
-            Width               = (uint)width,
-            Height              = (uint)height,
-            LayerCountOrDepth   = 1,
-            NumLevels           = 1
-        };
-        var texture = SDL.CreateGPUTexture(device, texInfo);
-
-        var byteSize = (uint)(width * height * 4);
-        var transferInfo = new SDL.GPUTransferBufferCreateInfo {
-            Usage = SDL.GPUTransferBufferUsage.Upload,
-            Size  = byteSize
-        };
-        var transferBuffer = SDL.CreateGPUTransferBuffer(device, transferInfo);
-        var mapped = SDL.MapGPUTransferBuffer(device, transferBuffer, false);
-
-        Marshal.Copy(rgbaPixels, 0, mapped, (int)byteSize);
-        SDL.UnmapGPUTransferBuffer(device, transferBuffer);
-
-        var cmd = SDL.AcquireGPUCommandBuffer(device);
-        var copyPass = SDL.BeginGPUCopyPass(cmd);
-
-        var src = new SDL.GPUTextureTransferInfo {
-            TransferBuffer  = transferBuffer,
-            Offset          = 0,
-            PixelsPerRow    = (uint)width,
-            RowsPerLayer    = (uint)height
-        };
-        var dst = new SDL.GPUTextureRegion {
-            Texture     = texture,
-            MipLevel    = 0,
-            Layer       = 0,
-            X           = 0,
-            Y           = 0,
-            Z           = 0,
-            W           = (uint)width,
-            H           = (uint)height,
-            D           = 1
-        };
-        SDL.UploadToGPUTexture(copyPass, src, dst, false);
-
-        SDL.EndGPUCopyPass(copyPass);
-        var success = SDL.SubmitGPUCommandBuffer(cmd);
-
-        // Wait for the upload before releasing the staging buffer in this synchronous helper
-        SDL.WaitForGPUIdle(device);                                     // TODO really necessary?
-        SDL.ReleaseGPUTransferBuffer(device, transferBuffer);
-
-        var native = new Sdl3Texture(device, name, width, height, rgbaPixels, texture);
-        return native.AsSmTexture();
+        var texture = new Sdl3Texture(device, name, image.width, image.height, image.data);
+        texture.UploadTexture();
+        return texture.AsSmTexture();
     }
 }
 
