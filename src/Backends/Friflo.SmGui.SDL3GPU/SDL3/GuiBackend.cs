@@ -30,7 +30,10 @@ public sealed class Sdl3Backend : SmGuiBackend
             MipmapMode      = SDL.GPUSamplerMipmapMode.Linear,
             AddressModeU    = SDL.GPUSamplerAddressMode.ClampToEdge,
             AddressModeV    = SDL.GPUFilter.Linear == 0 ? 0 : SDL.GPUSamplerAddressMode.ClampToEdge,
-            AddressModeW    = SDL.GPUSamplerAddressMode.ClampToEdge
+            AddressModeW    = SDL.GPUSamplerAddressMode.ClampToEdge,
+            // MinLod          = 0,
+            // MaxLod          = 32,
+            // MaxAnisotropy   = 1
         };
         var nearestInfo = new SDL.GPUSamplerCreateInfo {
             MinFilter       = SDL.GPUFilter.Nearest,
@@ -38,7 +41,10 @@ public sealed class Sdl3Backend : SmGuiBackend
             MipmapMode      = SDL.GPUSamplerMipmapMode.Nearest,
             AddressModeU    = SDL.GPUSamplerAddressMode.ClampToEdge,
             AddressModeV    = SDL.GPUSamplerAddressMode.ClampToEdge,
-            AddressModeW    = SDL.GPUSamplerAddressMode.ClampToEdge
+            AddressModeW    = SDL.GPUSamplerAddressMode.ClampToEdge,
+            // MinLod          = 0,
+            // MaxLod          = 32,
+            // MaxAnisotropy   = 1
         };
 
         samplerLinear   = SDL.CreateGPUSampler(device, linearInfo);
@@ -124,17 +130,23 @@ public sealed class Sdl3Backend : SmGuiBackend
             RowsPerLayer    = (uint)height
         };
         var dst = new SDL.GPUTextureRegion {
-            Texture = texture,
-            MipLevel = 0,
-            Layer = 0,
-            X = 0,
-            Y = 0,
-            Z= 0
+            Texture     = texture,
+            MipLevel    = 0,
+            Layer       = 0,
+            X           = 0,
+            Y           = 0,
+            Z           = 0,
+            W           = (uint)width,
+            H           = (uint)height,
+            D           = 1
         };
         SDL.UploadToGPUTexture(copyPass, src, dst, false);
 
         SDL.EndGPUCopyPass(copyPass);
         var success = SDL.SubmitGPUCommandBuffer(cmd);
+
+        // Wait for the upload before releasing the staging buffer in this synchronous helper
+        SDL.WaitForGPUIdle(device);                                     // TODO really necessary?
         SDL.ReleaseGPUTransferBuffer(device, transferBuffer);
 
         var native = new Sdl3Texture(device, name, width, height, rgbaPixels, texture);
