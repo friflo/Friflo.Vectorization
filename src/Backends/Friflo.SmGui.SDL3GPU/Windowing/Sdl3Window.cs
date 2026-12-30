@@ -210,6 +210,7 @@ public class Sdl3Window
             SDL.SubmitGPUCommandBuffer(cmdBuf);
             return SDL.AppResult.Continue;
         }
+        using var stats = new FrameStatsScope(batch);
 
         // ClearValue for the swapchain color target (RGBA in 0..1 float)
         var colorTarget = new SDL.GPUColorTargetInfo {

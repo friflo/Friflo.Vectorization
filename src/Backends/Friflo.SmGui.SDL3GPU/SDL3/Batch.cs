@@ -76,7 +76,7 @@ public sealed class Sdl3Batch : SmBatch
             };
             SDL.BindGPUFragmentSamplers(pass, 0, (nint)(&samplerBinding), 1);
 
-            SDL.DrawGPUIndexedPrimitives(pass, (uint)cmd.vertexView.length, 1, (uint)cmd.indexView.offset, cmd.vertexView.offset, 0);
+            SDL.DrawGPUIndexedPrimitives(pass, (uint)cmd.indexView.length, 1, (uint)cmd.indexView.offset, cmd.vertexView.offset, 0);
         }
     }
 }
