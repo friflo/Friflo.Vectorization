@@ -2,6 +2,7 @@ using System;
 using Friflo.SmGui;
 using Friflo.SmGui.MonoGame;
 using Microsoft.Xna.Framework;
+using MonoGame.Framework.Utilities;
 
 namespace MonoGame;
 
@@ -37,7 +38,7 @@ public class XnaWindow : Game
         InactiveSleepTime = TimeSpan.FromMilliseconds(1);   // optional: low latency message handling of remote clients
         
         Window.AllowUserResizing    = true;
-        Window.Title                = title;
+        Window.Title                = $"{title} - {PlatformInfo.GraphicsBackend}";
     }
 
     protected override void Initialize()

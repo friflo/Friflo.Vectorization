@@ -27,7 +27,8 @@ public class RaylibWindow : IDisposable
     {
         this.createGuiApp = createGuiApp;
         Rl.SetConfigFlags(ConfigFlags.ResizableWindow);
-        Rl.InitWindow(width, height, title);
+        Rl.SetTraceLogLevel(TraceLogLevel.None);
+        Rl.InitWindow(width, height, $"{title} - {Rlgl.GetVersion()}");
     }
     
     private void SetWindowIcon()

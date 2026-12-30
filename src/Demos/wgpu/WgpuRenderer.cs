@@ -17,7 +17,6 @@ public sealed class WgpuRenderer : IWgpuRenderer
     private readonly    WgpuGuiBackend          wgpuBackend;
     private             WgpuBatch?              batch;
     private readonly    GpuRenderPassDescriptor renderPassDescriptor    = new () { colorAttachments = [ default ] };
-    private readonly    PerfLog                 perfLog                 = new();
     
 
     public void OnShutdown()
@@ -49,7 +48,6 @@ public sealed class WgpuRenderer : IWgpuRenderer
     public void OnFrame(in RenderTarget target)
     {
         using var stats = new FrameStatsScope(batch);
-        perfLog.Trace(10000);
         
         if (batch == null) {
             return;

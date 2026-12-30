@@ -44,6 +44,7 @@ public class XnaWindow : Game
 
     protected override void Initialize()
     {
+        Window.Title = $"{Window.Title} - {GraphicsDevice.Adapter.Backend}";
         guiBackend  = new KniGuiBackend(GraphicsDevice, new DefaultGuiAssets());
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);

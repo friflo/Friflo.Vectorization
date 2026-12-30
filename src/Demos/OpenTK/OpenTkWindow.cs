@@ -3,7 +3,6 @@ using Friflo.SmGui.OpenTK;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
-using OpenTK.Windowing.GraphicsLibraryFramework;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable RedundantOverriddenMember
@@ -47,6 +46,7 @@ class OpenTkWindow : GameWindow
             WindowBorder = WindowBorder.Resizable,
             WindowState = WindowState.Normal,
         };
+        // nwSettings.Title = $"{title} - {nwSettings.API}";
 
         var window = new OpenTkWindow(gwSettings, nwSettings, createGuiApp);
         window.CenterWindow();
@@ -63,9 +63,6 @@ class OpenTkWindow : GameWindow
     protected override void OnLoad()
     {
         base.OnLoad();
-
-        string ver = GLFW.GetVersionString();
-        Console.WriteLine($"GLFW version: {ver}");
         
         guiBackend  = new OpenTkGuiBackend(new DefaultGuiAssets());
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
