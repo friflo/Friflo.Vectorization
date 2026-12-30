@@ -138,6 +138,10 @@ public class Sdl3Window
             throw new InvalidOperationException($"SDL.ClaimWindowForGPUDevice failed: {SDL.GetError()}");
         }
 
+        // Configure low-latency swapchain settings after creating the GPU device and claiming the window
+        SDL.SetGPUSwapchainParameters(device, window, SDL.GPUSwapchainComposition.SDR, SDL.GPUPresentMode.Mailbox); // Fallback to Immediate if unsupported, VSync otherwise
+        SDL.SetGPUAllowedFramesInFlight(device, 1);
+
         // --- setup GPU resources
         guiBackend  = new Sdl3Backend(device, initOptions.assets);
         if (initOptions.createGuiApp != null) {
