@@ -32,7 +32,7 @@ public sealed class Sdl3Batch : SmBatch
     protected override void InitBatch() { }
 
 
-    public unsafe void DrawCommandList(IntPtr commandBuffer, Color32 clearValue, IntPtr swapchainTexture)
+    public void DrawCommandList(IntPtr commandBuffer, SDL.GPUColorTargetInfo colorTarget)
     {
         EndBatch();
 
@@ -46,17 +46,11 @@ public sealed class Sdl3Batch : SmBatch
         
         
         // --- render pass
-        var colorTarget = new SDL.GPUColorTargetInfo {
-            Texture     = swapchainTexture,
-            ClearColor  = clearValue.AsGpuColor(),
-            LoadOp      = SDL.GPULoadOp.Clear,
-            StoreOp     = SDL.GPUStoreOp.Store
-        };
-        var pass = SDL.BeginGPURenderPass(commandBuffer, (nint)(&colorTarget), 1, IntPtr.Zero);
+        var pass = SDL.BeginGPURenderPass(commandBuffer, new ReadOnlySpan<SDL.GPUColorTargetInfo>(in colorTarget), 1, IntPtr.Zero);
 
         var vertexBinding = new SDL.GPUBufferBinding { Buffer = vertices.buffer, Offset = 0 };
         var indexBinding  = new SDL.GPUBufferBinding { Buffer = indices.buffer,  Offset = 0 };
-        SDL.BindGPUVertexBuffers(pass, 0, (nint)(&vertexBinding), 1);
+        SDL.BindGPUVertexBuffers(pass, 0, new ReadOnlySpan<SDL.GPUBufferBinding>(in vertexBinding), 1);
         SDL.BindGPUIndexBuffer(pass, indexBinding, SDL.GPUIndexElementSize.IndexElementSize32Bit);
 
         foreach (var cmd in DrawList)
@@ -79,15 +73,16 @@ public sealed class Sdl3Batch : SmBatch
             var uniform = new Draw2DUniform {
                 projection = cmd.projection
             };
+            ReadOnlySpan<byte> uniformBytes = MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref uniform, 1));
 
             SDL.BindGPUGraphicsPipeline(pass, pipeline);
-            SDL.PushGPUVertexUniformData(commandBuffer, 0, (nint)(&uniform), (uint)Unsafe.SizeOf<Draw2DUniform>());
+            SDL.PushGPUVertexUniformData(commandBuffer, 0, uniformBytes, (uint)Unsafe.SizeOf<Draw2DUniform>());
 
             var samplerBinding = new SDL.GPUTextureSamplerBinding {
                 Texture = sdlTexture.Texture,
                 Sampler = sampler
             };
-            SDL.BindGPUFragmentSamplers(pass, 0, (nint)(&samplerBinding), 1);
+            SDL.BindGPUFragmentSamplers(pass, 0, new ReadOnlySpan<SDL.GPUTextureSamplerBinding>(in samplerBinding), 1);
 
             SDL.DrawGPUIndexedPrimitives(pass, (uint)cmd.indexView.length, 1, (uint)cmd.indexView.offset, cmd.vertexView.offset, 0);
         }

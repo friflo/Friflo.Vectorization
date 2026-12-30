@@ -216,10 +216,16 @@ public class Sdl3Window
         {
             using var stats = new FrameStatsScope(batch);
             var clearValue = app?.ClearValue ?? Color32.Gray;
+            var colorTarget = new SDL.GPUColorTargetInfo {
+                Texture     = swapchainTexture,
+                ClearColor  = clearValue.AsGpuColor(),
+                LoadOp      = SDL.GPULoadOp.Clear,
+                StoreOp     = SDL.GPUStoreOp.Store
+            };
 
             localHost.NewFrame();
             app?.RenderApp(batch!, (int)width, (int)height);
-            batch?.DrawCommandList(cmdBuf, clearValue, swapchainTexture);
+            batch?.DrawCommandList(cmdBuf, colorTarget);
 
             sdlCursor?.SetCursor(localHost.input.CurrentCursor);
         }
