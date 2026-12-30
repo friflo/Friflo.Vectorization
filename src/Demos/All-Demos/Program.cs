@@ -32,6 +32,9 @@ RaylibRunner.Run("BasicDraw",   cx => new Demos.BasicDraw.BasicDrawApp(cx).   Wi
 OpenTkRunner.Run("BasicGui",    cx => new Demos.BasicGui.BasicGuiApp(cx).     WithSessions(config));
 OpenTkRunner.Run("BasicDraw",   cx => new Demos.BasicDraw.BasicDrawApp(cx).   WithSessions(config));
 
+Sdl3Runner.Run  ("BasicGui",    cx => new Demos.BasicGui.BasicGuiApp(cx).     WithSessions(config));
+Sdl3Runner.Run  ("BasicDraw",   cx => new Demos.BasicDraw.BasicDrawApp(cx).   WithSessions(config));
+
 HttpUtils.Stop(webApp);
 client.Close();
 
