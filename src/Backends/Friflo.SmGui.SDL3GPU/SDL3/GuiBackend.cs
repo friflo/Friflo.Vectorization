@@ -14,11 +14,12 @@ namespace Friflo.SmGui.SDL3GPU;
 
 public sealed class Sdl3Backend : SmGuiBackend
 {
-    internal readonly   IntPtr          device;
-    internal readonly   IntPtr          samplerLinear;
-    internal readonly   IntPtr          samplerNearest;
+    private  readonly   IntPtr      device;
+    internal readonly   IntPtr      samplerLinear;
+    internal readonly   IntPtr      samplerNearest;
+    internal readonly   IntPtr[]    pipelines;          // one graphics pipeline per BlendState
 
-    public Sdl3Backend(IntPtr device, IGuiAssets assets)
+    public Sdl3Backend(IntPtr device, SDL.GPUTextureFormat targetFormat, IGuiAssets assets)
         : base(assets)
     {
         this.device = device;
@@ -48,18 +49,24 @@ public sealed class Sdl3Backend : SmGuiBackend
 
         samplerLinear   = SDL.CreateGPUSampler(device, linearInfo);
         samplerNearest  = SDL.CreateGPUSampler(device, nearestInfo);
+        
+        pipelines = Sdl3Pipeline.CreatePipelines(device, targetFormat);
     }
 
     public override void Dispose()
     {
         base.Dispose();
+        
+        foreach (var pipeline in pipelines) {
+            SDL.ReleaseGPUGraphicsPipeline(device, pipeline);
+        }
         SDL.ReleaseGPUSampler(device, samplerLinear);
         SDL.ReleaseGPUSampler(device, samplerNearest);
     }
 
-    public Sdl3Batch CreateBatch(GuiHost host, SDL.GPUTextureFormat targetFormat, int maxVertices)
+    public Sdl3Batch CreateBatch(GuiHost host, int maxVertices)
     {
-        var batch = new Sdl3Batch(this, host, targetFormat, maxVertices) { UiType = UiType.NativeGui };
+        var batch = new Sdl3Batch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }

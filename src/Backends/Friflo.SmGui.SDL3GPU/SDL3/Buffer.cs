@@ -58,7 +58,7 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
         
         UploadBuffer(cmd, start, length);
         
-        var success = SDL.SubmitGPUCommandBuffer(cmd);
+        SDL.SubmitGPUCommandBuffer(cmd);
     }
     
     internal unsafe void UploadBuffer (nint cmd, int start, int length)

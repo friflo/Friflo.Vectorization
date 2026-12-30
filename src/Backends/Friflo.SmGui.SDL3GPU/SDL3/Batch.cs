@@ -15,18 +15,16 @@ namespace Friflo.SmGui.SDL3GPU;
 
 public sealed class Sdl3Batch : SmBatch
 {
-    private  readonly   IntPtr      device;
     private  readonly   IntPtr      samplerLinear;      // the default sampler
     private  readonly   IntPtr      samplerNearest;
     private  readonly   IntPtr[]    pipelines;          // one graphics pipeline per BlendState
 
-    internal Sdl3Batch(Sdl3Backend backend, GuiHost host, SDL.GPUTextureFormat targetFormat, int maxVertices)
+    internal Sdl3Batch(Sdl3Backend backend, GuiHost host, int maxVertices)
         : base(default, backend, host, maxVertices, null)
     {
-        device          = backend.device;
         samplerLinear   = backend.samplerLinear;
         samplerNearest  = backend.samplerNearest;
-        pipelines       = Sdl3Pipeline.CreatePipelines(device, targetFormat);
+        pipelines       = backend.pipelines;
     }
 
     protected override void InitBatch() { }
@@ -53,15 +51,20 @@ public sealed class Sdl3Batch : SmBatch
         SDL.BindGPUVertexBuffers(pass, 0, new ReadOnlySpan<SDL.GPUBufferBinding>(in vertexBinding), 1);
         SDL.BindGPUIndexBuffer(pass, indexBinding, SDL.GPUIndexElementSize.IndexElementSize32Bit);
 
+        int maxW = Math.Max(0, (int)viewport.X);
+        int maxH = Math.Max(0, (int)viewport.Y);
+
         foreach (var cmd in DrawList)
         {
             if (!cmd.scissor.Equals(scissor)) {
                 scissor = cmd.scissor;
+                int x = Math.Clamp((int)scissor.pos.X, 0, maxW);
+                int y = Math.Clamp((int)scissor.pos.Y, 0, maxH);
                 var rect = new SDL.Rect {
-                    X = (int)scissor.pos.X,
-                    Y = (int)scissor.pos.Y,
-                    W = (int)scissor.size.X,
-                    H = (int)scissor.size.Y
+                    X = x,
+                    Y = y,
+                    W = Math.Clamp((int)scissor.size.X, 0, maxW - x),
+                    H = Math.Clamp((int)scissor.size.Y, 0, maxH - y)
                 };
                 SDL.SetGPUScissor(pass, rect);
             }

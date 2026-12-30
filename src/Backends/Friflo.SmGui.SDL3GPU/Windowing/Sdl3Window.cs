@@ -147,12 +147,12 @@ public class Sdl3Window
         SDL.SetGPUAllowedFramesInFlight(device, 1);
 
         // --- setup GPU resources
-        guiBackend  = new Sdl3Backend(device, initOptions.assets);
-        if (initOptions.createGuiApp != null) {
-            app     = initOptions.createGuiApp(new GuiContext(guiBackend, localHost));
-        }
         var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(device, window); // SDL.GPUTextureFormat.R8G8B8A8Unorm
-        batch = guiBackend.CreateBatch(localHost, swapchainFormat, SmBatch.DefaultVertexCount);
+        guiBackend  = new Sdl3Backend(device, swapchainFormat, initOptions.assets);
+        if (initOptions.createGuiApp != null) {
+            app = initOptions.createGuiApp(new GuiContext(guiBackend, localHost));
+        }
+        batch = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         SetWindowSize();
 
         // --- setup SmGui (optional)
@@ -265,6 +265,9 @@ public class Sdl3Window
     protected virtual void OnQuit()
     {
         app?.Shutdown();
+        
+        batch?.Dispose();
+        batch = null;
         
         guiBackend?.Dispose();
         guiBackend = null;

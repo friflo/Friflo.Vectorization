@@ -10,7 +10,7 @@ namespace Friflo.SmGui.SDL3GPU;
 
 public sealed class Sdl3Texture : NativeTexture
 {
-    private             IntPtr          device;
+    private  readonly   IntPtr          device;
     private             IntPtr          texture;
     private             bool            isDisposed;
     public              IntPtr          Texture     => !isDisposed ? texture : throw TextureDisposedException();
@@ -82,7 +82,7 @@ public sealed class Sdl3Texture : NativeTexture
         SDL.UploadToGPUTexture(copyPass, src, dst, false);
 
         SDL.EndGPUCopyPass(copyPass);
-        var success = SDL.SubmitGPUCommandBuffer(cmd);
+        SDL.SubmitGPUCommandBuffer(cmd);
 
         // Wait for the upload before releasing the staging buffer in this synchronous helper
         SDL.WaitForGPUIdle(device);                                     // TODO really necessary?
