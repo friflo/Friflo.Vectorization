@@ -11,24 +11,14 @@ namespace Friflo.SmGui.SDL3GPU;
 
 internal static class Sdl3Pipeline
 {
-    // SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM / SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM
     /// <summary> Create multiple pipelines. A single would be sufficient, if not supporting <see cref="BlendState"/>. </summary>
     internal static unsafe IntPtr[] CreatePipelines(IntPtr device, SDL.GPUTextureFormat targetFormat)
     {
-        var assembly = typeof(Sdl3Pipeline).Assembly;
-        using var vertStream = assembly.GetManifestResourceStream("Friflo.SmGui.SDL3GPU.shaders.draw2d.vert.spv")!;
-        using var fragStream = assembly.GetManifestResourceStream("Friflo.SmGui.SDL3GPU.shaders.draw2d.frag.spv")!;
-
-        var vertBytes = new byte[vertStream.Length];
-        var fragBytes = new byte[fragStream.Length];
-
-        vertStream.ReadExactly(vertBytes);
-        fragStream.ReadExactly(fragBytes);
+        var format = SDL.GetGPUShaderFormats(device) & (SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib);
 
         // Vertex shader uses cbuffer ImUniforms (slot 0), fragment shader uses Texture2D + SamplerState (slot 0)
-        var vertShader = CreateShader("vs_main", device, vertBytes, SDL.GPUShaderStage.Vertex,   numSamplers: 0, numUniformBuffers: 1);
-        var fragShader = CreateShader("fs_main", device, fragBytes, SDL.GPUShaderStage.Fragment, numSamplers: 1, numUniformBuffers: 0);
-        
+        var vertShader = CreateShader("Friflo.SmGui.SDL3GPU.shaders.draw2d.vert", "vs_main", device, format, SDL.GPUShaderStage.Vertex,   numSamplers: 0, numUniformBuffers: 1);
+        var fragShader = CreateShader("Friflo.SmGui.SDL3GPU.shaders.draw2d.frag", "fs_main", device, format, SDL.GPUShaderStage.Fragment, numSamplers: 1, numUniformBuffers: 0);
 
         var pipelines = new IntPtr[6];
         var vertexAttributes = stackalloc SDL.GPUVertexAttribute[3];
@@ -79,13 +69,27 @@ internal static class Sdl3Pipeline
     }
 
     private static unsafe IntPtr CreateShader(
+        string              resource,     
         string              entryPoint,
         IntPtr              device,
-        ReadOnlySpan<byte>  bytes,
+        SDL.GPUShaderFormat format,
         SDL.GPUShaderStage  stage,
         uint                numSamplers,
         uint                numUniformBuffers)
     {
+        var assembly = typeof(Sdl3Pipeline).Assembly;
+        resource = format switch  {
+            SDL.GPUShaderFormat.SPIRV       => resource + ".spv",
+            SDL.GPUShaderFormat.DXIL        => resource + ".dxil",
+            SDL.GPUShaderFormat.MetalLib    => resource + ".metallib",
+            _ => throw  new NotImplementedException($"Shader format {format} not implemented.")
+        };
+            
+        using var stream = assembly.GetManifestResourceStream(resource)!;
+
+        var bytes = new byte[stream.Length];
+        stream.ReadExactly(bytes);
+        
         fixed (byte* codePtr = bytes)
         {
             var createInfo = new SDL.GPUShaderCreateInfo
@@ -93,7 +97,7 @@ internal static class Sdl3Pipeline
                 CodeSize            = (nuint)bytes.Length,
                 Code                = (nint)codePtr,
                 Entrypoint          = entryPoint,
-                Format              = SDL.GPUShaderFormat.SPIRV,
+                Format              = format,
                 Stage               = stage,
                 NumSamplers         = numSamplers,
                 NumStorageTextures  = 0,
