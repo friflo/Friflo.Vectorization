@@ -57,6 +57,7 @@
   <!-- packaging: end -->
 
   <ItemGroup>
+    <EmbeddedResource Include="Assets\sdl.bmp.gz" />
     <EmbeddedResource Include="shaders\*.spv" />
     <EmbeddedResource Include="shaders\*.dxil" />
     <EmbeddedResource Include="shaders\*.metallib" />

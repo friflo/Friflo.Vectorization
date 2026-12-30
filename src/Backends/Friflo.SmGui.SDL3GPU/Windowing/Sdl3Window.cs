@@ -169,10 +169,7 @@ public class Sdl3Window
     
     public void SetDefaultWindowIcon()
     {
-        return;
-        var theme = SDL.GetSystemTheme();
-        var image = theme == SDL.SystemTheme.Dark ? "Friflo.WGPU.SDL3.Assets.wgpu-transparent-dark-128x128.bmp.gz" : 
-                                                    "Friflo.WGPU.SDL3.Assets.wgpu-transparent-light-128x128.bmp.gz";
+        var image = "Friflo.SmGui.SDL3GPU.Assets.sdl.bmp.gz";
         
         using var stream = typeof(Sdl3Window).Assembly.GetManifestResourceStream(image);
         if (stream != null) {
