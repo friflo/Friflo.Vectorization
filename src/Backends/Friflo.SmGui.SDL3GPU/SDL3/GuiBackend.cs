@@ -61,7 +61,7 @@ public sealed class Sdl3Backend : SmGuiBackend
 
     public override SmTexture CreateTexture(string name, int width, int height, byte[] rgbaPixels)
     {
-        return UploadTexture(name, width, height, rgbaPixels, SDL.GPUTextureUsageFlags.Sampler);
+        return UploadTexture(name, width, height, rgbaPixels);
     }
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
@@ -87,15 +87,15 @@ public sealed class Sdl3Backend : SmGuiBackend
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
     {
         var image = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
-        return UploadTexture(name, image.width, image.height, image.data, SDL.GPUTextureUsageFlags.Sampler);
+        return UploadTexture(name, image.width, image.height, image.data);
     }
 
-    private SmTexture UploadTexture(string name, int width, int height, byte[] rgbaPixels, SDL.GPUTextureUsageFlags usage)
+    private SmTexture UploadTexture(string name, int width, int height, byte[] rgbaPixels)
     {
         var texInfo = new SDL.GPUTextureCreateInfo {
             Type                = SDL.GPUTextureType.TextureType2D,
             Format              = SDL.GPUTextureFormat.R8G8B8A8Unorm,  //GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
-            Usage               = usage,
+            Usage               = SDL.GPUTextureUsageFlags.Sampler,
             Width               = (uint)width,
             Height              = (uint)height,
             LayerCountOrDepth   = 1,
