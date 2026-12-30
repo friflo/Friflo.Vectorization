@@ -65,7 +65,7 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
     {
         var copyPass = SDL.BeginGPUCopyPass(cmd);
         
-        var mapped = SDL.MapGPUTransferBuffer(device, transferBuffer, false);
+        var mapped = SDL.MapGPUTransferBuffer(device, transferBuffer, true);
 
         var byteSize = (uint)(length * Marshal.SizeOf<T>());
         fixed (T* src = &hostArray[start]) {
