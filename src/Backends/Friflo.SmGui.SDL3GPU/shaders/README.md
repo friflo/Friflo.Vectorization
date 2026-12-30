@@ -21,8 +21,7 @@ winget install -e --id Microsoft.DirectX.ShaderCompiler
 ### macOS
 
 ```powershell
-xcrun -sdk macosx metal -c draw2d.metal -o draw2d.air
-xcrun -sdk macosx metallib draw2d.air -o draw2d.metallib
+xcrun -sdk macosx metal draw2d.metal -o draw2d.metallib
 ```
 
 

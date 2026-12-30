@@ -128,8 +128,9 @@ public class Sdl3Window
     protected void CreateSdl3Host()
     {
         // Create GPU device for the compiled SPIR-V shaders
-        // device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.SPIRV, true, null);
-        device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.DXIL, true, "direct3d12");
+        var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
+        device = SDL.CreateGPUDevice(format, true, null);
+        // device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.DXIL, true, "direct3d12");
         if (device == IntPtr.Zero) {
             throw new InvalidOperationException($"SDL.CreateGPUDevice failed: {SDL.GetError()}");
         }

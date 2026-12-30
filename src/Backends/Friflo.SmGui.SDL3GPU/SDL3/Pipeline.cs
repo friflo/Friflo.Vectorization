@@ -81,7 +81,7 @@ internal static class Sdl3Pipeline
         resource = format switch  {
             SDL.GPUShaderFormat.SPIRV       => resource + ".spv",
             SDL.GPUShaderFormat.DXIL        => resource + ".dxil",
-            SDL.GPUShaderFormat.MetalLib    => resource + ".metallib",
+            SDL.GPUShaderFormat.MetalLib    => "Friflo.SmGui.SDL3GPU.shaders.draw2d.metallib",
             _ => throw  new NotImplementedException($"Shader format {format} not implemented.")
         };
             
