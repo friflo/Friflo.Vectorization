@@ -253,6 +253,7 @@ public class Sdl3Window
                 break;
             default:
                 if (ev.Type == Sdl3EventHandler.NotifyEventReadyType) {
+                    // Console.WriteLine($"{ev.Type}: {TimeSpan.FromMicroseconds((SDL.GetTicksNS() - ev.User.Timestamp) / 1000.0)}");
                     Sdl3EventHandler.Instance.ProcessEvents(); // calls SmSessionLoop.IterateSessions()
                 }
                 break;
