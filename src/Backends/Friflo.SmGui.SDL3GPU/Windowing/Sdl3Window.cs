@@ -129,8 +129,10 @@ public class Sdl3Window
     {
         // Create GPU device for the compiled SPIR-V shaders
         var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
+        // format = SDL.GPUShaderFormat.SPIRV; // check Vulkan on Windows
+        
         device = SDL.CreateGPUDevice(format, true, null);
-        // device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.DXIL, true, "direct3d12");
+
         if (device == IntPtr.Zero) {
             throw new InvalidOperationException($"SDL.CreateGPUDevice failed: {SDL.GetError()}");
         }
