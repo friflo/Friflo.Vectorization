@@ -32,7 +32,7 @@ public sealed class Sdl3Batch : SmBatch
     protected override void InitBatch() { }
 
 
-    public void DrawCommandList(IntPtr commandBuffer, SDL.GPUColorTargetInfo colorTarget)
+    public void DrawCommandList(IntPtr commandBuffer, in SDL.GPUColorTargetInfo colorTarget)
     {
         EndBatch();
 
