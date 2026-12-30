@@ -32,7 +32,7 @@ public sealed class Sdl3Batch : SmBatch
     protected override void InitBatch() { }
 
 
-    public unsafe void DrawCommandList(IntPtr commandBuffer, IntPtr swapchainTexture, uint width, uint height)
+    public unsafe void DrawCommandList(IntPtr commandBuffer, Color32 clearValue, IntPtr swapchainTexture)
     {
         EndBatch();
 
@@ -48,7 +48,7 @@ public sealed class Sdl3Batch : SmBatch
         // --- render pass
         var colorTarget = new SDL.GPUColorTargetInfo {
             Texture     = swapchainTexture,
-            ClearColor  = new SDL.FColor { R = 0.5f, G = 0.5f, B = 0.5f, A = 1.0f },
+            ClearColor  = clearValue.AsGpuColor(),
             LoadOp      = SDL.GPULoadOp.Clear,
             StoreOp     = SDL.GPUStoreOp.Store
         };

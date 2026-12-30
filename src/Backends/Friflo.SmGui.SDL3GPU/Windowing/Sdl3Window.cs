@@ -194,9 +194,8 @@ public class Sdl3Window
     }
     
     
-    protected virtual unsafe SDL.AppResult OnIterate()
+    protected virtual SDL.AppResult OnIterate()
     {
-        
         var cmdBuf = SDL.AcquireGPUCommandBuffer(device);
         if (cmdBuf == IntPtr.Zero) {
             return SDL.AppResult.Continue;
@@ -210,21 +209,16 @@ public class Sdl3Window
             SDL.SubmitGPUCommandBuffer(cmdBuf);
             return SDL.AppResult.Continue;
         }
-        using var stats = new FrameStatsScope(batch);
+        {
+            using var stats = new FrameStatsScope(batch);
+            var clearValue = app?.ClearValue ?? Color32.Gray;
 
-        // ClearValue for the swapchain color target (RGBA in 0..1 float)
+            localHost.NewFrame();
+            app?.RenderApp(batch!, (int)width, (int)height);
+            batch?.DrawCommandList(cmdBuf, clearValue, swapchainTexture);
 
-
-        localHost.NewFrame();
-        app?.RenderApp(batch!, (int)width, (int)height);
-        batch?.DrawCommandList(cmdBuf, swapchainTexture, width, height);
-        // inputMouse.SetMouseCursor(localHost);
-        
-
-        
-
-        sdlCursor?.SetCursor(localHost.input.CurrentCursor);
-
+            sdlCursor?.SetCursor(localHost.input.CurrentCursor);
+        }
         var success = SDL.SubmitGPUCommandBuffer(cmdBuf);
 
         return SDL.AppResult.Continue;
