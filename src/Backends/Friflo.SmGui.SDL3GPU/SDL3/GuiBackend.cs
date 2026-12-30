@@ -3,7 +3,6 @@
 
 using System;
 using System.IO;
-using System.Runtime.InteropServices;
 using SDL3;
 
 // ReSharper disable HeuristicUnreachableCode
@@ -74,22 +73,12 @@ public sealed class Sdl3Backend : SmGuiBackend
 
     protected override SmBuffer<Vertex2D> CreateVertexBuffer(int vertexCount)
     {
-        var createInfo = new SDL.GPUBufferCreateInfo {
-            Usage = SDL.GPUBufferUsageFlags.Vertex,
-            Size  = (uint)(vertexCount * Marshal.SizeOf<Vertex2D>())
-        };
-        var buffer = SDL.CreateGPUBuffer(device, createInfo);
-        return new Sdl3Buffer<Vertex2D>(device, buffer, vertexCount);
+        return new Sdl3Buffer<Vertex2D>(device, vertexCount, false);
     }
 
     protected override SmBuffer<uint> CreateIndexBuffer(int indexCount)
     {
-        var createInfo = new SDL.GPUBufferCreateInfo {
-            Usage = SDL.GPUBufferUsageFlags.Index,
-            Size  = (uint)(indexCount * sizeof(uint))
-        };
-        var buffer = SDL.CreateGPUBuffer(device, createInfo);
-        return new Sdl3Buffer<uint>(device, buffer, indexCount);
+        return new Sdl3Buffer<uint>(device, indexCount, true);
     }
 
     public override SmTexture LoadTexture(Stream stream, string name, SmTextureUsage usage = SmTextureUsage.TextureBinding | SmTextureUsage.CopyDst)
