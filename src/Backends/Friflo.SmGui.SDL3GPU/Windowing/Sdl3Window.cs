@@ -213,22 +213,15 @@ public class Sdl3Window
         using var stats = new FrameStatsScope(batch);
 
         // ClearValue for the swapchain color target (RGBA in 0..1 float)
-        var colorTarget = new SDL.GPUColorTargetInfo {
-            Texture     = swapchainTexture,
-            ClearColor  = new SDL.FColor { R = 0.5f, G = 0.5f, B = 0.5f, A = 1.0f },
-            LoadOp      = SDL.GPULoadOp.Clear,
-            StoreOp     = SDL.GPUStoreOp.Store
-        };
 
-        var renderPass = SDL.BeginGPURenderPass(cmdBuf, (nint)(&colorTarget), 1, IntPtr.Zero);
-        if (renderPass != IntPtr.Zero) {
-            localHost.NewFrame();
-            app?.RenderApp(batch!, (int)width, (int)height);
-            batch?.DrawCommandList(cmdBuf, renderPass, swapchainTexture, width, height);
-            // inputMouse.SetMouseCursor(localHost);
-            
-            SDL.EndGPURenderPass(renderPass);
-        }
+
+        localHost.NewFrame();
+        app?.RenderApp(batch!, (int)width, (int)height);
+        batch?.DrawCommandList(cmdBuf, swapchainTexture, width, height);
+        // inputMouse.SetMouseCursor(localHost);
+        
+
+        
 
         sdlCursor?.SetCursor(localHost.input.CurrentCursor);
 

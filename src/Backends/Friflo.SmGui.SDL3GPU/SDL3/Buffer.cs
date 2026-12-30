@@ -16,41 +16,62 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
     private  readonly   IntPtr          device;
     internal readonly   IntPtr          buffer;
     private  readonly   T[]             hostArray;
+    private  readonly   bool            isIndexBuffer;
+    private  readonly   nint            transferBuffer;  
+    
     public   override   Memory<T>       Memory => hostArray;
 
     public Sdl3Buffer(IntPtr device, int count, bool isIndexBuffer)
     {
-        this.device = device;
-        hostArray   = new T[count];
+        this.device         = device;
+        hostArray           = new T[count];
+        this.isIndexBuffer  = isIndexBuffer;
+        
+        var byteSize = (uint)(count * Marshal.SizeOf<T>());
         var usage = isIndexBuffer ? SDL.GPUBufferUsageFlags.Index : SDL.GPUBufferUsageFlags.Vertex;
+        
         var createInfo = new SDL.GPUBufferCreateInfo {
             Usage = usage,
             Size  = (uint)(count * Marshal.SizeOf<T>())
         };
         buffer = SDL.CreateGPUBuffer(device, createInfo);
-    }
-
-    public override void Dispose() {
-        SDL.ReleaseGPUBuffer(device, buffer);
-    }
-
-    public override unsafe void Write(int start, int length)
-    {
-        var byteSize = (uint)(length * Marshal.SizeOf<T>());
+        
         var transferInfo = new SDL.GPUTransferBufferCreateInfo {
             Usage = SDL.GPUTransferBufferUsage.Upload,
             Size  = byteSize
         };
-        var transferBuffer = SDL.CreateGPUTransferBuffer(device, transferInfo);
+        transferBuffer = SDL.CreateGPUTransferBuffer(device, transferInfo);
+    }
+
+    public override void Dispose()
+    {
+        SDL.ReleaseGPUBuffer(device, buffer);
+        SDL.ReleaseGPUTransferBuffer(device, transferBuffer);
+    }
+
+    public override void Write(int start, int length)
+    {
+        if (!isIndexBuffer) {
+            return;
+        }
+        var cmd = SDL.AcquireGPUCommandBuffer(device);
+        
+        UploadBuffer(cmd, start, length);
+        
+        var success = SDL.SubmitGPUCommandBuffer(cmd);
+    }
+    
+    internal unsafe void UploadBuffer (nint cmd, int start, int length)
+    {
+        var copyPass = SDL.BeginGPUCopyPass(cmd);
+        
         var mapped = SDL.MapGPUTransferBuffer(device, transferBuffer, false);
 
+        var byteSize = (uint)(length * Marshal.SizeOf<T>());
         fixed (T* src = &hostArray[start]) {
             Buffer.MemoryCopy(src, (void*)mapped, byteSize, byteSize);
         }
         SDL.UnmapGPUTransferBuffer(device, transferBuffer);
-
-        var cmd = SDL.AcquireGPUCommandBuffer(device);
-        var copyPass = SDL.BeginGPUCopyPass(cmd);
 
         var srcLocation = new SDL.GPUTransferBufferLocation {
             TransferBuffer = transferBuffer,
@@ -64,8 +85,6 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
         SDL.UploadToGPUBuffer(copyPass, srcLocation, dstRegion, true);
 
         SDL.EndGPUCopyPass(copyPass);
-        var success = SDL.SubmitGPUCommandBuffer(cmd);
-        SDL.ReleaseGPUTransferBuffer(device, transferBuffer);
     }
 }
 
