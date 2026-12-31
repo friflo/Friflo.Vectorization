@@ -13,9 +13,12 @@ internal sealed class WinFormsEventHandler : SmRuntimeEventHandler
     
     internal WinFormsEventHandler(SkiaGuiControl control) {
         this.control = control;
+        control.HandleCreated += (_, _) => ProcessEvents(); 
     }
         
     protected override void OnNotifyEventReady() {
-        control.BeginInvoke(ProcessEvents);
+        if (control.IsHandleCreated) {
+            control.BeginInvoke(ProcessEvents);
+        }
     }
 }
