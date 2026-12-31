@@ -9,17 +9,13 @@ namespace Friflo.SmGui.WinForms;
 
 internal sealed class WinFormsEventHandler : SmRuntimeEventHandler
 {
-    private readonly Form form;
+    private readonly SkiaGuiControl control;
     
     internal WinFormsEventHandler(SkiaGuiControl control) {
-        var controlForm = control.FindForm();
-        form = controlForm ?? throw new NullReferenceException(nameof(controlForm));
-        form.HandleCreated += (_, __) => ProcessEvents();
+        this.control = control;
     }
         
     protected override void OnNotifyEventReady() {
-        if (form.IsHandleCreated) {
-            form.BeginInvoke(ProcessEvents);
-        }
+        control.BeginInvoke(ProcessEvents);
     }
 }
