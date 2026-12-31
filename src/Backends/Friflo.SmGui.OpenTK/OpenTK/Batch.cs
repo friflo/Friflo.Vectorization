@@ -33,6 +33,9 @@ public sealed class OpenTkBatch : SmBatch
     public void DrawCommandList(int viewportWidth, int viewportHeight)
     {
         EndBatch();
+        
+        // Upload vertices to GPU
+        gpuVertexBuffer.Write(0, Vertices.Length);
 
         GL.Enable(EnableCap.Blend);
         GL.Enable(EnableCap.ScissorTest);

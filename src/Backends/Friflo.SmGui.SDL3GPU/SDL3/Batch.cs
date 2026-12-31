@@ -40,6 +40,7 @@ public sealed class Sdl3Batch : SmBatch
         var indices  = (Sdl3Buffer<uint>)    gpuIndexBuffer;
         
         // --- copy pass
+        // Upload vertices to GPU
         vertices.UploadBuffer(commandBuffer, 0, Vertices.Length);
         
         

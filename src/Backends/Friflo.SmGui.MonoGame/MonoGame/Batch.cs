@@ -57,11 +57,12 @@ public sealed class MonoGameBatch : SmBatch
         var vertexBuffer    = ((MonoGameVertexBuffer)gpuVertexBuffer).vertexBuffer;
         var indices         = ((MonoGameIndexBuffer) gpuIndexBuffer).indexBuffer;
 
+        // Upload vertices to GPU
+        gpuVertexBuffer.Write(0, Vertices.Length);
+
         graphicsDevice.SetVertexBuffer(vertexBuffer);
         graphicsDevice.Indices = indices;
         
-        gpuVertexBuffer.Write(0, Vertices.Length);
-        // gpuIndexBuffer. Write(0, indices.IndexCount);
         
         foreach (var cmd in DrawList)
         {

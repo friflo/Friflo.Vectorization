@@ -391,8 +391,6 @@ public abstract partial class SmBatch : IDisposable
         if (vertexCount == 0) {
             return;
         }
-        // Upload vertexBuffer with a single wgpu call
-        gpuVertexBuffer.Write(0, vertexCount);
 
         var target   = drawList;
         var commands = drawCommands;

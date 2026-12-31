@@ -51,9 +51,6 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
 
     public override void Write(int start, int length)
     {
-        if (!isIndexBuffer) {
-            return;
-        }
         var cmd = SDL.AcquireGPUCommandBuffer(device);
         
         UploadBuffer(cmd, start, length);

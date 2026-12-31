@@ -27,6 +27,6 @@ internal sealed class CpuMemoryBuffer<T> : SmBuffer<T> where T : unmanaged
     }
     
     public override void Write(int start, int length) {
-        // <copy buffer -> GPU>
+        // headless - no GPU to upload buffer to
     }
 }

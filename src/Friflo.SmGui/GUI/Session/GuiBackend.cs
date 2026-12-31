@@ -81,6 +81,6 @@ internal sealed class GuiBuffer<T> : SmBuffer<T> where T : unmanaged
     }
     
     public override void Write(int start, int length) {
-        // no GPU involved => no copy
+        // headless - no GPU to upload buffer to
     }
 }

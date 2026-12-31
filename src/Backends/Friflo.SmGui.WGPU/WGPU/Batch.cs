@@ -66,6 +66,9 @@ public sealed partial class WgpuBatch : SmBatch
         var vertices = ((SmWgpuBuffer<Vertex2D>)gpuVertexBuffer).native;
         var indices  = ((SmWgpuBuffer<uint>)    gpuIndexBuffer).native;
 
+        // Upload vertices to GPU
+        gpuVertexBuffer.Write(0, Vertices.Length);
+
         descriptor.colorAttachments[0].view = target.View;
         using var pass = target.BeginRenderPass(descriptor);
         

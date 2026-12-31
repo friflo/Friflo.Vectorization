@@ -59,11 +59,11 @@ public sealed class KniBatch : SmBatch
         var vertexBuffer    = ((KniVertexBuffer)gpuVertexBuffer).vertexBuffer;
         var indices         = ((KniIndexBuffer) gpuIndexBuffer).indexBuffer;
 
+        // Upload vertices to GPU
+        gpuVertexBuffer.Write(0, Vertices.Length);
+
         graphicsDevice.SetVertexBuffer(vertexBuffer);
         graphicsDevice.Indices = indices;
-        
-        gpuVertexBuffer.Write(0, Vertices.Length);
-        // gpuIndexBuffer. Write(0, indices.IndexCount);
         
         foreach (var cmd in DrawList)
         {
