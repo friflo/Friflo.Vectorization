@@ -15,17 +15,12 @@ public sealed class MonoGameBatch : SmBatch
     internal MonoGameBatch(MonoGameGuiBackend backend, GuiHost host, int maxVertices)
         : base(default, backend, host, maxVertices, null)
     {
-        // renderConfigs   = CreateRenderConfigs(targetFormat);
-        
         // samplerLinear   = backend.samplerLinear;
         // samplerNearest  = backend.samplerNearest;
     }
 
     protected override void InitBatch() { }
 
-    /* Omitted WGPU implementation. May not be required.   
-    private static RenderConfig[] CreateRenderConfigs(TextureFormat targetFormat)
-    { } */
     
     private BasicEffect? basicEffect;
     
@@ -88,15 +83,6 @@ public sealed class MonoGameBatch : SmBatch
             {
                 pass.Apply();
                 graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, vertexView.offset, indexView.offset, indexView.length / 3);
-                
-                /* [Obsolete("Use DrawIndexedPrimitives(PrimitiveType primitiveType, int baseVertex, int startIndex, int primitiveCount) instead. In future versions this method can be removed.")]
-                graphicsDevice.DrawIndexedPrimitives( 
-                    primitiveType:  PrimitiveType.TriangleList,
-                    baseVertex:     vertexView.offset,
-                    minVertexIndex: 0,
-                    numVertices:    vertexView.length,
-                    startIndex:     indexView.offset,
-                    primitiveCount: indexView.length / 3); */
             }
         }
         
