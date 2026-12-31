@@ -68,6 +68,9 @@ public sealed class GodotBatch : SmBatch
 
         var vertexBuffer = (GodotOffscreenBuffer<Vertex2D>)gpuVertexBuffer;
         var indexBuffer  = (GodotOffscreenBuffer<uint>)gpuIndexBuffer;
+        
+        // Upload vertices to GPU
+        gpuVertexBuffer.Write(0, Vertices.Length);
 
         var drawList = rd.DrawListBegin(framebuffer, RenderingDevice.DrawFlags.DefaultAll);
         if (drawList < 0) {
