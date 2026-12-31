@@ -17,13 +17,13 @@ namespace Friflo.SmGui.SkiaSharp;
 
 public sealed class SkiaSharpBatch : SmBatch
 {
-    private readonly    SKPaint                     paint;
-    private readonly    Dictionary<nint, SKShader>  bitmapShader    = new();
-    private             SKPoint[]                   positionsBuffer = [];
-    private             SKPoint[]                   texsBuffer      = [];
-    private             SKColor[]                   colorsBuffer    = [];
-    private             ushort[]                    skIndicesBuffer = [];
-    private             bool                        isDisposed;
+    private readonly    SKPaint     paint;
+    private             SKPoint[]   positionsBuffer = [];
+    private             SKPoint[]   texsBuffer      = [];
+    private             SKColor[]   colorsBuffer    = [];
+    private             ushort[]    skIndicesBuffer = [];
+    private             bool        isDisposed;
+    private readonly    Dictionary<(nint,SamplerFilter), SKShader> bitmapShader = new();
     
         
     internal SkiaSharpBatch(SkiaSharpGuiBackend backend, GuiHost host, int maxVertices)
@@ -99,9 +99,9 @@ public sealed class SkiaSharpBatch : SmBatch
             uint vertexLen      = (uint)vertexView.length;
             int  vertexOffset   = vertexView.offset;
 
-            var bitmap      = ((SkiaSharpTexture)cmd.texture.native).Bitmap;
-            var bmWidth     = (float)bitmap.Width;
-            var bmHeight    = (float)bitmap.Height;
+            var image       = ((SkiaSharpTexture)cmd.texture.native).Image;
+            var bmWidth     = (float)image.Width;
+            var bmHeight    = (float)image.Height;
             var positions   = positionsBuffer .AsSpan(0, (int)vertexLen);
             var texs        = texsBuffer      .AsSpan(0, (int)vertexLen);
             var colors      = colorsBuffer    .AsSpan(0, (int)vertexLen);
@@ -118,9 +118,14 @@ public sealed class SkiaSharpBatch : SmBatch
 
             canvas.Concat(skMatrix);
 
-            if (!bitmapShader.TryGetValue(bitmap.Handle, out var shader)) {
-                shader = SKShader.CreateBitmap(bitmap, SKShaderTileMode.Clamp, SKShaderTileMode.Clamp);
-                bitmapShader[bitmap.Handle] = shader;
+            var key = (image.Handle, cmd.samplerFilter);
+            if (!bitmapShader.TryGetValue(key, out var shader))
+            {
+                var sampling = cmd.samplerFilter == SamplerFilter.Linear
+                    ? new SKSamplingOptions(SKFilterMode.Linear,  SKMipmapMode.None)
+                    : new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None);
+                shader = image.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, sampling);
+                bitmapShader[key] = shader;
             }
             paint.Shader = shader;
             
