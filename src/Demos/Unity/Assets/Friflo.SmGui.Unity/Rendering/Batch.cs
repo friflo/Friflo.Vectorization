@@ -68,6 +68,9 @@ public sealed class UnityBatch : SmBatch
 
         var vertexBuffer = (UnityBuffer<Vertex2D>)gpuVertexBuffer;
         var indexBuffer  = (UnityBuffer<uint>)gpuIndexBuffer;
+        
+        // Upload vertices to GPU
+        gpuVertexBuffer.Write(0, Vertices.Length);
 
         // Bind the vertex buffer once before issuing procedural draw calls.
         cmdBuf.SetGlobalBuffer(SmGuiPipeline.VertexBufferId, vertexBuffer.buffer);
