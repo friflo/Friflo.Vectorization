@@ -49,10 +49,10 @@ public sealed class RaylibBatch : SmBatch
 
             var texture = cmd.texture.AsGpuTexture();
             Rlgl.SetTexture(texture.TextureId);
-
-            var filter = cmd.samplerFilter == SamplerFilter.Linear ? 0x2601 : 0x2600;
-            Rlgl.TextureParameters(texture.TextureId, 0x2800, filter);
-            Rlgl.TextureParameters(texture.TextureId, 0x2801, filter);
+            
+            var filter = cmd.samplerFilter == SamplerFilter.Linear ? Rlgl.TEXTURE_FILTER_LINEAR : Rlgl.TEXTURE_FILTER_NEAREST;
+            Rlgl.TextureParameters(texture.TextureId, Rlgl.TEXTURE_MAG_FILTER, filter);
+            Rlgl.TextureParameters(texture.TextureId, Rlgl.TEXTURE_MIN_FILTER, filter);
 
             var vertexSpan  = vertices.Slice(cmd.vertexView.offset, cmd.vertexView.length);
             var indexSpan   = indices. Slice(cmd.indexView.offset,  cmd.indexView.length);
