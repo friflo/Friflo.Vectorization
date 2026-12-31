@@ -16,16 +16,14 @@ internal sealed class Sdl3Buffer<T> : SmBuffer<T> where T : unmanaged
     private  readonly   IntPtr          device;
     internal readonly   IntPtr          buffer;
     private  readonly   T[]             hostArray;
-    private  readonly   bool            isIndexBuffer;
     private  readonly   nint            transferBuffer;  
     
     public   override   Memory<T>       Memory => hostArray;
 
     public Sdl3Buffer(IntPtr device, int count, bool isIndexBuffer)
     {
-        this.device         = device;
-        hostArray           = new T[count];
-        this.isIndexBuffer  = isIndexBuffer;
+        this.device = device;
+        hostArray   = new T[count];
         
         var byteSize = (uint)(count * Marshal.SizeOf<T>());
         var usage = isIndexBuffer ? SDL.GPUBufferUsageFlags.Index : SDL.GPUBufferUsageFlags.Vertex;

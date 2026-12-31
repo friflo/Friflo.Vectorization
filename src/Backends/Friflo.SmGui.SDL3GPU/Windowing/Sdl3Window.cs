@@ -6,8 +6,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Numerics;
 using System.Runtime.ExceptionServices;
-using Friflo.SmGui;
-using Friflo.SmGui.SDL3GPU;
 using SDL3;
 
 // ReSharper disable ClassWithVirtualMembersNeverInherited.Global

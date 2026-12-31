@@ -3,7 +3,6 @@
 
 using System;
 using System.Numerics;
-using Friflo.SmGui;
 using SDL3;
 
 // ReSharper disable InconsistentNaming

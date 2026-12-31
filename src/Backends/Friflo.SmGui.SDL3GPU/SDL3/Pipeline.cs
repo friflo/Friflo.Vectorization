@@ -5,9 +5,9 @@ using System;
 using System.Runtime.CompilerServices;
 using SDL3;
 
-
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SDL3GPU;
+
 
 internal static class Sdl3Pipeline
 {
