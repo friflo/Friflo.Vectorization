@@ -13,13 +13,30 @@ namespace Friflo.SmGui.KNI;
 public sealed class KniGuiBackend : SmGuiBackend
 {
     private  readonly   GraphicsDevice  device;
-    // internal readonly   GpuSampler      samplerLinear;
-    // internal readonly   GpuSampler      samplerNearest;
+    internal readonly   SamplerState    samplerLinear;
+    internal readonly   SamplerState    samplerNearest;
     
     public KniGuiBackend(GraphicsDevice device, IGuiAssets assets) : base(assets) {
         this.device = device;
-        // samplerLinear   = device.CreateSampler(new GpuSamplerDescriptor { label = "Linear Sampler",  magFilter = FilterMode.Linear,  minFilter = FilterMode.Linear  });
-        // samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
+        samplerLinear = new SamplerState {
+            Filter   = TextureFilter.Linear,
+            AddressU = TextureAddressMode.Clamp,
+            AddressV = TextureAddressMode.Clamp,
+            AddressW = TextureAddressMode.Clamp
+        };
+        samplerNearest = new SamplerState {
+            Filter   = TextureFilter.Point,
+            AddressU = TextureAddressMode.Clamp,
+            AddressV = TextureAddressMode.Clamp,
+            AddressW = TextureAddressMode.Clamp
+        };
+    }
+    
+    public override void Dispose()
+    {
+        samplerLinear.Dispose();
+        samplerNearest.Dispose();
+        base.Dispose();
     }
     
     public KniBatch CreateBatch(GuiHost host, int maxVertices) {

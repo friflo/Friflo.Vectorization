@@ -14,11 +14,14 @@ namespace Friflo.SmGui.KNI;
 
 public sealed class KniBatch : SmBatch
 {
+    private readonly    SamplerState    samplerLinear;
+    private readonly    SamplerState    samplerNearest;
+    
     internal KniBatch(KniGuiBackend backend, GuiHost host, int maxVertices)
         : base(default, backend, host, maxVertices, null)
     {
-        // samplerLinear   = backend.samplerLinear;
-        // samplerNearest  = backend.samplerNearest;
+        samplerLinear   = backend.samplerLinear;
+        samplerNearest  = backend.samplerNearest;
     }
 
     protected override void InitBatch() { }
@@ -69,8 +72,6 @@ public sealed class KniBatch : SmBatch
             var texture2D   = ((KniTexture)cmd.texture.native).Texture2D;
             var vertexView  = cmd.vertexView;
             var indexView   = cmd.indexView;
-            // var sampler  = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;   // todo  implement cmd.samplerFilter
-            // var config   = renderConfigs[(int)cmd.blendState];                                           // todo  implement cmd.blendState
             
             var projection = cmd.projection;
             ref var kniProjection = ref Unsafe.As<Matrix4x4, Matrix>(ref projection);
@@ -86,6 +87,8 @@ public sealed class KniBatch : SmBatch
             foreach (var pass in effect.CurrentTechnique.Passes)
             {
                 pass.Apply();
+                // Bind after pass.Apply() so the sampler is not overwritten by effect state.
+                graphicsDevice.SamplerStates[0] = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;
                 graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, vertexView.offset, indexView.offset, indexView.length / 3);
             }
         }
