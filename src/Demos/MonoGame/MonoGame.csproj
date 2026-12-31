@@ -14,10 +14,10 @@
     </PropertyGroup>
 
     <ItemGroup>
-    <!--<PackageReference Include="MonoGame.Runtime.Windows.DX12"   Version="3.8.6.1" /> -->
+    <!--<PackageReference Include="MonoGame.Runtime.Windows.DX12"   Version="3.8.6.1" />
         <PackageReference Include="MonoGame.Runtime.Windows.Vulkan" Version="3.8.6.1" />
         <PackageReference Include="MonoGame.Runtime.Linux.Vulkan"   Version="3.8.6.1" />
-        <PackageReference Include="MonoGame.Runtime.Mac.Vulkan"     Version="3.8.6.1" />
+        <PackageReference Include="MonoGame.Runtime.Mac.Vulkan"     Version="3.8.6.1" />  -->
         <ProjectReference Include="..\..\Friflo.SmGui.Assets\Friflo.SmGui.Assets.csproj" />
         <ProjectReference Include="..\..\Backends\Friflo.SmGui.MonoGame\Friflo.SmGui.MonoGame.csproj" />
         <ProjectReference Include="..\..\Friflo.SmGui.Http\Friflo.SmGui.Http.csproj"/>
