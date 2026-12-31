@@ -8,7 +8,7 @@ using SDL3;
 
 // ReSharper disable InconsistentNaming
 // ReSharper disable CheckNamespace
-namespace Friflo.WGPU.SDL3GPU;
+namespace Friflo.SmGui.SDL3GPU;
 
 
 // Note: not sealed by intention. Application may extend with custom commands

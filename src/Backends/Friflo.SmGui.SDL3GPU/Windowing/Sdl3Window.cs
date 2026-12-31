@@ -19,7 +19,8 @@ using SDL3;
 // ReSharper disable VirtualMemberNeverOverridden.Global
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable CheckNamespace
-namespace Friflo.WGPU.SDL3GPU;
+namespace Friflo.SmGui.SDL3GPU;
+
 
 internal struct InitOptions {
     public  string          title;

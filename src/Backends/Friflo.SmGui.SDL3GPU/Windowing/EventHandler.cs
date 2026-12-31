@@ -5,7 +5,8 @@ using Friflo.SmGui.Runtime;
 using SDL3;
 
 // ReSharper disable CheckNamespace
-namespace Friflo.WGPU.SDL3GPU;
+namespace Friflo.SmGui.SDL3GPU;
+
 
 public sealed class Sdl3EventHandler : SmRuntimeEventHandler
 {

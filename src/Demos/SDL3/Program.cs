@@ -5,8 +5,8 @@ using System;
 using System.Net;
 using Friflo.SmGui;
 using Friflo.SmGui.Http;
+using Friflo.SmGui.SDL3GPU;
 using Friflo.SmGui.WebRTC;
-using Friflo.WGPU.SDL3GPU;
 using SDL3;
 
 var config = new AppConfig();
