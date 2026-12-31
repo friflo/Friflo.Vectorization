@@ -4,6 +4,7 @@
 using System;
 using System.IO;
 using Microsoft.Xna.Framework.Graphics;
+using XnaBlendState = Microsoft.Xna.Framework.Graphics.BlendState;
 
 
 // ReSharper disable ConvertToPrimaryConstructor
@@ -15,6 +16,7 @@ public sealed class KniGuiBackend : SmGuiBackend
     private  readonly   GraphicsDevice  device;
     internal readonly   SamplerState    samplerLinear;
     internal readonly   SamplerState    samplerNearest;
+    internal readonly   XnaBlendState[] blendStates;
     
     public KniGuiBackend(GraphicsDevice device, IGuiAssets assets) : base(assets) {
         this.device = device;
@@ -30,10 +32,17 @@ public sealed class KniGuiBackend : SmGuiBackend
             AddressV = TextureAddressMode.Clamp,
             AddressW = TextureAddressMode.Clamp
         };
+        blendStates = new XnaBlendState[6];
+        for (int n = 0; n < blendStates.Length; n++) {
+            blendStates[n] = CreateBlendState((BlendState)n);
+        }
     }
     
     public override void Dispose()
     {
+        foreach (var blendState in blendStates) {
+            blendState.Dispose();
+        }
         samplerLinear.Dispose();
         samplerNearest.Dispose();
         base.Dispose();
@@ -74,5 +83,67 @@ public sealed class KniGuiBackend : SmGuiBackend
         texture2D.Name = name;
         var native = new KniTexture(texture2D, image.data, name);
         return native.AsSmTexture();
+    }
+    
+    private static XnaBlendState CreateBlendState(BlendState mode)
+    {
+        return mode switch
+        {
+            BlendState.Alpha => new XnaBlendState
+            {
+                ColorSourceBlend        = Blend.SourceAlpha,
+                ColorDestinationBlend   = Blend.InverseSourceAlpha,
+                ColorBlendFunction      = BlendFunction.Add,
+                AlphaSourceBlend        = Blend.One,
+                AlphaDestinationBlend   = Blend.InverseSourceAlpha,
+                AlphaBlendFunction      = BlendFunction.Add,
+            },
+            BlendState.Opaque => new XnaBlendState
+            {
+                ColorSourceBlend        = Blend.One,
+                ColorDestinationBlend   = Blend.Zero,
+                ColorBlendFunction      = BlendFunction.Add,
+                AlphaSourceBlend        = Blend.One,
+                AlphaDestinationBlend   = Blend.Zero,
+                AlphaBlendFunction      = BlendFunction.Add,
+            },
+            BlendState.Additive => new XnaBlendState
+            {
+                ColorSourceBlend        = Blend.SourceAlpha,
+                ColorDestinationBlend   = Blend.One,
+                ColorBlendFunction      = BlendFunction.Add,
+                AlphaSourceBlend        = Blend.Zero,
+                AlphaDestinationBlend   = Blend.One,
+                AlphaBlendFunction      = BlendFunction.Add,
+            },
+            BlendState.Multiply => new XnaBlendState
+            {
+                ColorSourceBlend        = Blend.Zero,
+                ColorDestinationBlend   = Blend.SourceColor,
+                ColorBlendFunction      = BlendFunction.Add,
+                AlphaSourceBlend        = Blend.Zero,
+                AlphaDestinationBlend   = Blend.One,
+                AlphaBlendFunction      = BlendFunction.Add,
+            },
+            BlendState.AddColors => new XnaBlendState
+            {
+                ColorSourceBlend        = Blend.SourceColor,
+                ColorDestinationBlend   = Blend.One,
+                ColorBlendFunction      = BlendFunction.Add,
+                AlphaSourceBlend        = Blend.Zero,
+                AlphaDestinationBlend   = Blend.One,
+                AlphaBlendFunction      = BlendFunction.Add,
+            },
+            BlendState.SubtractColors => new XnaBlendState
+            {
+                ColorSourceBlend        = Blend.One,
+                ColorDestinationBlend   = Blend.One,
+                ColorBlendFunction      = BlendFunction.ReverseSubtract,
+                AlphaSourceBlend        = Blend.Zero,
+                AlphaDestinationBlend   = Blend.One,
+                AlphaBlendFunction      = BlendFunction.Add,
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(mode)),
+        };
     }
 }

@@ -4,6 +4,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Vector2 = System.Numerics.Vector2;
+using XnaBlendState = Microsoft.Xna.Framework.Graphics.BlendState;
 
 
 // ReSharper disable ConvertToPrimaryConstructor
@@ -14,12 +15,14 @@ public sealed class MonoGameBatch : SmBatch
 {
     private readonly    SamplerState    samplerLinear;
     private readonly    SamplerState    samplerNearest;
+    private readonly    XnaBlendState[] blendStates;
     
     internal MonoGameBatch(MonoGameGuiBackend backend, GuiHost host, int maxVertices)
         : base(default, backend, host, maxVertices, null)
     {
         samplerLinear   = backend.samplerLinear;
         samplerNearest  = backend.samplerNearest;
+        blendStates     = backend.blendStates;
     }
 
     protected override void InitBatch() { }
@@ -83,7 +86,8 @@ public sealed class MonoGameBatch : SmBatch
             foreach (var pass in effect.CurrentTechnique.Passes)
             {
                 pass.Apply();
-                // Bind after pass.Apply() so the sampler is not overwritten by effect state.
+                // Apply after pass.Apply() so effect state does not overwrite them.
+                graphicsDevice.BlendState       = blendStates[(int)cmd.blendState];
                 graphicsDevice.SamplerStates[0] = cmd.samplerFilter == SamplerFilter.Linear ? samplerLinear : samplerNearest;
                 graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, vertexView.offset, indexView.offset, indexView.length / 3);
             }
