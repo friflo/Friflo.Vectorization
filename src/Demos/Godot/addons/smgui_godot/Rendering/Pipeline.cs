@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using System.Runtime.CompilerServices;
 using Godot;
 using Godot.Collections;
@@ -19,7 +20,7 @@ public sealed class GodotGuiPipeline
     internal readonly   RenderingDevice rd;
     internal readonly   Rid             shaderRid;
     internal readonly   long            vertexFormat;
-    internal readonly   Rid             pipelineRid;
+    internal readonly   Rid[]           pipelines;
     internal            Rid             linearSampler;
     internal            Rid             nearestSampler;
     
@@ -28,7 +29,7 @@ public sealed class GodotGuiPipeline
         vertexFormat            = CreateVertexFormat(rd);
         var framebufferFormat   = CreateFramebufferFormat(rd);
         shaderRid               = CreateShaderProgram(rd);
-        pipelineRid             = CreatePipeline(rd, shaderRid, framebufferFormat, vertexFormat);
+        pipelines               = CreatePipelines(rd, shaderRid, framebufferFormat, vertexFormat);
         
         linearSampler           = CreateSampler(rd, RenderingDevice.SamplerFilter.Linear);
         nearestSampler          = CreateSampler(rd, RenderingDevice.SamplerFilter.Nearest);
@@ -48,8 +49,9 @@ public sealed class GodotGuiPipeline
             rd.FreeRid(nearestSampler);
             nearestSampler = default;
         }
-        if (pipelineRid.IsValid) {
-            rd.FreeRid(pipelineRid);
+
+        foreach (var pipeline in pipelines) {
+            rd.FreeRid(pipeline);
         }
         if (shaderRid.IsValid) {
             rd.FreeRid(shaderRid);
@@ -129,39 +131,100 @@ void main() {
     }
     
     
-    private static Rid CreatePipeline(RenderingDevice device, Rid shader, long fbFormat, long vFormat)
+    private static Rid[] CreatePipelines(RenderingDevice device, Rid shader, long fbFormat, long vFormat)
     {
         if (!shader.IsValid || fbFormat < 0 || vFormat < 0) {
-            return default;
+            return null!;
         }
+        var pipelines = new Rid[6];
+        for (int index = 0; index < pipelines.Length; index++)
+        {
+            var blendAttachment = CreateBlendStateAttachment((BlendState)index);
+            var blendState = new RDPipelineColorBlendState {
+                Attachments = new Array<RDPipelineColorBlendStateAttachment> { blendAttachment }
+            };
 
-        var blendAttachment = new RDPipelineColorBlendStateAttachment {
-            EnableBlend         = true,
-            SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcAlpha,
-            DstColorBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha,
-            ColorBlendOp        = RenderingDevice.BlendOperation.Add,
-            SrcAlphaBlendFactor = RenderingDevice.BlendFactor.One,
-            DstAlphaBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha,
-            AlphaBlendOp        = RenderingDevice.BlendOperation.Add,
-            WriteR = true,
-            WriteG = true,
-            WriteB = true,
-            WriteA = true
-        };
-        var blendState = new RDPipelineColorBlendState {
-            Attachments = new Array<RDPipelineColorBlendStateAttachment> { blendAttachment }
-        };
-
-        return device.RenderPipelineCreate(
-            shader,
-            fbFormat,
-            vFormat,
-            RenderingDevice.RenderPrimitive.Triangles,
-            new RDPipelineRasterizationState(),
-            new RDPipelineMultisampleState(),
-            new RDPipelineDepthStencilState(),
-            blendState,
-            0);
+            var pipeline = device.RenderPipelineCreate(
+                shader,
+                fbFormat,
+                vFormat,
+                RenderingDevice.RenderPrimitive.Triangles,
+                new RDPipelineRasterizationState(),
+                new RDPipelineMultisampleState(),
+                new RDPipelineDepthStencilState(),
+                blendState,
+                0);
+            pipelines[index] = pipeline;
+        }
+        return pipelines;
+    }
+    
+    private static RDPipelineColorBlendStateAttachment CreateBlendStateAttachment(BlendState blendState)
+    {
+        switch (blendState)
+        {
+            case BlendState.Alpha: return new RDPipelineColorBlendStateAttachment {
+                EnableBlend         = true,
+                SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcAlpha,
+                DstColorBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha,
+                ColorBlendOp        = RenderingDevice.BlendOperation.Add,
+                SrcAlphaBlendFactor = RenderingDevice.BlendFactor.One,
+                DstAlphaBlendFactor = RenderingDevice.BlendFactor.OneMinusSrcAlpha,
+                AlphaBlendOp        = RenderingDevice.BlendOperation.Add,
+                WriteR = true, WriteG = true, WriteB = true, WriteA = true
+            };
+            case BlendState.Opaque: return new RDPipelineColorBlendStateAttachment {
+                EnableBlend         = false,
+                SrcColorBlendFactor = RenderingDevice.BlendFactor.One,
+                DstColorBlendFactor = RenderingDevice.BlendFactor.Zero,
+                ColorBlendOp        = RenderingDevice.BlendOperation.Add,
+                SrcAlphaBlendFactor = RenderingDevice.BlendFactor.One,
+                DstAlphaBlendFactor = RenderingDevice.BlendFactor.Zero,
+                AlphaBlendOp        = RenderingDevice.BlendOperation.Add,
+                WriteR = true, WriteG = true, WriteB = true, WriteA = true
+            };
+            case BlendState.Additive: return new RDPipelineColorBlendStateAttachment {
+                EnableBlend         = true,
+                SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcAlpha,
+                DstColorBlendFactor = RenderingDevice.BlendFactor.One,
+                ColorBlendOp        = RenderingDevice.BlendOperation.Add,
+                SrcAlphaBlendFactor = RenderingDevice.BlendFactor.Zero,
+                DstAlphaBlendFactor = RenderingDevice.BlendFactor.One,
+                AlphaBlendOp        = RenderingDevice.BlendOperation.Add,
+                WriteR = true, WriteG = true, WriteB = true, WriteA = true
+            };
+            case BlendState.Multiply: return new RDPipelineColorBlendStateAttachment {
+                EnableBlend         = true,
+                SrcColorBlendFactor = RenderingDevice.BlendFactor.Zero,
+                DstColorBlendFactor = RenderingDevice.BlendFactor.SrcColor,
+                ColorBlendOp        = RenderingDevice.BlendOperation.Add,
+                SrcAlphaBlendFactor = RenderingDevice.BlendFactor.Zero,
+                DstAlphaBlendFactor = RenderingDevice.BlendFactor.One,
+                AlphaBlendOp        = RenderingDevice.BlendOperation.Add,
+                WriteR = true, WriteG = true, WriteB = true, WriteA = true
+            };
+            case BlendState.AddColors: return new RDPipelineColorBlendStateAttachment {
+                EnableBlend         = true,
+                SrcColorBlendFactor = RenderingDevice.BlendFactor.SrcColor,
+                DstColorBlendFactor = RenderingDevice.BlendFactor.One,
+                ColorBlendOp        = RenderingDevice.BlendOperation.Add,
+                SrcAlphaBlendFactor = RenderingDevice.BlendFactor.Zero,
+                DstAlphaBlendFactor = RenderingDevice.BlendFactor.One,
+                AlphaBlendOp        = RenderingDevice.BlendOperation.Add,
+                WriteR = true, WriteG = true, WriteB = true, WriteA = true
+            };
+            case BlendState.SubtractColors: return new RDPipelineColorBlendStateAttachment {
+                EnableBlend         = true,
+                SrcColorBlendFactor = RenderingDevice.BlendFactor.One,
+                DstColorBlendFactor = RenderingDevice.BlendFactor.One,
+                ColorBlendOp        = RenderingDevice.BlendOperation.ReverseSubtract,
+                SrcAlphaBlendFactor = RenderingDevice.BlendFactor.Zero,
+                DstAlphaBlendFactor = RenderingDevice.BlendFactor.One,
+                AlphaBlendOp        = RenderingDevice.BlendOperation.Add,
+                WriteR = true, WriteG = true, WriteB = true, WriteA = true
+            };
+        }
+        throw new ArgumentOutOfRangeException(nameof(blendState));
     }
     
     private static Rid CreateSampler(RenderingDevice device, RenderingDevice.SamplerFilter filter)

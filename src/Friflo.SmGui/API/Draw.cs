@@ -16,7 +16,7 @@ namespace Friflo.SmGui;
 
 public enum BlendState
 {
-    /** Standard transparent (default) */               Alpha,  
+    /** Standard transparent (default) */               Alpha,
     /** Overwrites pixels completely (no blending) */   Opaque,
     /** Glow, light, particles (SrcAlpha + One) */      Additive,
     /** Shadows, tinting (Zero + Src) */                Multiply,

@@ -8,6 +8,7 @@ using Godot.Collections;
 using Vector2   = System.Numerics.Vector2;
 using Generic   = System.Collections.Generic;
 
+// ReSharper disable RedundantCast
 // ReSharper disable UseNullPropagation
 // ReSharper disable ConvertToAutoPropertyWithPrivateSetter
 // ReSharper disable RedundantArgumentDefaultValue
@@ -24,7 +25,7 @@ public sealed class GodotBatch : SmBatch
     
     private readonly    RenderingDevice rd;
     private readonly    Rid             shaderRid;
-    private readonly    Rid             pipelineRid;
+    private readonly    Rid[]           pipelines;
 
     private readonly    Rid             linearSampler;
     private readonly    Rid             nearestSampler;
@@ -44,7 +45,7 @@ public sealed class GodotBatch : SmBatch
         shaderRid       = pipeline.shaderRid;
         linearSampler   = pipeline.linearSampler;
         nearestSampler  = pipeline.nearestSampler;
-        pipelineRid     = pipeline.pipelineRid;
+        pipelines       = pipeline.pipelines;
     }
 
     protected override void InitBatch() { }
@@ -76,8 +77,7 @@ public sealed class GodotBatch : SmBatch
         if (drawList < 0) {
             return;
         }
-
-        rd.DrawListBindRenderPipeline(drawList, pipelineRid);
+        var currentBlendState = (BlendState)(int)-1;
         rd.DrawListBindVertexArray(drawList, vertexBuffer.arrayRid);
 
         var scissor = new RectVector2(Vector2.Zero, new Vector2(viewportWidth, viewportHeight));
@@ -91,6 +91,10 @@ public sealed class GodotBatch : SmBatch
             if (!cmd.scissor.Equals(scissor)) {
                 scissor = cmd.scissor;
                 rd.DrawListEnableScissor(drawList, new Rect2(scissor.pos.X, scissor.pos.Y, scissor.size.X, scissor.size.Y));
+            }
+            if (currentBlendState != cmd.blendState) {
+                currentBlendState = cmd.blendState;
+                rd.DrawListBindRenderPipeline(drawList, pipelines[(int)currentBlendState]);
             }
             var indexOffset     = cmd.vertexView.offset / 4 * 6;
             var indexArrayRid   = rd.IndexArrayCreate(indexBuffer.bufferRid, (uint)indexOffset, (uint)cmd.indexView.length);
