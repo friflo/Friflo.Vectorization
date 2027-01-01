@@ -15,12 +15,7 @@ namespace OpenTK;
 /// </summary>
 class OpenTkWindow : GameWindow
 {
-    private             SmGuiApp?           app;
-    private readonly    LocalHost           localHost = new();
-    private readonly    OpenTkInput         input     = new();
-    private             OpenTkGuiBackend?   guiBackend;
-    private             OpenTkBatch?        batch;
-    private readonly    CreateGuiApp        createGuiApp;
+    private readonly OpenTkGui gui;
     
     public static OpenTkWindow Create(string title, int width, int height, CreateGuiApp createGuiApp)
     {
@@ -56,32 +51,21 @@ class OpenTkWindow : GameWindow
     private OpenTkWindow(GameWindowSettings gwSettings, NativeWindowSettings nwSettings, CreateGuiApp createGuiApp)
         : base(gwSettings, nwSettings)
     {
-        this.createGuiApp = createGuiApp;
-        localHost.ClientAction = new OpenTkClientAction(this);
+        gui = new OpenTkGui(createGuiApp) { ClientAction = new OpenTkClientAction(this) };
     }
 
     protected override void OnLoad()
     {
         base.OnLoad();
-        
-        guiBackend  = new OpenTkGuiBackend(new DefaultGuiAssets());
-        app         = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-        
+        gui.Initialize(new DefaultGuiAssets());
         if (OperatingSystem.IsWindows()) {
-            Icon = OpenTkUtils.LoadWindowIcon(guiBackend.Assets); // fail on macOS
+            Icon = gui.LoadOpenTkIcon(); // fail on macOS
         }
     }
 
     protected override void OnUnload()
     {
-        app?.Shutdown();
-        app = null;
-        batch?.Dispose();
-        batch = null;
-        guiBackend?.Dispose();
-        guiBackend = null;
-        
+        gui.Dispose();
         base.OnUnload();
     }
 
@@ -92,21 +76,13 @@ class OpenTkWindow : GameWindow
 
     protected override void OnRenderFrame(FrameEventArgs args)
     {
-        using var stats = new FrameStatsScope(batch);
         base.OnRenderFrame(args);
-        var color = app?.ClearValue ?? 0x356AA7FF; // color from OpenTK icon
+        
+        var color = gui.App?.ClearValue ?? 0x356AA7FF; // color from OpenTK icon
         GL.ClearColor(color.AsGlColor());
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+        gui.Draw(this);
         
-        var width  = ClientSize.X;
-        var height = ClientSize.Y;
-        
-        input.UpdateInput(localHost, this);
-        localHost.NewFrame();
-        app?.RenderApp(batch!, width, height);
-        batch?.DrawCommandList(width, height);
-        input.SetMouseCursor(localHost, this);
-
         SwapBuffers();
     }
 

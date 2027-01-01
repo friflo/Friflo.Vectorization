@@ -11,7 +11,7 @@ namespace Friflo.SmGui.MonoGame;
 
 
 /// <summary>
-/// Utility class to integrate <b>SmGui</b> in a <b>KNI</b> <see cref="Game"/> instance.
+/// Utility class to integrate <b>SmGui</b> in a <b>MonoGame</b> <see cref="Game"/> instance.
 /// </summary>
 public sealed class MonoGameGui
 {

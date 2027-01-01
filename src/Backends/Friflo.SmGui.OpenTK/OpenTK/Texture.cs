@@ -2,7 +2,6 @@
 // See LICENSE file in the project root for full license information.
 
 using OpenTK.Graphics.OpenGL4;
-using OpenTK.Windowing.Common.Input;
 
 // ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable CheckNamespace
@@ -29,17 +28,5 @@ public sealed class OpenTkTexture : NativeTexture
         isDisposed = true;
         GL.DeleteTexture(textureId);
         textureId = 0;
-    }
-}
-
-public static  class OpenTkUtils
-{
-    public static WindowIcon LoadWindowIcon(IGuiAssets assets)
-    {
-        var imageName = "Friflo.SmGui.OpenTK.Assets.opentk-blue-hexagon.png";
-        using var stream = typeof(OpenTkTexture).Assembly.GetManifestResourceStream(imageName)!;
-        var imageAsset = assets.LoadImage(stream, SmColorComponents.RedGreenBlueAlpha);
-        var image = new Image(imageAsset.width, imageAsset.height, imageAsset.data);
-        return new WindowIcon(image);
     }
 }

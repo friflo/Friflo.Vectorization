@@ -13,7 +13,7 @@ namespace MonoGame;
 /// </summary>
 public class XnaWindow : Game
 {
-    private readonly    MonoGameGui gui;
+    private readonly MonoGameGui gui;
 
     public XnaWindow(string title, int width, int height, CreateGuiApp createGuiApp)
     {
