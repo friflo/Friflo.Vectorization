@@ -29,7 +29,6 @@ public sealed class SkiaGuiControl : Control, IDisposable
     private readonly    LocalHost               localHost;
     private             AvaloniaInputMouse?     inputMouse;
     private             AvaloniaInputKeys?      inputKeys;
-    private             AvaloniaIdleLoop?       idleLoop;
     private readonly    object                  batchLock = new();
     private readonly    SkiaDrawOperation       drawOperation;
     private             Rect                    canvasBounds;
@@ -42,19 +41,12 @@ public sealed class SkiaGuiControl : Control, IDisposable
     
     public SkiaGuiControl() {
         Focusable       = true;
-        idleLoop        = new AvaloniaIdleLoop(this);
         drawOperation   = new SkiaDrawOperation(this);
         clearPaint      = new SKPaint() { BlendMode = SKBlendMode.Src, IsAntialias = false };
 
-        AttachedToVisualTree    += (_, _) => idleLoop?.Attach();
-        DetachedFromVisualTree  += (_, _) => idleLoop?.Detach();
         localHost = new LocalHost {
             RuntimeEventHandler = new AvaloniaEventHandler()
         };
-    }
-    
-    internal void OnIdle() {
-        InvalidateVisual();
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -145,8 +137,6 @@ public sealed class SkiaGuiControl : Control, IDisposable
         skiaBatch = null;
         guiBackend?.Dispose();
         guiBackend = null;
-        idleLoop?.Dispose();
-        idleLoop = null;
         inputKeys?.Dispose();
         inputKeys = null;
         inputMouse?.Dispose();
