@@ -24,6 +24,7 @@ public class Sdl3GpuWindow
 {
 #region private fields
     private             nint                    window;
+    private             nint                    gpuDevice;
     private             ExceptionDispatchInfo?  callbackException;
     // --- SmGui fields
     private readonly    InitOptions             initOptions;
@@ -93,19 +94,24 @@ public class Sdl3GpuWindow
     {
         CreateWindow();
 
-        SetDefaultWindowIcon();
+        SetSdlWindowIcon();
 
         SDL.ShowWindow(window);
         
-        gui.Initialize(window, initOptions.assets);
+        var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
+        // format = SDL.GPUShaderFormat.SPIRV; // check Vulkan on Windows
+        const bool debugMode = false; // true decrease perf by 50%
         
-        var driver = SDL.GetGPUDeviceDriver(gui.Device);
+        gpuDevice = SDL.CreateGPUDevice(format, debugMode, null);
+        gui.Initialize(gpuDevice, window, initOptions.assets);
+        
+        var driver = SDL.GetGPUDeviceDriver(gpuDevice);
         SDL.SetWindowTitle(window, $"{initOptions.title} - {driver}");
         
         return SDL.AppResult.Continue;
     }
     
-    private void SetDefaultWindowIcon()
+    private void SetSdlWindowIcon()
     {
         var image = "Friflo.SmGui.SDL3GPU.Assets.sdl.bmp.gz";
         
@@ -130,7 +136,7 @@ public class Sdl3GpuWindow
     
     private SDL.AppResult OnIterate()
     {
-        var cmdBuf = SDL.AcquireGPUCommandBuffer(gui.Device);
+        var cmdBuf = SDL.AcquireGPUCommandBuffer(gpuDevice);
         if (cmdBuf == IntPtr.Zero) {
             return SDL.AppResult.Continue;
         }
@@ -183,8 +189,11 @@ public class Sdl3GpuWindow
     
     private void OnQuit()
     {
-        SDL.ReleaseWindowFromGPUDevice(gui.Device, window);
         gui.Dispose();
+        
+        SDL.ReleaseWindowFromGPUDevice(gpuDevice, window);
+        SDL.DestroyGPUDevice(gpuDevice);
+        gpuDevice = IntPtr.Zero;
         SDL.DestroyWindow(window);
         window = IntPtr.Zero;
         
