@@ -1,6 +1,3 @@
-
-
-
 using System;
 using Friflo.SmGui;
 using Friflo.SmGui.SDL3GPU;
@@ -29,9 +26,7 @@ public class Sdl3Game : Sdl3GpuWindow
         SDL.ShowWindow(Window);
         
         var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
-        // format = SDL.GPUShaderFormat.SPIRV; // check Vulkan on Windows
-        const bool debugMode = false; // true decrease perf by 50%
-        
+        const bool debugMode = false; // true improves performance by ~50%
         gpuDevice = SDL.CreateGPUDevice(format, debugMode, null);
         gui.Initialize(gpuDevice, Window, new DefaultGuiAssets());
         
