@@ -36,6 +36,9 @@ public sealed class SkiaGuiView : ContentView
         localHost    = new LocalHost {
             RuntimeEventHandler = new MauiEventHandler()
         };
+        localHost.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
+        localHost.SetClientActions(new MauiClientAction(this));
+        MauiInput.AttachPointerGestures(this, localHost);
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -47,10 +50,6 @@ public sealed class SkiaGuiView : ContentView
             guiBackend  = new SkiaSharpGuiBackend(assets);
             app         = createGuiApp(new GuiContext(guiBackend, localHost));
             batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-            app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
-            
-            localHost.SetClientActions(new MauiClientAction(this));
-            MauiInput.AttachPointerGestures(this, localHost);
         }
     }
 
