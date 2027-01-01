@@ -13,13 +13,13 @@ using SDL3;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SDL3GPU;
 
-public sealed class Sdl3Batch : SmBatch
+public sealed class Sdl3GpuBatch : SmBatch
 {
     private  readonly   IntPtr      samplerLinear;      // the default sampler
     private  readonly   IntPtr      samplerNearest;
     private  readonly   IntPtr[]    pipelines;          // one graphics pipeline per BlendState
 
-    internal Sdl3Batch(Sdl3Backend backend, GuiHost host, int maxVertices)
+    internal Sdl3GpuBatch(Sdl3GpuBackend backend, GuiHost host, int maxVertices)
         : base(default, backend, host, maxVertices, null)
     {
         samplerLinear   = backend.samplerLinear;

@@ -4,18 +4,10 @@
 using System;
 using System.IO;
 using System.IO.Compression;
-using System.Numerics;
 using System.Runtime.ExceptionServices;
 using SDL3;
 
-// ReSharper disable ClassWithVirtualMembersNeverInherited.Global
 // ReSharper disable ConvertToPrimaryConstructor
-// ReSharper disable MemberCanBeProtected.Global
-// ReSharper disable ConvertToAutoPropertyWithPrivateSetter
-// ReSharper disable UnusedMember.Global
-// ReSharper disable UnusedMember.Local
-// ReSharper disable VirtualMemberNeverOverridden.Global
-// ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SDL3GPU;
 
@@ -29,32 +21,22 @@ internal struct InitOptions {
 }
 
 
-public class Sdl3Window
+public class Sdl3GpuWindow
 {
-    public      nint                    Window      => window;
-
-    public      SmGuiBackend?           GuiBackend  => guiBackend;
-   
 #region private fields
-    private     nint                    window;
-    private     nint                    device;
-    private     ExceptionDispatchInfo?  callbackException;
+    private             nint                    window;
+    private             nint                    device;
+    private             ExceptionDispatchInfo?  callbackException;
     // --- SmGui fields
-    internal    InitOptions             initOptions;
-    private     SmGuiApp?               app;
-    private readonly LocalHost          localHost;
-    private     Sdl3Backend?            guiBackend;
-    private     Sdl3Batch?              batch;
-    private     Sdl3GpuInput?           input;
-    private     Sdl3Cursor?             sdlCursor;
+    private readonly    InitOptions             initOptions;
+    
+    private readonly    Sdl3GpuGui              gui;
 #endregion
 
-    public Sdl3Window(string title, int width, int height, CreateGuiApp? createGuiApp, IGuiAssets assets)
+    public Sdl3GpuWindow(string title, int width, int height, CreateGuiApp createGuiApp, IGuiAssets assets)
     {
         initOptions = new InitOptions{ title = title, width = width, height = height, createGuiApp = createGuiApp, assets = assets };
-        localHost = new LocalHost {
-            RuntimeEventHandler = Sdl3EventHandler.Instance
-        };
+        gui = new Sdl3GpuGui(createGuiApp);
     }
     
     public int Run()
@@ -97,7 +79,7 @@ public class Sdl3Window
     }
 #endregion
     
-    protected virtual void CreateWindow()
+    private void CreateWindow()
     {
         var windowFlags = SDL.WindowFlags.Hidden | SDL.WindowFlags.Resizable;
         if (OperatingSystem.IsMacOS()) {
@@ -105,11 +87,11 @@ public class Sdl3Window
         }
         window = SDL.CreateWindow(initOptions.title, initOptions.width, initOptions.height, windowFlags);
         if (window == IntPtr.Zero) throw new Exception($"Failed to create window: {SDL.GetError()}");
-        localHost.ClientAction = new Sdl3ClientAction(window);
+        gui.LocalHost.ClientAction = new Sdl3ClientAction(window);
     }
     
     /// <summary> Init SDL3 and create window </summary>
-    protected virtual SDL.AppResult OnInit()
+    private SDL.AppResult OnInit()
     {
         CreateWindow();
 
@@ -125,7 +107,7 @@ public class Sdl3Window
         return SDL.AppResult.Continue;
     }
     
-    protected void CreateSdl3Host()
+    private void CreateSdl3Host()
     {
         // Create GPU device for the compiled SPIR-V shaders
         var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
@@ -149,35 +131,26 @@ public class Sdl3Window
 
         // --- setup GPU resources
         var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(device, window); // SDL.GPUTextureFormat.R8G8B8A8Unorm
-        guiBackend  = new Sdl3Backend(device, swapchainFormat, initOptions.assets);
-        if (initOptions.createGuiApp != null) {
-            app = initOptions.createGuiApp(new GuiContext(guiBackend, localHost));
-        }
-        batch = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
+        
+        gui.Initialize(device, swapchainFormat, initOptions.assets);
         SetWindowSize();
-
-        // --- setup SmGui (optional)
-        if (guiBackend != null) {
-            input = new Sdl3GpuInput();
-            sdlCursor   = new Sdl3Cursor();
-        }
     }
     
     
-    protected virtual void OnSystemThemeChanged() => SetDefaultWindowIcon();
+    private void OnSystemThemeChanged() => SetDefaultWindowIcon();
     
-    public void SetDefaultWindowIcon()
+    private void SetDefaultWindowIcon()
     {
         var image = "Friflo.SmGui.SDL3GPU.Assets.sdl.bmp.gz";
         
-        using var stream = typeof(Sdl3Window).Assembly.GetManifestResourceStream(image);
+        using var stream = typeof(Sdl3GpuWindow).Assembly.GetManifestResourceStream(image);
         if (stream != null) {
             using var gzipStream = new GZipStream(stream, CompressionMode.Decompress);
             SetWindowIcon(gzipStream);
         }
     }
     
-    public void SetWindowIcon(Stream stream)
+    private void SetWindowIcon(Stream stream)
     {
         var io = SDL.IOFromStream(stream);
         var surface = SDL.LoadBMPIO(io.Handle, false);
@@ -198,7 +171,7 @@ public class Sdl3Window
     }
     
     
-    protected virtual SDL.AppResult OnIterate()
+    private SDL.AppResult OnIterate()
     {
         var cmdBuf = SDL.AcquireGPUCommandBuffer(device);
         if (cmdBuf == IntPtr.Zero) {
@@ -213,28 +186,22 @@ public class Sdl3Window
             SDL.SubmitGPUCommandBuffer(cmdBuf);
             return SDL.AppResult.Continue;
         }
-        {
-            using var stats = new FrameStatsScope(batch);
-            var clearValue = app?.ClearValue ?? Color32.Gray;
-            var colorTarget = new SDL.GPUColorTargetInfo {
-                Texture     = swapchainTexture,
-                ClearColor  = clearValue.AsGpuColor(),
-                LoadOp      = SDL.GPULoadOp.Clear,
-                StoreOp     = SDL.GPUStoreOp.Store
-            };
 
-            localHost.NewFrame();
-            app?.RenderApp(batch!, (int)width, (int)height);
-            batch?.DrawCommandList(cmdBuf, colorTarget);
+        var clearValue  = gui.App?.ClearValue ?? Color32.Gray;
+        var colorTarget = new SDL.GPUColorTargetInfo {
+            Texture     = swapchainTexture,
+            ClearColor  = clearValue.AsGpuColor(),
+            LoadOp      = SDL.GPULoadOp.Clear,
+            StoreOp     = SDL.GPUStoreOp.Store
+        };
+        gui.Draw(cmdBuf, colorTarget, (int)width, (int)height);
 
-            sdlCursor?.SetCursor(localHost.input.CurrentCursor);
-        }
         SDL.SubmitGPUCommandBuffer(cmdBuf);
 
         return SDL.AppResult.Continue;
     }
     
-    protected virtual SDL.AppResult OnEvent(in SDL.Event ev)
+    private SDL.AppResult OnEvent(in SDL.Event ev)
     {
         var type = (SDL.EventType)ev.Type;
         switch (type)
@@ -256,27 +223,13 @@ public class Sdl3Window
                 }
                 break;
         }
-        if (app != null) { // && wgpuHost != null) {
-            input!.HandleGuiInput(localHost, ev,  new Vector2(1, 1)); // wgpuHost.DpiScale);
-        }
+        gui.HandleEvent(ev);
         return SDL.AppResult.Continue;
     }
     
-    protected virtual void OnQuit()
+    private void OnQuit()
     {
-        app?.Shutdown();
-        
-        batch?.Dispose();
-        batch = null;
-        
-        guiBackend?.Dispose();
-        guiBackend = null;
-        
-        input?.Dispose();
-        input = null;
-        
-        sdlCursor?.Shutdown();
-        sdlCursor = null;
+        gui.Dispose();
         
         SDL.ReleaseWindowFromGPUDevice(device, window);
         SDL.DestroyGPUDevice(device);

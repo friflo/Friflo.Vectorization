@@ -12,14 +12,14 @@ using SDL3;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.SDL3GPU;
 
-public sealed class Sdl3Backend : SmGuiBackend
+public sealed class Sdl3GpuBackend : SmGuiBackend
 {
     private  readonly   IntPtr      device;
     internal readonly   IntPtr      samplerLinear;
     internal readonly   IntPtr      samplerNearest;
     internal readonly   IntPtr[]    pipelines;          // one graphics pipeline per BlendState
 
-    public Sdl3Backend(IntPtr device, SDL.GPUTextureFormat targetFormat, IGuiAssets assets)
+    public Sdl3GpuBackend(IntPtr device, SDL.GPUTextureFormat targetFormat, IGuiAssets assets)
         : base(assets)
     {
         this.device = device;
@@ -64,9 +64,9 @@ public sealed class Sdl3Backend : SmGuiBackend
         SDL.ReleaseGPUSampler(device, samplerNearest);
     }
 
-    public Sdl3Batch CreateBatch(GuiHost host, int maxVertices)
+    public Sdl3GpuBatch CreateBatch(GuiHost host, int maxVertices)
     {
-        var batch = new Sdl3Batch(this, host, maxVertices) { UiType = UiType.NativeGui };
+        var batch = new Sdl3GpuBatch(this, host, maxVertices) { UiType = UiType.NativeGui };
         InitBatch(batch);
         return batch;
     }
