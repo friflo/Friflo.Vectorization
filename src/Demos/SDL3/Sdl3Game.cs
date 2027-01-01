@@ -6,6 +6,11 @@ using Friflo.SmGui.SDL3GPU;
 namespace SDL3;
 
 
+// backend:  https://github.com/edwardgushchin/SDL3-CS
+/// <summary>
+/// Minimal SDL3 implementation using SDL3 GPU.<br/>
+/// You can copy this class for customization or for using SDL3-specific APIs.
+/// </summary>
 public class Sdl3Game : Sdl3GpuWindow
 {
     private readonly    Sdl3GpuGui  gui;

@@ -16,10 +16,8 @@ namespace Friflo.SmGui.SDL3GPU;
 public class Sdl3GpuWindow
 {
     public  nint                    Window => window;
-#region private fields
     private nint                    window;
     private ExceptionDispatchInfo?  callbackException;
-#endregion
 
     public int Run()
     {
