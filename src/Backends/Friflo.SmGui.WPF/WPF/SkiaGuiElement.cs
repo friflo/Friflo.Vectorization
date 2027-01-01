@@ -30,8 +30,6 @@ public sealed class SkiaGuiElement : SKGLElement
 
     public SkiaGuiElement() {
         Focusable   = true; // support getting key events
-        // idleLoop    = new WpfIdleLoop(this);
-        // idleLoop.Attach();
         Loaded      += OnLoaded;
         Unloaded    += OnUnloaded;
         designMode  = DesignerProperties.GetIsInDesignMode(this);

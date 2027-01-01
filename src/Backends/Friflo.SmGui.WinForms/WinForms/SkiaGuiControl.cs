@@ -31,7 +31,6 @@ public class SkiaGuiControl : SKGLControl
     private readonly bool           isInDesignMode = LicenseManager.UsageMode == LicenseUsageMode.Designtime;
 
     public SkiaGuiControl() {
-        // idleLoop = new WinFormsIdleLoop(this);
         localHost = new LocalHost {
             RuntimeEventHandler = new WinFormsEventHandler(this)
         };
