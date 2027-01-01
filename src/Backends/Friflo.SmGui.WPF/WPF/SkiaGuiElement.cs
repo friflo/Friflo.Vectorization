@@ -26,7 +26,6 @@ public sealed class SkiaGuiElement : SKGLElement
     private readonly LocalHost      localHost;
     private WpfInputKeys?           inputKeys;
     private WpfInputMouse?          inputMouse;
-    private WpfIdleLoop?            idleLoop;
     private readonly bool           designMode;
 
     public SkiaGuiElement() {
@@ -41,13 +40,9 @@ public sealed class SkiaGuiElement : SKGLElement
         };
     }
     
-    private void OnLoaded(object sender, RoutedEventArgs e) {
-        idleLoop?.Attach();
-    }
+    private void OnLoaded(object sender, RoutedEventArgs e) { }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e) {
-        idleLoop?.Detach();
-    }
+    private void OnUnloaded(object sender, RoutedEventArgs e) { }
 
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
     {
@@ -120,8 +115,6 @@ public sealed class SkiaGuiElement : SKGLElement
         batch = null;
         guiBackend?.Dispose();
         guiBackend = null;
-        idleLoop?.Dispose();
-        idleLoop = null;
         inputKeys?.Dispose();
         inputKeys = null;
         inputMouse?.Dispose();

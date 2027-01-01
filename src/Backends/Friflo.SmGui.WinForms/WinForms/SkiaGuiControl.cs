@@ -27,7 +27,6 @@ public class SkiaGuiControl : SKGLControl
     private readonly LocalHost      localHost;
     private WinFormsInputKeys?      inputKeys;
     private WinFormsInputMouse?     inputMouse;
-    private WinFormsIdleLoop?       idleLoop;
     
     private readonly bool           isInDesignMode = LicenseManager.UsageMode == LicenseUsageMode.Designtime;
 
@@ -118,8 +117,6 @@ public class SkiaGuiControl : SKGLControl
             batch = null;
             guiBackend?.Dispose();
             guiBackend = null;
-            idleLoop?.Dispose();
-            idleLoop = null;
             inputKeys?.Dispose();
             inputKeys = null;
             inputMouse?.Dispose();
@@ -127,28 +124,5 @@ public class SkiaGuiControl : SKGLControl
         }
         base.Dispose(disposing);
     }
-    
-#region message / idle loop
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        if (isInDesignMode) {
-            return;
-        }
-        idleLoop?.Attach();
-    }
-
-    protected override void OnHandleDestroyed(EventArgs e)
-    {
-        idleLoop?.Detach();
-        base.OnHandleDestroyed(e);
-    }
-
-    internal void OnIdle()
-    {
-        app?.SessionLoop.IterateSessions();
-        // Invalidate();  // renders with max FPS
-    }
-#endregion
 }
 
