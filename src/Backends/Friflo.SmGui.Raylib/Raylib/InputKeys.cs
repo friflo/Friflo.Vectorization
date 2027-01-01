@@ -10,12 +10,17 @@ using Rl = Raylib_cs.Raylib;
 namespace Friflo.SmGui.Raylib;
 
 
-public class RaylibInputKeys
+public partial class RaylibInput
 {
     private readonly    KeyboardKey[] allKeys       = Enum.GetValues<KeyboardKey>();
     private readonly    bool[]        keyDownStates = new bool[512];
+    
+    public void UpdateInput(LocalHost? host) {
+        UpdateKeys(host);
+        UpdateMouse(host);
+    }
 
-    public void UpdateInput(LocalHost? host)
+    private void UpdateKeys(LocalHost? host)
     {
         if (host == null) return;
         // --- keyboard events

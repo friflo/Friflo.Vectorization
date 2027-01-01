@@ -19,8 +19,7 @@ class OpenTkWindow : GameWindow
     private readonly    LocalHost           localHost = new();
     private             OpenTkGuiBackend?   guiBackend;
     private             OpenTkBatch?        batch;
-    private readonly    OpenTkInputMouse    inputMouse  = new();
-    private readonly    OpenTkInputKeys     inputKeys   = new();
+    private readonly    OpenTkInput         input  = new();
     private readonly    CreateGuiApp        createGuiApp;
     
     public static OpenTkWindow Create(string title, int width, int height, CreateGuiApp createGuiApp)
@@ -102,12 +101,11 @@ class OpenTkWindow : GameWindow
         var width  = ClientSize.X;
         var height = ClientSize.Y;
         
-        inputMouse.UpdateInput(localHost, this);
-        inputKeys.UpdateInput(localHost, this);
+        input.UpdateInput(localHost, this);
         localHost.NewFrame();
         app?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(width, height);
-        inputMouse.SetMouseCursor(localHost, this);
+        input.SetMouseCursor(localHost, this);
 
         SwapBuffers();
     }

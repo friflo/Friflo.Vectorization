@@ -9,9 +9,9 @@ using Xna = Microsoft.Xna.Framework.Input;
 namespace Friflo.SmGui.KNI;
 
 
-public class KniInputMouse
+public partial class KniInput
 {
-    public void UpdateInput(LocalHost? host)
+    private void UpdateMouse(LocalHost? host)
     {
         if (host == null) return;
         // --- mouse events

@@ -10,12 +10,17 @@ using Microsoft.Xna.Framework.Input;
 namespace Friflo.SmGui.KNI;
 
 
-public class KniInputKeys
+public partial class KniInput
 {
     private readonly Keys[] allKeys          = Enum.GetValues<Keys>();
     private readonly bool[] keyDownStates    = new bool[256];
     
-    public void UpdateInput(LocalHost? host)
+    public void UpdateInput(LocalHost? host) {
+        UpdateKeys(host);
+        UpdateMouse(host);
+    }
+    
+    private void UpdateKeys(LocalHost? host)
     {
         if (host == null) return;
         // --- keyboard events

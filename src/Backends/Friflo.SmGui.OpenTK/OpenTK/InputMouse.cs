@@ -10,9 +10,9 @@ using MouseCursorShape = OpenTK.Windowing.Common.Input.MouseCursor;
 namespace Friflo.SmGui.OpenTK;
 
 
-public class OpenTkInputMouse
+public partial class OpenTkInput
 {
-    public void UpdateInput(LocalHost? host, NativeWindow window)
+    private static void UpdateMouse(LocalHost? host, NativeWindow window)
     {
         if (host == null) return;
         // --- mouse events

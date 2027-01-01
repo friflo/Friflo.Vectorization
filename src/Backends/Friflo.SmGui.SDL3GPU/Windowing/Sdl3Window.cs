@@ -45,7 +45,7 @@ public class Sdl3Window
     private readonly LocalHost          localHost;
     private     Sdl3Backend?            guiBackend;
     private     Sdl3Batch?              batch;
-    private     Sdl3GuiInput?           sdlGuiInput;
+    private     Sdl3GpuInput?           input;
     private     Sdl3Cursor?             sdlCursor;
 #endregion
 
@@ -159,7 +159,7 @@ public class Sdl3Window
 
         if (guiBackend != null) {
             localHost.SetClientActions(new Sdl3ClientAction(window));
-            sdlGuiInput = new Sdl3GuiInput();
+            input = new Sdl3GpuInput();
             sdlCursor   = new Sdl3Cursor();
         }
     }
@@ -258,7 +258,7 @@ public class Sdl3Window
                 break;
         }
         if (app != null) { // && wgpuHost != null) {
-            sdlGuiInput!.HandleGuiInput(localHost, ev,  new Vector2(1, 1)); // wgpuHost.DpiScale);
+            input!.HandleGuiInput(localHost, ev,  new Vector2(1, 1)); // wgpuHost.DpiScale);
         }
         return SDL.AppResult.Continue;
     }
@@ -273,8 +273,8 @@ public class Sdl3Window
         guiBackend?.Dispose();
         guiBackend = null;
         
-        sdlGuiInput?.Dispose();
-        sdlGuiInput = null;
+        input?.Dispose();
+        input = null;
         
         sdlCursor?.Shutdown();
         sdlCursor = null;

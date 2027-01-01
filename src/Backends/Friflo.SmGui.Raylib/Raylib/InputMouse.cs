@@ -9,11 +9,11 @@ using Rl = Raylib_cs.Raylib;
 namespace Friflo.SmGui.Raylib;
 
 
-public class RaylibInputMouse
+public partial class RaylibInput
 {
     private MouseCursor mouseCursor;
 
-    public void UpdateInput(LocalHost? host)
+    private void UpdateMouse(LocalHost? host)
     {
         if (host == null) return;
         // --- mouse events

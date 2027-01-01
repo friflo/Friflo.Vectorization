@@ -17,8 +17,7 @@ public class XnaWindow : Game
     private readonly    LocalHost               localHost = new();
     private             MonoGameGuiBackend?     guiBackend;
     private             MonoGameBatch?          batch;
-    private readonly    MonoGameInputMouse      inputMouse  = new();
-    private readonly    MonoGameInputKeys       inputKeys   = new();
+    private readonly    MonoGameInput           input  = new();
     private readonly    CreateGuiApp            createGuiApp;
     private readonly    GraphicsDeviceManager   graphics;
 
@@ -65,12 +64,11 @@ public class XnaWindow : Game
         
         var width   = device.PresentationParameters.BackBufferWidth;
         var height  = device.PresentationParameters.BackBufferHeight;
-        inputMouse.UpdateInput(localHost);
-        inputKeys.UpdateInput(localHost);
+        input.UpdateInput(localHost);
         localHost.NewFrame();
         app?.RenderApp(batch!, width, height);
         batch?.DrawCommandList(device, 0, 0, width, height);
-        inputMouse.SetMouseCursor(localHost);
+        input.SetMouseCursor(localHost);
 
         base.Draw(gameTime);
     }

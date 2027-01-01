@@ -9,9 +9,9 @@ using Xna = Microsoft.Xna.Framework.Input;
 namespace Friflo.SmGui.MonoGame;
 
 
-public class MonoGameInputMouse
+public partial class MonoGameInput
 {
-    public void UpdateInput(LocalHost? host)
+    private void UpdateMouse(LocalHost? host)
     {
         if (host == null) return;
         // --- mouse events

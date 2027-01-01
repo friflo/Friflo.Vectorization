@@ -19,8 +19,7 @@ public class RaylibWindow : IDisposable
     private readonly    LocalHost           localHost = new();
     private             RaylibGuiBackend?   guiBackend;
     private             RaylibBatch?        batch;
-    private readonly    RaylibInputMouse    inputMouse  = new();
-    private readonly    RaylibInputKeys     inputKeys   = new();
+    private readonly    RaylibInput         input  = new();
     private readonly    CreateGuiApp        createGuiApp;
 
     public RaylibWindow(string title, int width, int height, CreateGuiApp createGuiApp)
@@ -62,15 +61,14 @@ public class RaylibWindow : IDisposable
 
         var width   = Rl.GetScreenWidth();
         var height  = Rl.GetScreenHeight();
-        inputMouse.UpdateInput(localHost);
-        inputKeys.UpdateInput(localHost);
+        input.UpdateInput(localHost);
         localHost.NewFrame();
         app?.RenderApp(batch!, width, height);
         if (!Rl.IsWindowReady()) {
             return;
         }
         batch?.DrawCommandList(0, 0, width, height);
-        inputMouse.SetMouseCursor(localHost);
+        input.SetMouseCursor(localHost);
         
         Rl.EndDrawing();
     }

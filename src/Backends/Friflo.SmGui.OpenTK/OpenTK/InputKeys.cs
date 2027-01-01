@@ -10,12 +10,17 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 namespace Friflo.SmGui.OpenTK;
 
 
-public class OpenTkInputKeys
+public partial class OpenTkInput
 {
     private readonly Keys[] allKeys          = Enum.GetValues<Keys>();
     private readonly bool[] keyDownStates    = new bool[512];
     
-    public void UpdateInput(LocalHost? host, NativeWindow window)
+    public void UpdateInput(LocalHost? host, NativeWindow window) {
+        UpdateKeys(host, window);
+        UpdateMouse(host, window);
+    }
+    
+    private void UpdateKeys(LocalHost? host, NativeWindow window)
     {
         if (host == null) return;
         // --- keyboard events

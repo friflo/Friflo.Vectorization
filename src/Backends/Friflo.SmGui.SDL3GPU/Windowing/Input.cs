@@ -10,41 +10,7 @@ using SDL3;
 namespace Friflo.SmGui.SDL3GPU;
 
 
-// Note: not sealed by intention. Application may extend with custom commands
-public class Sdl3ClientAction : ClientAction
-{
-    private readonly nint window;
-    
-    internal Sdl3ClientAction (nint window) {
-        this.window = window;
-    }
-        
-    public override void SetDisplayMode(SmDisplayMode mode)
-    {
-        switch (mode) {
-            case SmDisplayMode.Fullscreen:
-                SDL.SetWindowFullscreen(window, true);
-                break;
-            case SmDisplayMode.Windowed:
-                SDL.SetWindowFullscreen(window, false);
-                break;
-        }
-    }
-
-    public override void SetWindowTitle(ReadOnlySpan<char> value)
-    {
-        SDL.SetWindowTitle(window, value.ToString());
-    }
-    
-    public override void CloseWindow()
-    {
-        var ev = new SDL.Event { Type = (uint)SDL.EventType.Quit };
-        SDL.PushEvent(ref ev);
-    }
-}
-
-// -------- SDL3 input handling: keyboard, mouse & gamepad - required when using:  Friflo.SmGui --------
-internal class Sdl3GuiInput : IDisposable
+internal class Sdl3GpuInput : IDisposable
 {
     private nint gamepad;
 
