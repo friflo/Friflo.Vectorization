@@ -1,5 +1,4 @@
 ﻿using System;
-using Friflo.SmGui.Session;
 using Friflo.SmGui.SkiaSharp;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
@@ -45,6 +44,10 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         localHost     = new LocalHost {
             RuntimeEventHandler = new WinUiEventHandler(this)
         };
+        localHost.LocalViewInvalidated += () => InvalidateGui(true);
+        localHost.SetClientActions(new WinUiClientAction());
+        inputKeys  = new WinUiInputKeys(this, localHost);
+        inputMouse = new WinUiInputMouse(this, localHost);
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -55,13 +58,6 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
         guiBackend = new SkiaSharpGuiBackend(assets);
         app        = createGuiApp(new GuiContext(guiBackend, localHost));
         batch      = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-        app.SessionLoop.LocalViewInvalidated += () => InvalidateGui(true);
-        
-        localHost.SetClientActions(new WinUiClientAction());
-        inputKeys  = new WinUiInputKeys(this, localHost);
-        inputMouse = new WinUiInputMouse(this, localHost);
-
-        // InvalidateGui();
     }
     
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -86,7 +82,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
     /// <summary>
     /// NOTE! <br/>
     /// <see cref="AngleSwapChainPanel.Invalidate()"/> renders directly. Not really an invalidation.<br/>
-    /// Must enqueue with low priority when throttling. Otherwise, <see cref="SmSessionLoop.LocalViewInvalidated"/> freeze the whole UI.
+    /// Must enqueue with low priority when throttling. Otherwise, <see cref="LocalHost.LocalViewInvalidated"/> freeze the whole UI.
     /// </summary> 
     internal void InvalidateGui(bool throttle = false)
     {
