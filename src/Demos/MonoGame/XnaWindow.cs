@@ -13,17 +13,10 @@ namespace MonoGame;
 /// </summary>
 public class XnaWindow : Game
 {
-    private             SmGuiApp?               app;
-    private readonly    LocalHost               localHost = new();
-    private readonly    MonoGameInput           input     = new();
-    private             MonoGameGuiBackend?     guiBackend;
-    private             MonoGameBatch?          batch;
-    private readonly    CreateGuiApp            createGuiApp;
+    private readonly    MonoGameGui gui;
 
     public XnaWindow(string title, int width, int height, CreateGuiApp createGuiApp)
     {
-        this.createGuiApp = createGuiApp;
-        
         var graphics = new GraphicsDeviceManager(this);
         IsMouseVisible = true;
         
@@ -37,50 +30,33 @@ public class XnaWindow : Game
         
         Window.AllowUserResizing    = true;
         Window.Title                = $"{title} - {PlatformInfo.GraphicsBackend}";
-        localHost.ClientAction = new MonoGameClientAction(this, graphics);
+        
+        gui = new MonoGameGui(createGuiApp) { ClientAction = new MonoGameClientAction(this, graphics) };
     }
 
     protected override void Initialize()
     {
-        guiBackend  = new MonoGameGuiBackend(GraphicsDevice, new DefaultGuiAssets());
-        app         = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
+        gui.Initialize(GraphicsDevice, new DefaultGuiAssets());
         base.Initialize();
     }
 
     protected override void Update(GameTime gameTime)
     {
-        app?.SessionLoop.IterateSessions(); // set InactiveSleepTime = 1 ms for low latency message handling of remote clients
+        gui.App?.SessionLoop.IterateSessions(); // set InactiveSleepTime = 1 ms for low latency message handling of remote clients
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        using var stats = new FrameStatsScope(batch);
-        var device = GraphicsDevice;
-        var color = app?.ClearValue ?? Color32.CornflowerBlue;
-        device.Clear(color.AsXnaColor());
-        
-        var width   = device.PresentationParameters.BackBufferWidth;
-        var height  = device.PresentationParameters.BackBufferHeight;
-        input.UpdateInput(localHost);
-        localHost.NewFrame();
-        app?.RenderApp(batch!, width, height);
-        batch?.DrawCommandList(device, 0, 0, width, height);
-        input.SetMouseCursor(localHost);
-
+        var color = gui.App?.ClearValue ?? Color32.CornflowerBlue;
+        GraphicsDevice.Clear(color.AsXnaColor());
+        gui.Draw(GraphicsDevice);
         base.Draw(gameTime);
     }
 
     protected override void UnloadContent()
     {
-        app?.Shutdown();
-        app = null;
-        batch?.Dispose();
-        batch = null;
-        guiBackend?.Dispose();
-        guiBackend = null;
-        
+        gui.Dispose();
         base.UnloadContent();
     }
 }

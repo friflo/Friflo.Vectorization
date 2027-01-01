@@ -13,7 +13,7 @@ namespace KNI;
 /// </summary>
 public class XnaWindow : Game
 {
-    private readonly KniGui kniGui;
+    private readonly KniGui gui;
 
     public XnaWindow(string title, int width, int height, CreateGuiApp createGuiApp)
     {
@@ -31,32 +31,32 @@ public class XnaWindow : Game
         Window.AllowUserResizing    = true;
         Window.Title                = title;
         
-        kniGui = new KniGui(createGuiApp) { ClientAction = new KniClientAction(this, graphics) };
+        gui = new KniGui(createGuiApp) { ClientAction = new KniClientAction(this, graphics) };
     }
 
     protected override void Initialize()
     {
         Window.Title = $"{Window.Title} - {GraphicsDevice.Adapter.Backend}";
-        kniGui.Initialize(GraphicsDevice, new DefaultGuiAssets());
+        gui.Initialize(GraphicsDevice, new DefaultGuiAssets());
         base.Initialize();
     }
     
     protected override void Update(GameTime gameTime)
     {
-        kniGui.App?.SessionLoop.IterateSessions(); // set InactiveSleepTime = 1 ms for low latency message handling of remote clients
+        gui.App?.SessionLoop.IterateSessions(); // set InactiveSleepTime = 1 ms for low latency message handling of remote clients
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        var color = kniGui.App?.ClearValue ?? 0x775f08ff;   // original Color: 0xffcc10ff
+        var color = gui.App?.ClearValue ?? 0x775f08ff;   // original Color: 0xffcc10ff
         GraphicsDevice.Clear(color.AsXnaColor());
-        kniGui.Draw(GraphicsDevice);
+        gui.Draw(GraphicsDevice);
         base.Draw(gameTime);
     }
 
     protected override void Dispose(bool disposing) {
-        kniGui.Dispose();
+        gui.Dispose();
 
         base.Dispose(disposing);
     }
