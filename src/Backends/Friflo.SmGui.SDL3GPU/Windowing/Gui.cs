@@ -36,23 +36,8 @@ public sealed class Sdl3GpuGui
         };
     }
     
-    public void Initialize(nint gpuDevice, nint window, IGuiAssets assets)
+    public void Initialize(nint gpuDevice, SDL.GPUTextureFormat swapchainFormat, IGuiAssets assets)
     {
-        if (gpuDevice == IntPtr.Zero) {
-            throw new InvalidOperationException($"SDL.CreateGPUDevice failed: {SDL.GetError()}");
-        }
-        // Claim the SDL window to create its swapchain on the GPU device
-        if (!SDL.ClaimWindowForGPUDevice(gpuDevice, window)) {
-            throw new InvalidOperationException($"SDL.ClaimWindowForGPUDevice failed: {SDL.GetError()}");
-        }
-
-        // Configure low-latency swapchain settings after creating the GPU device and claiming the window
-        SDL.SetGPUSwapchainParameters(gpuDevice, window, SDL.GPUSwapchainComposition.SDR, SDL.GPUPresentMode.Mailbox); // Fallback to Immediate if unsupported, VSync otherwise
-        SDL.SetGPUAllowedFramesInFlight(gpuDevice, 1);
-
-        // --- setup GPU resources
-        var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(gpuDevice, window); // SDL.GPUTextureFormat.R8G8B8A8Unorm
-        
         guiBackend  = new Sdl3GpuBackend(gpuDevice, swapchainFormat, assets);
         App         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);

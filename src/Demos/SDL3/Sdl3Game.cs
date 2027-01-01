@@ -28,7 +28,16 @@ public class Sdl3Game : Sdl3GpuWindow
         var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
         const bool debugMode = false; // true improves performance by ~50%
         gpuDevice = SDL.CreateGPUDevice(format, debugMode, null);
-        gui.Initialize(gpuDevice, Window, new DefaultGuiAssets());
+        if (gpuDevice == 0) throw new InvalidOperationException($"CreateGPUDevice failed: {SDL.GetError()}");
+        
+        if (!SDL.ClaimWindowForGPUDevice(gpuDevice, Window)) throw new InvalidOperationException($"ClaimWindowForGPUDevice failed: {SDL.GetError()}");
+
+        // Configure low-latency swapchain. Fallback to Immediate if unsupported, VSync otherwise
+        SDL.SetGPUSwapchainParameters(gpuDevice, Window, SDL.GPUSwapchainComposition.SDR, SDL.GPUPresentMode.Mailbox); 
+        SDL.SetGPUAllowedFramesInFlight(gpuDevice, 1);
+        var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(gpuDevice, Window);
+        
+        gui.Initialize(gpuDevice, swapchainFormat, new DefaultGuiAssets());
         
         SDL.SetWindowTitle(Window, $"{title} - {SDL.GetGPUDeviceDriver(gpuDevice)}");
         
@@ -42,10 +51,9 @@ public class Sdl3Game : Sdl3GpuWindow
             return SDL.AppResult.Continue;
         }
         
-        // Acquires swapchain texture and waits if GPU is behind;
+        // Acquires swapchain texture and waits if GPU is behind
         if (!SDL.WaitAndAcquireGPUSwapchainTexture(cmdBuf, Window, out var swapchainTexture, out var width, out var height)
-            || swapchainTexture == IntPtr.Zero
-            || width == 0 || height == 0)
+            || swapchainTexture == IntPtr.Zero || width == 0 || height == 0)
         {
             SDL.SubmitGPUCommandBuffer(cmdBuf);
             return SDL.AppResult.Continue;
