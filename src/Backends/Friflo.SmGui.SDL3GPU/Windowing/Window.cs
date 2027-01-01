@@ -24,7 +24,6 @@ public class Sdl3GpuWindow
 {
 #region private fields
     private             nint                    window;
-    private             nint                    device;
     private             ExceptionDispatchInfo?  callbackException;
     // --- SmGui fields
     private readonly    InitOptions             initOptions;
@@ -98,41 +97,12 @@ public class Sdl3GpuWindow
 
         SDL.ShowWindow(window);
         
-        CreateGpuDevice();
+        gui.Initialize(window, initOptions.assets);
         
-        var driver = SDL.GetGPUDeviceDriver(device);
+        var driver = SDL.GetGPUDeviceDriver(gui.Device);
         SDL.SetWindowTitle(window, $"{initOptions.title} - {driver}");
         
         return SDL.AppResult.Continue;
-    }
-    
-    private void CreateGpuDevice()
-    {
-        // Create GPU device for the compiled SPIR-V shaders
-        var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
-        // format = SDL.GPUShaderFormat.SPIRV; // check Vulkan on Windows
-        const bool debugMode = false; // true decrease perf by 50%
-        
-        device = SDL.CreateGPUDevice(format, debugMode, null);
-
-        if (device == IntPtr.Zero) {
-            throw new InvalidOperationException($"SDL.CreateGPUDevice failed: {SDL.GetError()}");
-        }
-
-        // Claim the SDL window to create its swapchain on the GPU device
-        if (!SDL.ClaimWindowForGPUDevice(device, window)) {
-            throw new InvalidOperationException($"SDL.ClaimWindowForGPUDevice failed: {SDL.GetError()}");
-        }
-
-        // Configure low-latency swapchain settings after creating the GPU device and claiming the window
-        SDL.SetGPUSwapchainParameters(device, window, SDL.GPUSwapchainComposition.SDR, SDL.GPUPresentMode.Mailbox); // Fallback to Immediate if unsupported, VSync otherwise
-        SDL.SetGPUAllowedFramesInFlight(device, 1);
-
-        // --- setup GPU resources
-        var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(device, window); // SDL.GPUTextureFormat.R8G8B8A8Unorm
-        
-        gui.Initialize(device, swapchainFormat, initOptions.assets);
-        SetWindowSize();
     }
     
     private void SetDefaultWindowIcon()
@@ -156,20 +126,11 @@ public class Sdl3GpuWindow
         }
     }
     
-    private void SetWindowSize()
-    {
-//        SDL.GetWindowSizeInPixels(window, out var pixelWidth, out var pixelHeight);
-//        SDL.GetWindowSize(window, out int windowWidth, out int windowHeight);
-        
-//        var swapchainFormat = SDL.GetGPUSwapchainTextureFormat(device, window);
-//        wgpuHost?.ResizeTarget(pixelWidth, pixelHeight, windowWidth, windowHeight);
-//        renderer?.OnWindowChanged(pixelWidth, pixelHeight);
-    }
-    
+    private void OnWindowSizeChanged() { }
     
     private SDL.AppResult OnIterate()
     {
-        var cmdBuf = SDL.AcquireGPUCommandBuffer(device);
+        var cmdBuf = SDL.AcquireGPUCommandBuffer(gui.Device);
         if (cmdBuf == IntPtr.Zero) {
             return SDL.AppResult.Continue;
         }
@@ -207,7 +168,7 @@ public class Sdl3GpuWindow
             case SDL.EventType.WindowRestored:
             case SDL.EventType.WindowExposed:
             case SDL.EventType.WindowPixelSizeChanged:
-                SetWindowSize();
+                OnWindowSizeChanged();
                 break;
             default:
                 if (ev.Type == Sdl3EventHandler.NotifyEventReadyType) {
@@ -222,12 +183,8 @@ public class Sdl3GpuWindow
     
     private void OnQuit()
     {
+        SDL.ReleaseWindowFromGPUDevice(gui.Device, window);
         gui.Dispose();
-        
-        SDL.ReleaseWindowFromGPUDevice(device, window);
-        SDL.DestroyGPUDevice(device);
-        device = IntPtr.Zero;
-        
         SDL.DestroyWindow(window);
         window = IntPtr.Zero;
         
