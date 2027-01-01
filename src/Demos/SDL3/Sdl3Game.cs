@@ -30,8 +30,7 @@ public class Sdl3Game : Sdl3GpuWindow
         gpuDevice = SDL.CreateGPUDevice(format, debugMode, null);
         gui.Initialize(gpuDevice, Window, new DefaultGuiAssets());
         
-        var driver = SDL.GetGPUDeviceDriver(gpuDevice);
-         SDL.SetWindowTitle(Window, $"{title} - {driver}");
+        SDL.SetWindowTitle(Window, $"{title} - {SDL.GetGPUDeviceDriver(gpuDevice)}");
         
         return base.OnInit();
     }
