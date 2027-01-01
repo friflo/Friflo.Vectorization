@@ -17,9 +17,9 @@ class OpenTkWindow : GameWindow
 {
     private             SmGuiApp?           app;
     private readonly    LocalHost           localHost = new();
+    private readonly    OpenTkInput         input     = new();
     private             OpenTkGuiBackend?   guiBackend;
     private             OpenTkBatch?        batch;
-    private readonly    OpenTkInput         input  = new();
     private readonly    CreateGuiApp        createGuiApp;
     
     public static OpenTkWindow Create(string title, int width, int height, CreateGuiApp createGuiApp)

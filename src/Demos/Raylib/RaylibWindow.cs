@@ -17,9 +17,9 @@ public class RaylibWindow : IDisposable
 {
     private             SmGuiApp?           app;
     private readonly    LocalHost           localHost = new();
+    private readonly    RaylibInput         input     = new();
     private             RaylibGuiBackend?   guiBackend;
     private             RaylibBatch?        batch;
-    private readonly    RaylibInput         input  = new();
     private readonly    CreateGuiApp        createGuiApp;
 
     public RaylibWindow(string title, int width, int height, CreateGuiApp createGuiApp)

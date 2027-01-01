@@ -15,9 +15,9 @@ public class XnaWindow : Game
 {
     private             SmGuiApp?               app;
     private readonly    LocalHost               localHost = new();
+    private readonly    KniInput                input     = new();
     private             KniGuiBackend?          guiBackend;
     private             KniBatch?               batch;
-    private readonly    KniInput                input  = new();
     private readonly    CreateGuiApp            createGuiApp;
     private readonly    GraphicsDeviceManager   graphics;
 
