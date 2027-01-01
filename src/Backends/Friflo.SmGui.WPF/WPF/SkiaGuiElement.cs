@@ -37,6 +37,9 @@ public sealed class SkiaGuiElement : SKGLElement
             RuntimeEventHandler = new WpfEventHandler()
         };
         localHost.SetClientActions(new WpfClientAction(this));
+        localHost.LocalViewInvalidated += InvalidateGui;
+        inputKeys   = new WpfInputKeys(this, localHost);
+        inputMouse  = new WpfInputMouse(this, localHost);
     }
     
     private void OnLoaded(object sender, RoutedEventArgs e) { }
@@ -51,9 +54,6 @@ public sealed class SkiaGuiElement : SKGLElement
         guiBackend  = new SkiaSharpGuiBackend(assets);
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-        inputKeys   = new WpfInputKeys(this, localHost);
-        inputMouse  = new WpfInputMouse(this, localHost);
-        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
     }
 
     internal void OnIdle()

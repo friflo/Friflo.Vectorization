@@ -35,6 +35,9 @@ public class SkiaGuiControl : SKGLControl
             RuntimeEventHandler = new WinFormsEventHandler(this)
         };
         localHost.SetClientActions(new WinFormsClientAction(this));
+        localHost.LocalViewInvalidated += InvalidateGui;
+        inputKeys   = new WinFormsInputKeys(this, localHost);
+        inputMouse  = new WinFormsInputMouse(this, localHost);
     }
     
     protected override void OnCreateControl()
@@ -57,10 +60,6 @@ public class SkiaGuiControl : SKGLControl
         guiBackend  = new SkiaSharpGuiBackend(assets);
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
-
-        inputKeys   = new WinFormsInputKeys(this, localHost);
-        inputMouse  = new WinFormsInputMouse(this, localHost);
     }
     
     internal void InvalidateGui() {
