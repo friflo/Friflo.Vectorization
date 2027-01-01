@@ -56,12 +56,6 @@ public sealed class SkiaGuiElement : SKGLElement
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
     }
 
-    internal void OnIdle()
-    {
-        app?.SessionLoop.IterateSessions();
-        // InvalidateVisual(); // renders with max FPS
-    }
-    
     internal void InvalidateGui() {
         InvalidateVisual();
     }
