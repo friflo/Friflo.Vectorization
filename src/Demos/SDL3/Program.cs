@@ -5,7 +5,6 @@ using System;
 using System.Net;
 using Friflo.SmGui;
 using Friflo.SmGui.Http;
-using Friflo.SmGui.SDL3GPU;
 using Friflo.SmGui.WebRTC;
 using SDL3;
 
@@ -32,7 +31,7 @@ public static class Sdl3Runner
     public static void Run(string title, CreateGuiApp createGuiApp)
     {
         if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Gamepad)) throw new Exception($"SDL3 initialization failed: {SDL.GetError()}");
-        var window = new Sdl3GpuWindow($"{title} - SDL3 GPU", 1280, 1200, createGuiApp, new DefaultGuiAssets()); // , wgpuHost => new WgpuRenderer(wgpuHost));
+        var window = new Sdl3Game($"{title} - SDL3 GPU", 1280, 1200, createGuiApp); // , wgpuHost => new WgpuRenderer(wgpuHost));
         window.Run();
     }
 }

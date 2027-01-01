@@ -4,6 +4,7 @@
 using System;
 using SDL3;
 
+// ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable InconsistentNaming
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.SDL3GPU;
@@ -14,7 +15,7 @@ public class Sdl3ClientAction : ClientAction
 {
     private readonly nint window;
     
-    internal Sdl3ClientAction (nint window) {
+    public Sdl3ClientAction (nint window) {
         this.window = window;
     }
         

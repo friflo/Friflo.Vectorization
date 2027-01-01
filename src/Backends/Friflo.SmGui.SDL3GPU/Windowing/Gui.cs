@@ -20,8 +20,7 @@ public sealed class Sdl3GpuGui
 {
     public              ClientAction    ClientAction    { get => localHost.ClientAction; set => localHost.ClientAction = value; }
     public              SmGuiApp?       App             { get; private set; }
-    public              LocalHost       LocalHost       =>  localHost;
-
+    
     private readonly    LocalHost       localHost;
     private readonly    Sdl3GpuInput    input     = new();
     private             Sdl3GpuBackend? guiBackend;
