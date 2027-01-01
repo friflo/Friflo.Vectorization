@@ -57,6 +57,7 @@ class OpenTkWindow : GameWindow
         : base(gwSettings, nwSettings)
     {
         this.createGuiApp = createGuiApp;
+        localHost.SetClientActions(new OpenTkClientAction(this));
     }
 
     protected override void OnLoad()
@@ -67,7 +68,6 @@ class OpenTkWindow : GameWindow
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         
-        localHost.SetClientActions(new OpenTkClientAction(this));
         if (OperatingSystem.IsWindows()) {
             Icon = OpenTkUtils.LoadWindowIcon(guiBackend.Assets); // fail on macOS
         }

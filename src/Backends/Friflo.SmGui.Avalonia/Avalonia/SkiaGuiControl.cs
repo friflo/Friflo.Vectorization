@@ -47,6 +47,9 @@ public sealed class SkiaGuiControl : Control, IDisposable
         localHost = new LocalHost {
             RuntimeEventHandler = new AvaloniaEventHandler()
         };
+        localHost.SetClientActions(new AvaloniaClientAction(this));
+        inputMouse  = new AvaloniaInputMouse(this, localHost);
+        inputKeys   = new AvaloniaInputKeys(this, localHost);
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -60,11 +63,6 @@ public sealed class SkiaGuiControl : Control, IDisposable
             skiaBatch = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
         }
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
-        
-        inputMouse  = new AvaloniaInputMouse(this, localHost);
-        inputKeys   = new AvaloniaInputKeys(this, localHost);
-
-        localHost.SetClientActions(new AvaloniaClientAction(this));
     }
     
     internal void InvalidateGui() {

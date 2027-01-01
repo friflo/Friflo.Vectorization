@@ -28,6 +28,7 @@ public class RaylibWindow : IDisposable
         Rl.SetConfigFlags(ConfigFlags.ResizableWindow);
         Rl.SetTraceLogLevel(TraceLogLevel.None);
         Rl.InitWindow(width, height, $"{title} - {Rlgl.GetVersion()}");
+        localHost.SetClientActions(new RaylibClientAction());
     }
     
     private void SetWindowIcon()
@@ -43,7 +44,6 @@ public class RaylibWindow : IDisposable
         guiBackend  = new RaylibGuiBackend(new DefaultGuiAssets());
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-        localHost.SetClientActions(new RaylibClientAction());
         SetWindowIcon();
 
         while (!Rl.WindowShouldClose())

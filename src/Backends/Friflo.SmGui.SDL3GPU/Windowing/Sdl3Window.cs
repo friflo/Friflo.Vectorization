@@ -105,6 +105,7 @@ public class Sdl3Window
         }
         window = SDL.CreateWindow(initOptions.title, initOptions.width, initOptions.height, windowFlags);
         if (window == IntPtr.Zero) throw new Exception($"Failed to create window: {SDL.GetError()}");
+        localHost.SetClientActions(new Sdl3ClientAction(window));
     }
     
     /// <summary> Init SDL3 and create window </summary>
@@ -156,9 +157,7 @@ public class Sdl3Window
         SetWindowSize();
 
         // --- setup SmGui (optional)
-
         if (guiBackend != null) {
-            localHost.SetClientActions(new Sdl3ClientAction(window));
             input = new Sdl3GpuInput();
             sdlCursor   = new Sdl3Cursor();
         }

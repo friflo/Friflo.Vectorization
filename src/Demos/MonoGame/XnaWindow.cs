@@ -19,13 +19,12 @@ public class XnaWindow : Game
     private             MonoGameGuiBackend?     guiBackend;
     private             MonoGameBatch?          batch;
     private readonly    CreateGuiApp            createGuiApp;
-    private readonly    GraphicsDeviceManager   graphics;
 
     public XnaWindow(string title, int width, int height, CreateGuiApp createGuiApp)
     {
         this.createGuiApp = createGuiApp;
         
-        graphics = new GraphicsDeviceManager(this);
+        var graphics = new GraphicsDeviceManager(this);
         IsMouseVisible = true;
         
         graphics.PreferredBackBufferWidth   = width;
@@ -38,6 +37,7 @@ public class XnaWindow : Game
         
         Window.AllowUserResizing    = true;
         Window.Title                = $"{title} - {PlatformInfo.GraphicsBackend}";
+        localHost.SetClientActions(new MonoGameClientAction(this, graphics));
     }
 
     protected override void Initialize()
@@ -45,7 +45,6 @@ public class XnaWindow : Game
         guiBackend  = new MonoGameGuiBackend(GraphicsDevice, new DefaultGuiAssets());
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-        localHost.SetClientActions(new MonoGameClientAction(this, graphics));
         base.Initialize();
     }
 

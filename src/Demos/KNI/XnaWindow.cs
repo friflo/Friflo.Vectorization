@@ -19,13 +19,12 @@ public class XnaWindow : Game
     private             KniGuiBackend?          guiBackend;
     private             KniBatch?               batch;
     private readonly    CreateGuiApp            createGuiApp;
-    private readonly    GraphicsDeviceManager   graphics;
 
     public XnaWindow(string title, int width, int height, CreateGuiApp createGuiApp)
     {
         this.createGuiApp = createGuiApp;
         
-        graphics = new GraphicsDeviceManager(this);
+        var graphics = new GraphicsDeviceManager(this);
         IsMouseVisible = true;
         
         graphics.PreferredBackBufferWidth   = width;
@@ -39,6 +38,7 @@ public class XnaWindow : Game
         
         Window.AllowUserResizing    = true;
         Window.Title                = title;
+        localHost.SetClientActions(new KniClientAction(this, graphics));
     }
 
     protected override void Initialize()
@@ -47,7 +47,6 @@ public class XnaWindow : Game
         guiBackend  = new KniGuiBackend(GraphicsDevice, new DefaultGuiAssets());
         app         = createGuiApp(new GuiContext(guiBackend, localHost));
         batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-        localHost.SetClientActions(new KniClientAction(this, graphics));
         base.Initialize();
     }
     

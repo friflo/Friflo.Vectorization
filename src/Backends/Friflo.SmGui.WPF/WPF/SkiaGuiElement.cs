@@ -36,6 +36,7 @@ public sealed class SkiaGuiElement : SKGLElement
         localHost = new LocalHost {
             RuntimeEventHandler = new WpfEventHandler()
         };
+        localHost.SetClientActions(new WpfClientAction(this));
     }
     
     private void OnLoaded(object sender, RoutedEventArgs e) { }
@@ -53,7 +54,6 @@ public sealed class SkiaGuiElement : SKGLElement
         inputKeys   = new WpfInputKeys(this, localHost);
         inputMouse  = new WpfInputMouse(this, localHost);
         app.SessionLoop.LocalViewInvalidated += InvalidateGui;
-        localHost.SetClientActions(new WpfClientAction(this));
     }
 
     internal void OnIdle()
