@@ -42,6 +42,10 @@ public sealed class SkiaGuiControl : SKCanvasElement
         localHost    = new LocalHost {
             RuntimeEventHandler = new UnoEventHandler(this)
         };
+        localHost.LocalViewInvalidated += InvalidateGui;
+        localHost.SetClientActions(new UnoClientAction());
+        inputKeys  = new UnoInputKeys(this, localHost);
+        inputMouse = new UnoInputMouse(this, localHost);
     }
     
     public void CreateGuiApp(CreateGuiApp createGuiApp, IGuiAssets assets)
@@ -52,11 +56,6 @@ public sealed class SkiaGuiControl : SKCanvasElement
         guiBackend = new SkiaSharpGuiBackend(assets);
         app        = createGuiApp(new GuiContext(guiBackend, localHost));
         batch      = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
-        app.SessionLoop.LocalViewInvalidated += InvalidateGui;
-        
-        localHost.SetClientActions(new UnoClientAction());
-        inputKeys  = new UnoInputKeys(this, localHost);
-        inputMouse = new UnoInputMouse(this, localHost);
 
         InvalidateGui();
     }
