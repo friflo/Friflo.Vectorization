@@ -15,35 +15,27 @@ namespace Raylib;
 /// </summary>
 public class RaylibWindow : IDisposable
 {
-    private             SmGuiApp?           app;
-    private readonly    LocalHost           localHost = new();
-    private readonly    RaylibInput         input     = new();
-    private             RaylibGuiBackend?   guiBackend;
-    private             RaylibBatch?        batch;
-    private readonly    CreateGuiApp        createGuiApp;
+    private readonly RaylibGui gui;
 
     public RaylibWindow(string title, int width, int height, CreateGuiApp createGuiApp)
     {
-        this.createGuiApp = createGuiApp;
         Rl.SetConfigFlags(ConfigFlags.ResizableWindow);
         Rl.SetTraceLogLevel(TraceLogLevel.None);
         Rl.InitWindow(width, height, $"{title} - {Rlgl.GetVersion()}");
-        localHost.ClientAction = new RaylibClientAction();
+        gui = new RaylibGui(createGuiApp) { ClientAction = new RaylibClientAction() }; 
     }
     
     private void SetWindowIcon()
     {
         using var stream  = typeof(RaylibGuiBackend).Assembly.GetManifestResourceStream("Friflo.SmGui.Raylib.Assets.raylib-cs.png")!;
-        var texture = guiBackend!.LoadTexture(stream, "raylib-cs").AsGpuTexture();
-        var image = Rl.LoadImageFromTexture(texture.Texture2D);
+        var texture = gui.Backend?.LoadTexture(stream, "raylib-cs").AsGpuTexture();
+        var image = Rl.LoadImageFromTexture(texture!.Texture2D);
         Rl.SetWindowIcon(image);
     }
 
     public void Run()
     {
-        guiBackend  = new RaylibGuiBackend(new DefaultGuiAssets());
-        app         = createGuiApp(new GuiContext(guiBackend, localHost));
-        batch       = guiBackend.CreateBatch(localHost, SmBatch.DefaultVertexCount);
+        gui.Initialize(new DefaultGuiAssets());
         SetWindowIcon();
 
         while (!Rl.WindowShouldClose())
@@ -54,21 +46,13 @@ public class RaylibWindow : IDisposable
 
     private void Draw()
     {
-        using var stats = new FrameStatsScope(batch);
         Rl.BeginDrawing();
-        var color = app?.ClearValue ?? 0xBA64D2ff; // 0xACACACFF / 0xE4B9F1FF
+        var color = gui.App?.ClearValue ?? 0xBA64D2ff; // 0xACACACFF / 0xE4B9F1FF
         Rl.ClearBackground(color.AsRaylibColor());
-
+        
         var width   = Rl.GetScreenWidth();
         var height  = Rl.GetScreenHeight();
-        input.UpdateInput(localHost);
-        localHost.NewFrame();
-        app?.RenderApp(batch!, width, height);
-        if (!Rl.IsWindowReady()) {
-            return;
-        }
-        batch?.DrawCommandList(0, 0, width, height);
-        input.SetMouseCursor(localHost);
+        gui.Draw(width, height);
         
         Rl.EndDrawing();
     }
@@ -78,11 +62,6 @@ public class RaylibWindow : IDisposable
         if (Rl.IsWindowReady()) {
             Rl.CloseWindow();
         }
-        app?.Shutdown();
-        app = null;
-        batch?.Dispose();
-        batch = null;
-        guiBackend?.Dispose();
-        guiBackend = null;
+        gui.Dispose();
     }
 }
