@@ -9,6 +9,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
+// ReSharper disable RedundantArgumentDefaultValue
 // ReSharper disable ConvertConstructorToMemberInitializers
 // ReSharper disable Unity.PerformanceCriticalCodeInvocation
 // ReSharper disable MergeIntoPattern
@@ -101,7 +102,7 @@ public sealed partial class SmGuiHost : MonoBehaviour,
     {
         app         = value;
         appAssigned = true;
-        LocalHost?.SetClientActions(new UnityClientAction(this));
+        LocalHost.ClientAction = new UnityClientAction(this);
         var config = value?.SessionLoop.Config;
         if (config == null || !Application.isPlaying) {
             return;
@@ -206,9 +207,6 @@ public sealed partial class SmGuiHost : MonoBehaviour,
             return;
         }
         var host = LocalHost;
-        if (host == null) {
-            return;
-        }
         if (app == null && !appAssigned) {
             app = new DefaultGuiApp(new GuiContext(Backend, host));
         }
