@@ -25,16 +25,20 @@ internal sealed class LocalSession : SmSession
 
 internal sealed class LocalClient : SmClient
 {
-    internal event Action? LocalViewInvalidated;
+    private readonly LocalHost? localHost;
     
-    public LocalClient(SmSessionLoop loop) : base(loop) { }
+    public LocalClient(SmSessionLoop loop)
+        : base(loop)
+    {
+        localHost = loop.localHost;
+    }
 
     public override UiType UiType => UiType.NativeGui;
     
     protected internal override ValueTask<int>  SendAsync(SmSendMessage message, CancellationToken cancellationToken) => default;
     
     protected internal override int Send(SmSendMessage message) {
-        LocalViewInvalidated?.Invoke();
+        localHost?.InvalidateLocalView();
         return 0;
     }
 

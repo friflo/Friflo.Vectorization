@@ -69,8 +69,6 @@ public sealed partial class SmSessionLoop : IDisposable
     public              int                     SessionCount        => sessions.Count;
     public   event      SessionsChanged?        SessionsChanged;
     public              AppTimer                AppTimer            => appTimer;
-    public   event      Action?                 LocalViewInvalidated { add    => localClient?.LocalViewInvalidated += value;
-                                                                       remove => localClient?.LocalViewInvalidated -= value; }    
     
     public   required   ViewFactory             ViewFactory         { get   => viewFactory ?? throw new ObjectDisposedException(nameof(ViewFactory));
                                                                       init  => viewFactory = value; }
@@ -96,8 +94,7 @@ public sealed partial class SmSessionLoop : IDisposable
     internal readonly   AppTimer                                    appTimer;           // shared among all sessions
     internal readonly   SmGuiBackend                                localBackend;
     private             ViewSession?                                localSession;
-    private             LocalClient?                                localClient;
-    private  readonly   LocalHost?                                  localHost;
+    internal readonly   LocalHost?                                  localHost;
 #endregion
     
     public SmSessionLoop(SmGuiBackend localBackend, LocalHost? localHost = null, LoopOptions? options = null)
@@ -139,7 +136,6 @@ public sealed partial class SmSessionLoop : IDisposable
             return;
         }
         localSession = null;
-        localClient  = null;
         viewFactory  = null;
         
         config.RemoveSessionLoop();
@@ -218,7 +214,6 @@ public sealed partial class SmSessionLoop : IDisposable
         var session         = new LocalSession(client, localHost, keys);
         var viewSession     = new ViewSession(this, session, client, localBackend, sessionTimer);
         session.viewSession = viewSession;
-        localClient         = client;
         localSession        = viewSession;
         
         AddSession(client.SessionId, session);
