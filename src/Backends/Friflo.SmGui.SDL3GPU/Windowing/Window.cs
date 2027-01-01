@@ -16,7 +16,6 @@ internal struct InitOptions {
     public  string          title;
     public  int             width;
     public  int             height;
-    public  CreateGuiApp?   createGuiApp;
     public  IGuiAssets      assets;
 }
 
@@ -35,7 +34,7 @@ public class Sdl3GpuWindow
 
     public Sdl3GpuWindow(string title, int width, int height, CreateGuiApp createGuiApp, IGuiAssets assets)
     {
-        initOptions = new InitOptions{ title = title, width = width, height = height, createGuiApp = createGuiApp, assets = assets };
+        initOptions = new InitOptions{ title = title, width = width, height = height, assets = assets };
         gui = new Sdl3GpuGui(createGuiApp);
     }
     
@@ -95,11 +94,11 @@ public class Sdl3GpuWindow
     {
         CreateWindow();
 
-        OnSystemThemeChanged();
+        SetDefaultWindowIcon();
 
         SDL.ShowWindow(window);
         
-        CreateSdl3Host();
+        CreateGpuDevice();
         
         var driver = SDL.GetGPUDeviceDriver(device);
         SDL.SetWindowTitle(window, $"{initOptions.title} - {driver}");
@@ -107,7 +106,7 @@ public class Sdl3GpuWindow
         return SDL.AppResult.Continue;
     }
     
-    private void CreateSdl3Host()
+    private void CreateGpuDevice()
     {
         // Create GPU device for the compiled SPIR-V shaders
         var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
@@ -135,9 +134,6 @@ public class Sdl3GpuWindow
         gui.Initialize(device, swapchainFormat, initOptions.assets);
         SetWindowSize();
     }
-    
-    
-    private void OnSystemThemeChanged() => SetDefaultWindowIcon();
     
     private void SetDefaultWindowIcon()
     {
@@ -212,9 +208,6 @@ public class Sdl3GpuWindow
             case SDL.EventType.WindowExposed:
             case SDL.EventType.WindowPixelSizeChanged:
                 SetWindowSize();
-                break;
-            case SDL.EventType.SystemThemeChanged:
-                OnSystemThemeChanged();
                 break;
             default:
                 if (ev.Type == Sdl3EventHandler.NotifyEventReadyType) {
