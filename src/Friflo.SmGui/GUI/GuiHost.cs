@@ -105,7 +105,8 @@ public sealed class LocalHost : GuiHost
     public          SmRuntime               Runtime             { get; init; } = new();
     public          SmRuntimeEventHandler?  RuntimeEventHandler { get; init; }
     public event    Action?                 LocalViewInvalidated;
-    
+    public          ClientAction            ClientAction        { get => clientAction; set => SetClientActions(value); }
+
     public LocalHost() { }
 
     public new void NewFrame()                                              => base.NewFrame();
@@ -114,7 +115,7 @@ public sealed class LocalHost : GuiHost
     public     void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
     public     void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
     
-    public new void SetClientActions(ClientAction clientAction)             => base.SetClientActions(clientAction);
+
     
     internal void InvalidateLocalView() {
         LocalViewInvalidated?.Invoke();

@@ -57,7 +57,7 @@ class OpenTkWindow : GameWindow
         : base(gwSettings, nwSettings)
     {
         this.createGuiApp = createGuiApp;
-        localHost.SetClientActions(new OpenTkClientAction(this));
+        localHost.ClientAction = new OpenTkClientAction(this);
     }
 
     protected override void OnLoad()

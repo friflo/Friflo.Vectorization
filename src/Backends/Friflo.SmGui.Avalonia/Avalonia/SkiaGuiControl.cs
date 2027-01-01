@@ -47,7 +47,7 @@ public sealed class SkiaGuiControl : Control, IDisposable
         localHost = new LocalHost {
             RuntimeEventHandler = new AvaloniaEventHandler()
         };
-        localHost.SetClientActions(new AvaloniaClientAction(this));
+        localHost.ClientAction = new AvaloniaClientAction(this);
         localHost.LocalViewInvalidated += InvalidateGui;
         inputMouse  = new AvaloniaInputMouse(this, localHost);
         inputKeys   = new AvaloniaInputKeys(this, localHost);

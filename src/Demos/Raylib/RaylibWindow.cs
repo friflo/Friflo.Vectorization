@@ -28,7 +28,7 @@ public class RaylibWindow : IDisposable
         Rl.SetConfigFlags(ConfigFlags.ResizableWindow);
         Rl.SetTraceLogLevel(TraceLogLevel.None);
         Rl.InitWindow(width, height, $"{title} - {Rlgl.GetVersion()}");
-        localHost.SetClientActions(new RaylibClientAction());
+        localHost.ClientAction = new RaylibClientAction();
     }
     
     private void SetWindowIcon()

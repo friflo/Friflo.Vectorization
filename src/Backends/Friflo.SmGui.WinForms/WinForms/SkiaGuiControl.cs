@@ -34,7 +34,7 @@ public class SkiaGuiControl : SKGLControl
         localHost = new LocalHost {
             RuntimeEventHandler = new WinFormsEventHandler(this)
         };
-        localHost.SetClientActions(new WinFormsClientAction(this));
+        localHost.ClientAction = new WinFormsClientAction(this);
         localHost.LocalViewInvalidated += InvalidateGui;
         inputKeys   = new WinFormsInputKeys(this, localHost);
         inputMouse  = new WinFormsInputMouse(this, localHost);

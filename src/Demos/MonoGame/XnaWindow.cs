@@ -37,7 +37,7 @@ public class XnaWindow : Game
         
         Window.AllowUserResizing    = true;
         Window.Title                = $"{title} - {PlatformInfo.GraphicsBackend}";
-        localHost.SetClientActions(new MonoGameClientAction(this, graphics));
+        localHost.ClientAction = new MonoGameClientAction(this, graphics);
     }
 
     protected override void Initialize()

@@ -22,7 +22,7 @@ public enum SmDisplayMode
 /// </summary>
 /// <remarks>
 /// For a native application - e.g. based on SDL - you may create a custom implementation
-/// and use it with <see cref="LocalHost.SetClientActions"/>.
+/// and assign it to <see cref="LocalHost.ClientAction"/>.
 /// </remarks>
 public abstract class ClientAction
 {
