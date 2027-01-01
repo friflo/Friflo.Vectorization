@@ -45,7 +45,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
             RuntimeEventHandler = new WinUiEventHandler(this)
         };
         localHost.LocalViewInvalidated += () => InvalidateGui(true);
-        localHost.SetClientActions(new WinUiClientAction());
+        localHost.ClientAction = new WinUiClientAction();
         inputKeys  = new WinUiInputKeys(this, localHost);
         inputMouse = new WinUiInputMouse(this, localHost);
     }

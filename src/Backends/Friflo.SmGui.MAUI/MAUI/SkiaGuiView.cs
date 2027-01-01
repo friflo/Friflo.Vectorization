@@ -37,7 +37,7 @@ public sealed class SkiaGuiView : ContentView
             RuntimeEventHandler = new MauiEventHandler()
         };
         localHost.LocalViewInvalidated += () => InvalidateGui(true); // made problems on 60 Hz animation, so added throttling
-        localHost.SetClientActions(new MauiClientAction(this));
+        localHost.ClientAction = new MauiClientAction(this);
         MauiInput.AttachPointerGestures(this, localHost);
     }
     

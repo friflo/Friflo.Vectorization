@@ -43,7 +43,7 @@ public sealed class SkiaGuiControl : SKCanvasElement
             RuntimeEventHandler = new UnoEventHandler(this)
         };
         localHost.LocalViewInvalidated += InvalidateGui;
-        localHost.SetClientActions(new UnoClientAction());
+        localHost.ClientAction = new UnoClientAction();
         inputKeys  = new UnoInputKeys(this, localHost);
         inputMouse = new UnoInputMouse(this, localHost);
     }

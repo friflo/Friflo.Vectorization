@@ -42,7 +42,7 @@ public partial class SmGuiControl : Control
     public SmGuiControl() {
         inputMouse = new GodotInputMouse(this);
         localHost = new LocalHost();
-        localHost.SetClientActions(new GodotClientAction(this));
+        localHost.ClientAction = new GodotClientAction(this);
     }
     
     private static GodotGuiBackend CreateDefaultBackend()
