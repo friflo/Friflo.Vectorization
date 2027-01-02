@@ -81,7 +81,7 @@ public partial class SmSessionLoop
                 case LoopEventType.WebsocketInput:
                     session.ProcessInput(evt.Payload.Span);
                     if (isQueueEmpty) {
-                        var sendBuffer = session.ProcessUI(resources);
+                        var sendBuffer = session.ProcessUI(AssetResources);
                         if (!sendBuffer.IsEmpty) {
                             client.Send(sendBuffer);  // MUST not block. No backpressure
                         }
@@ -97,13 +97,13 @@ public partial class SmSessionLoop
                     var payloadSpan = evt.Payload.Span;
                     session.ProcessInput(payloadSpan);
                     if (isQueueEmpty) {
-                        var sendBuffer  = session.ProcessUI(resources);
+                        var sendBuffer  = session.ProcessUI(AssetResources);
                         client.Send(sendBuffer);  // MUST not block. No backpressure
                     }
                     break;
                 case LoopEventType.RenderView:
                     if (isQueueEmpty) {
-                        var sendBuffer = session.ProcessUI(resources);
+                        var sendBuffer = session.ProcessUI(AssetResources);
                         client.Send(sendBuffer);  // MUST not block. No backpressure
                     }
                     break;
@@ -137,7 +137,7 @@ public partial class SmSessionLoop
                     client.Send(new SmSendMessage(initialMessage));  // MUST not block. No backpressure
                     
                     newSession.ProcessInput(initPayload.Span);
-                    var sendBuffer = newSession.ProcessUI(resources);
+                    var sendBuffer = newSession.ProcessUI(AssetResources);
                     
                     client.Send(sendBuffer);  // MUST not block. No backpressure
                     break;

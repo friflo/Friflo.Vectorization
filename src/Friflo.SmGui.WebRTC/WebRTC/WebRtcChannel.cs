@@ -52,7 +52,7 @@ internal sealed class WebRtcChannel
         var assetName = path.Substring(AssetResources.AssetsPath.Length + "/".Length);
         
         var loop = signalingClient.GetSessionLoop();
-        if (loop != null && loop.resources.TryGetImageResource(assetName, out var image)) {
+        if (loop != null && loop.AssetResources.TryGetImageResource(assetName, out var image)) {
             var body = image.GetAsPng();
             SendResponse(apiRequest.requestId, 200, "image/png", body);
             return;

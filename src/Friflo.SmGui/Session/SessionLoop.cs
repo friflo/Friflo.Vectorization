@@ -8,6 +8,7 @@ using Friflo.SmGui.Headless;
 using Friflo.SmGui.TUI;
 using Friflo.SmGui.TUI.Session;
 
+// ReSharper disable InconsistentNaming
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable InlineTemporaryVariable
@@ -64,7 +65,7 @@ public delegate void SessionsChanged(SessionsChangedArgs args);
 /// </remarks>
 public sealed partial class SmSessionLoop
 {
-    public   readonly   AssetResources          resources;
+    public   readonly   AssetResources          AssetResources;
     public              IAppConfig              Config              => config;
     public              int                     SessionCount        => sessions.Count;
     public   event      SessionsChanged?        SessionsChanged;
@@ -105,7 +106,7 @@ public sealed partial class SmSessionLoop
         } else {
             cpuBackend     = cpu;  // TAG_CPU
         }
-        resources           = new AssetResources(cpuBackend);
+        AssetResources      = new AssetResources(cpuBackend);
         eventQueue          = new SmEventQueue(this);
         
         tuiShared           = new TuiSessionShared();
@@ -240,7 +241,7 @@ public sealed partial class SmSessionLoop
         session.client.eventQueue = null;
         var batch = session.Batch;
         batch.Reset();
-        resources.RemoveSessionResources(session.keys.guid);
+        AssetResources.RemoveSessionResources(session.keys.guid);
         session.viewSession?.Reset();
         session.viewSession = null;
         

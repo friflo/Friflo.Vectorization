@@ -124,7 +124,7 @@ public sealed class WebClientRegistry : ClientRegistry
             
             var response = context.Response;
 
-            if (SessionLoop != null && SessionLoop.resources.TryGetImageResource(fileName, out var image))
+            if (SessionLoop != null && SessionLoop.AssetResources.TryGetImageResource(fileName, out var image))
             {
                 if (context.Request.Headers.IfNoneMatch == image.Etag) {
                     response.StatusCode = StatusCodes.Status304NotModified;
