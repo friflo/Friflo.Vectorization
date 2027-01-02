@@ -171,7 +171,7 @@ public sealed class UnityBatch : SmBatch
         return created;
     }
 
-    public override void Dispose()
+    protected override void Dispose()
     {
         propertyBlockCache.Clear();
 
