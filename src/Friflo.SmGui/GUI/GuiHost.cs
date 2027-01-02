@@ -125,6 +125,6 @@ public sealed class LocalHost : GuiHost
     {
         Shutdown();
         app?.Shutdown();
-        batch?.Dispose();
+        batch?.Shutdown();
     }
 }

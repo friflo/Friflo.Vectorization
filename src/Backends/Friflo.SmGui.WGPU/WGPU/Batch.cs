@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Ullrich Praetz - https://github.com/friflo. All rights reserved.
 // See LICENSE file in the project root for full license information.
 
+using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Friflo.GPU;
@@ -12,7 +13,7 @@ using Shaders.Imdraw;
 // ReSharper disable CheckNamespace
 namespace Friflo.SmGui.WGPU;
 
-public sealed partial class WgpuBatch : SmBatch
+public sealed partial class WgpuBatch : SmBatch, IDisposable
 {
     private  readonly   GpuSampler      samplerLinear;      // the default sampler
     private  readonly   GpuSampler      samplerNearest; 
@@ -25,6 +26,10 @@ public sealed partial class WgpuBatch : SmBatch
         
         samplerLinear   = backend.samplerLinear;
         samplerNearest  = backend.samplerNearest;
+    }
+    
+    public void Dispose() {
+        Shutdown();
     }
 
     protected override void InitBatch() { }

@@ -214,7 +214,7 @@ public sealed class GodotBatch : SmBatch
         targetHeight = 0;
     }
 
-    protected override void Dispose()
+    protected override void Shutdown()
     {
         /* foreach (var cachedRid in uniformSetCache.Values) {
             if (cachedRid.IsValid) {
@@ -227,6 +227,6 @@ public sealed class GodotBatch : SmBatch
         outputTexture?.Dispose();
         outputTexture = null;
         
-        base.Dispose();
+        base.Shutdown();
     }
 }

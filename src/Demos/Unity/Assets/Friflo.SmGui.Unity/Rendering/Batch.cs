@@ -171,10 +171,10 @@ public sealed class UnityBatch : SmBatch
         return created;
     }
 
-    protected override void Dispose()
+    protected override void Shutdown()
     {
         propertyBlockCache.Clear();
 
-        base.Dispose();
+        base.Shutdown();
     }
 }

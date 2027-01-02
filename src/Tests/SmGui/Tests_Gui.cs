@@ -105,7 +105,7 @@ public static class Tests_Gui
         using var context   = device.BeginContext();
         using var guiBackend= new WgpuGuiBackend(device, new DefaultGuiAssets());
         var host            = new LocalHost();
-        var batch           = guiBackend.CreateBatch(host, TextureFormat.RGBA8Unorm, SmBatch.DefaultVertexCount);
+        using var batch     = guiBackend.CreateBatch(host, TextureFormat.RGBA8Unorm, SmBatch.DefaultVertexCount);
         using var target    = context.BeginRenderTarget(renderTargetView, "Texture-Encoder"u8);
         
         host.NewFrame(); // not necessary
@@ -130,6 +130,5 @@ public static class Tests_Gui
             var writer = new ImageWriter();
             writer.WritePng(targetMemory, width, height, ColorComponents.RedGreenBlueAlpha, stream);
         }
-        host.Shutdown(null, batch);
     }
 }

@@ -32,7 +32,7 @@ public sealed class SkiaSharpBatch : SmBatch
         paint = new SKPaint { IsAntialias = false };
     }
     
-    protected override void Dispose()
+    protected override void Shutdown()
     {
         if (isDisposed) {
             return;
@@ -43,7 +43,7 @@ public sealed class SkiaSharpBatch : SmBatch
         }
         bitmapShader.Clear();
         paint.Dispose();
-        base.Dispose();
+        base.Shutdown();
     }
 
     protected override void InitBatch() { }

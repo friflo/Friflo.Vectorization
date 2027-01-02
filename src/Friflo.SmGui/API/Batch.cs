@@ -229,7 +229,7 @@ public abstract partial class SmBatch
 #region public
     protected internal abstract void InitBatch();
     
-    protected internal virtual void Dispose()
+    protected internal virtual void Shutdown()
     {
         guiBackend = null;
         gpuVertexBuffer.Dispose();
