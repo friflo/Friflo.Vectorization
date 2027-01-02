@@ -11,7 +11,7 @@ public sealed class BasicGuiApp : SmGuiApp
 
     public BasicGuiApp(GuiContext cx) : base(cx)
     {
-        resources   = new DemoResources(cx.backend);
+        resources   = new DemoResources(cx.Backend);
         // assign view factory for remote sessions
         ViewFactory = session => new BasicGuiView(this, session);
         localView   = new BasicGuiView(this, CreateLocalSession());

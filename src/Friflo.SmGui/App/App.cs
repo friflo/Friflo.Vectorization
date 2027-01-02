@@ -40,7 +40,7 @@ public abstract class SmGuiApp
     
     protected SmGuiApp(GuiContext cx)
     {
-        SessionLoop = new SmSessionLoop(cx.backend, cx.localHost, cx.LoopOptions) {
+        SessionLoop = new SmSessionLoop(cx.Backend, cx.localHost, cx.LoopOptions) {
             ViewFactory = ViewFactory
         };
     }
@@ -87,13 +87,13 @@ public delegate SmGuiApp CreateGuiApp(GuiContext cx);
 /// </summary>
 public readonly struct GuiContext
 {
-    public   readonly   SmGuiBackend    backend;
+    public   readonly   SmGuiBackend    Backend;
     public              LoopOptions?    LoopOptions { get; init; }
     
     internal readonly   LocalHost       localHost;
     
     public GuiContext(SmGuiBackend backend, LocalHost localHost) {
-        this.backend    = backend;
+        this.Backend    = backend;
         this.localHost  = localHost;
     }
 }

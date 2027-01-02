@@ -10,7 +10,7 @@ public sealed class BasicDrawApp : SmGuiApp
     
     public BasicDrawApp(GuiContext cx) : base(cx)
     {
-        resources = new DemoResources(cx.backend);
+        resources = new DemoResources(cx.Backend);
         // assign view factory for remote sessions
         ViewFactory = session => new BasicDrawView(resources, session);
         localView = new BasicDrawView(resources, CreateLocalSession());
