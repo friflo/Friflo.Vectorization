@@ -23,7 +23,8 @@ public interface IWgpuRenderer
     
     // --- SmGui setup
     public void             CreateBatch(SmGuiApp app, GuiHost guiHost, TextureFormat swapChainFormat) { }
-    public SmGuiBackend?    GuiBackend      => null;
+    public SmGuiBackend?    GuiBackend  => null;
+    public SmBatch?         Batch       => null;
 }
 
 

@@ -262,7 +262,7 @@ public class Sdl3Window
     
     protected virtual void OnQuit()
     {
-        localHost.Shutdown(app);
+        localHost.Shutdown(app, renderer?.Batch);
         
         guiBackend?.Dispose();
         guiBackend = null;

@@ -55,7 +55,7 @@ namespace Friflo.SmGui;
 ///     └───────────────────────────────────┴─────────────────────────────────────────┘
 /// </code>
 /// </remarks>
-public abstract partial class SmBatch : IDisposable
+public abstract partial class SmBatch
 {
 #region public
     public              ReadOnlySpan<DrawCommand>   DrawList        => new(drawList, 0, drawCommands.Count);
@@ -229,7 +229,7 @@ public abstract partial class SmBatch : IDisposable
 #region public
     protected internal abstract void InitBatch();
     
-    public virtual void Dispose()
+    protected internal virtual void Dispose()
     {
         guiBackend = null;
         gpuVertexBuffer.Dispose();

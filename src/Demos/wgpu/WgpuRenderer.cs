@@ -12,6 +12,7 @@ namespace Friflo.WGPU;
 public sealed class WgpuRenderer : IWgpuRenderer
 {
     public              SmGuiBackend            GuiBackend  => wgpuBackend;
+    public              SmBatch?                Batch       => batch;
     private             SmGuiApp?               app;
     
     private readonly    WgpuGuiBackend          wgpuBackend;
@@ -19,9 +20,8 @@ public sealed class WgpuRenderer : IWgpuRenderer
     private readonly    GpuRenderPassDescriptor renderPassDescriptor    = new () { colorAttachments = [ default ] };
     
 
-    public void OnShutdown()
-    {
-        batch?.Dispose();
+    public void OnShutdown() {
+        batch = null;
     }
     
     public WgpuRenderer(WgpuHost wgpuHost)

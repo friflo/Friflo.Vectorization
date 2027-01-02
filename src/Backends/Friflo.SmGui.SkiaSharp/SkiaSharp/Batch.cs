@@ -32,7 +32,7 @@ public sealed class SkiaSharpBatch : SmBatch
         paint = new SKPaint { IsAntialias = false };
     }
     
-    public override void Dispose()
+    protected override void Dispose()
     {
         if (isDisposed) {
             return;

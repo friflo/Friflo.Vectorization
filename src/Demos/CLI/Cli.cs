@@ -34,7 +34,7 @@ public class Cli
     
     public void Shutdown()
     {
-        localHost.Shutdown(app);
+        localHost.Shutdown(app, null);
         guiBackend.Dispose();
     }
 

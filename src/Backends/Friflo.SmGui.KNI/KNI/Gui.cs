@@ -53,9 +53,8 @@ public sealed class KniGui
 
     public void Dispose()
     {
-        localHost.Shutdown(App);
+        localHost.Shutdown(App, batch);
         App = null;
-        batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();
         guiBackend = null;

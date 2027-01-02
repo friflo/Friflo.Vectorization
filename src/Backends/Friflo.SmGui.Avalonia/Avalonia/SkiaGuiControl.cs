@@ -129,9 +129,8 @@ public sealed class SkiaGuiControl : Control, IDisposable
     
     public void Dispose()
     {
-        localHost.Shutdown(app);
+        localHost.Shutdown(app, skiaBatch);
         app = null;
-        skiaBatch?.Dispose();
         skiaBatch = null;
         guiBackend?.Dispose();
         guiBackend = null;
