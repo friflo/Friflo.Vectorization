@@ -38,14 +38,14 @@ public sealed class KniGuiBackend : SmGuiBackend
         }
     }
     
-    public override void Dispose()
+    protected override void Shutdown()
     {
         foreach (var blendState in blendStates) {
             blendState.Dispose();
         }
         samplerLinear.Dispose();
         samplerNearest.Dispose();
-        base.Dispose();
+        base.Shutdown();
     }
     
     public KniBatch CreateBatch(GuiHost host, int maxVertices) {

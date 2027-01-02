@@ -53,10 +53,9 @@ public sealed class MonoGameGui
 
     public void Dispose()
     {
-        localHost.Shutdown(App, batch);
+        localHost.Shutdown(App, batch, guiBackend);
         App = null;
         batch = null;
-        guiBackend?.Dispose();
         guiBackend = null;
     }
 }

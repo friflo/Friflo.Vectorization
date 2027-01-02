@@ -56,10 +56,9 @@ public sealed class Sdl3GpuGui
 
     public void Dispose()
     {
-        localHost.Shutdown(App, batch);
+        localHost.Shutdown(App, batch, guiBackend);
         App = null;
         batch = null;
-        guiBackend?.Dispose();
         guiBackend = null;
         input.Dispose();
         sdlCursor.Shutdown();

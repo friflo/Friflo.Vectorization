@@ -13,7 +13,7 @@ using Friflo.WGPU;
 // ReSharper disable once CheckNamespace
 namespace Friflo.SmGui.WGPU;
 
-public sealed class WgpuGuiBackend : SmGuiBackend
+public sealed class WgpuGuiBackend : SmGuiBackend, IDisposable
 {
     private  readonly   GpuDevice       device;
     internal readonly   GpuSampler      samplerLinear;
@@ -24,9 +24,13 @@ public sealed class WgpuGuiBackend : SmGuiBackend
         samplerLinear   = device.CreateSampler(new GpuSamplerDescriptor { label = "Linear Sampler",  magFilter = FilterMode.Linear,  minFilter = FilterMode.Linear  });
         samplerNearest  = device.CreateSampler(new GpuSamplerDescriptor { label = "Nearest Sampler", magFilter = FilterMode.Nearest, minFilter = FilterMode.Nearest });
     }
-    
-    public override void Dispose() {
-        base.Dispose();
+
+    public void Dispose() {
+        Shutdown();
+    }
+
+    protected override void Shutdown() {
+        base.Shutdown();
         samplerLinear.Dispose();
         samplerNearest.Dispose();
     }

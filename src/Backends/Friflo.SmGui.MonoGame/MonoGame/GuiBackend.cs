@@ -39,14 +39,14 @@ public sealed class MonoGameGuiBackend : SmGuiBackend
         }
     }
 
-    public override void Dispose()
+    protected override void Shutdown()
     {
         foreach (var blendState in blendStates) {
             blendState.Dispose();
         }
         samplerLinear.Dispose();
         samplerNearest.Dispose();
-        base.Dispose();
+        base.Shutdown();
     }
 
     public MonoGameBatch CreateBatch(GuiHost host, int maxVertices) {

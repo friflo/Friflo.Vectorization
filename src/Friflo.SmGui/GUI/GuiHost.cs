@@ -121,10 +121,11 @@ public sealed class LocalHost : GuiHost
         LocalViewInvalidated?.Invoke();
     }
     
-    public void Shutdown(SmGuiApp? app, SmBatch? batch)
+    public void Shutdown(SmGuiApp? app, SmBatch? batch, SmGuiBackend? backend)
     {
         Shutdown();
         app?.Shutdown();
         batch?.Shutdown();
+        backend?.Shutdown();
     }
 }

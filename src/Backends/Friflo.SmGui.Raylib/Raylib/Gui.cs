@@ -52,10 +52,9 @@ public sealed class RaylibGui
 
     public void Dispose()
     {
-        localHost.Shutdown(App, batch);
+        localHost.Shutdown(App, batch, guiBackend);
         App = null;
         batch = null;
-        guiBackend?.Dispose();
         guiBackend = null;
     }
 }

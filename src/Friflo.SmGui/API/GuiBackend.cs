@@ -45,7 +45,7 @@ public enum SmTextureUsage
 /// Backends are implemented by backend packages (e.g. Unity, Godot, MonoGame, OpenTK, Raylib, KNI, Skia, wgpu, Avalonia, MAUI, etc).<br/>
 /// <see cref="SmGuiApp"/>s receive a backend via <see cref="GuiContext"/> and use it to create textures or fonts.
 /// </remarks>
-public abstract class SmGuiBackend : IDisposable
+public abstract class SmGuiBackend
 {
     private             SmFont?     defaultFont;
     protected readonly  IGuiAssets  assets;
@@ -71,7 +71,7 @@ public abstract class SmGuiBackend : IDisposable
         batch.guiState.SetDefaultStyle(batch);
     }
     
-    public virtual void Dispose()
+    protected internal virtual void Shutdown()
     {
         defaultFont?.DisposeInternal();
     }

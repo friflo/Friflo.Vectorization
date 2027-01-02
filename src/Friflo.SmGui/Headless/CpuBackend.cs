@@ -33,8 +33,8 @@ public sealed class CpuBackend : SmGuiBackend
         this.rootBackend    = rootBackend;
     }
     
-    public override void Dispose() {
-        base.Dispose();
+    protected internal override void Shutdown() {
+        base.Shutdown();
     }
     
     public CpuGuiBatch CreateGuiBatch(GuiHost host, SessionId sessionId, int maxVertices, SessionTimer? timer = null, UiType uiType = UiType.None) {

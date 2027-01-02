@@ -53,9 +53,9 @@ public sealed class Sdl3GpuBackend : SmGuiBackend
         pipelines = Sdl3Pipeline.CreatePipelines(device, targetFormat);
     }
 
-    public override void Dispose()
+    protected override void Shutdown()
     {
-        base.Dispose();
+        base.Shutdown();
         
         foreach (var pipeline in pipelines) {
             SDL.ReleaseGPUGraphicsPipeline(device, pipeline);

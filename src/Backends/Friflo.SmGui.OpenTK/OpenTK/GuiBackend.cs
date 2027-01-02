@@ -24,7 +24,7 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
         vao             = CreateVao();
     }
 
-    public override void Dispose()
+    protected override void Shutdown()
     {
         if (isDisposed) {
             return;
@@ -36,7 +36,7 @@ public sealed class OpenTkGuiBackend : SmGuiBackend
         if (shaderProgram != 0) {
             GL.DeleteProgram(shaderProgram);
         }
-        base.Dispose();
+        base.Shutdown();
     }
 
     public OpenTkBatch CreateBatch(GuiHost host, int maxVertices)

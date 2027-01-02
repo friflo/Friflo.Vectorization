@@ -101,10 +101,9 @@ public sealed class SkiaGuiElement : SKGLElement
     {
         Loaded      -= OnLoaded;
         Unloaded    -= OnUnloaded;
-        localHost.Shutdown(app, batch);
+        localHost.Shutdown(app, batch, guiBackend);
         app = null;
         batch = null;
-        guiBackend?.Dispose();
         guiBackend = null;
         inputKeys?.Dispose();
         inputKeys = null;
