@@ -65,7 +65,7 @@
   
   <ItemGroup>
     <ProjectReference Include="..\..\Friflo.SmGui\Friflo.SmGui.csproj" />
-    <PackageReference Include="SDL3-CS" Version="3.4.20" />
+    <PackageReference Include="SDL3-CS" Version="3.4.22" />
   </ItemGroup>
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
