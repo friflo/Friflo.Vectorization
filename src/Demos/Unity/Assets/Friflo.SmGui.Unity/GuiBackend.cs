@@ -22,13 +22,13 @@ public sealed class UnityGuiBackend : SmGuiBackend
         pipeline = SmGuiPipeline.Instance;
     }
 
-    public override void Dispose()
+    protected override void Shutdown()
     {
         if (isDisposed) {
             return;
         }
         isDisposed = true;
-        base.Dispose();
+        base.Shutdown();
     }
 
     public UnityBatch CreateBatch(GuiHost host, int maxVertices)

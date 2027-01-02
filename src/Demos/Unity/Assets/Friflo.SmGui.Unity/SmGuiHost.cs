@@ -157,10 +157,9 @@ public sealed partial class SmGuiHost : MonoBehaviour,
         FreeOffscreenTarget();
         cmdBuf?.Release();
         cmdBuf = null;
-        LocalHost.Shutdown(app, batch);
+        LocalHost.Shutdown(app, batch, guiBackend);
         app = null;
         batch = null;
-        guiBackend?.Dispose();
         guiBackend = null;
     }
 

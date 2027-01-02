@@ -18,13 +18,13 @@ public sealed class GodotGuiBackend : SmGuiBackend
         this.pipeline = pipeline;
     }
 
-    public override void Dispose()
+    protected override void Shutdown()
     {
         if (isDisposed) {
             return;
         }
         isDisposed = true;
-        base.Dispose();
+        base.Shutdown();
     }
 
     public GodotBatch CreateBatch(GuiHost host, int maxVertices)
