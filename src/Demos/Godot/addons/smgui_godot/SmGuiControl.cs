@@ -57,7 +57,7 @@ public partial class SmGuiControl : Control
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
-            App?.Shutdown();
+            localHost.Shutdown(app);
             App = null;
             batch?.Dispose();
             batch = null;

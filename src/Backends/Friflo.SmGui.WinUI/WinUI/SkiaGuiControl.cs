@@ -134,7 +134,7 @@ public sealed class SkiaGuiControl : SKSwapChainPanel
     
     public void Dispose()
     {
-        app?.Shutdown();
+        localHost.Shutdown(app);
         app = null;
         batch?.Dispose();
         batch = null;
