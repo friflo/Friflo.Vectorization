@@ -39,8 +39,9 @@ public sealed class KniGui
     {
         using var stats = new FrameStatsScope(batch);
         
-        var width   = device.PresentationParameters.BackBufferWidth;
-        var height  = device.PresentationParameters.BackBufferHeight;
+        var parameters = device.PresentationParameters;
+        var width   = parameters.BackBufferWidth;
+        var height  = parameters.BackBufferHeight;
         
         input.UpdateInput(localHost);
         localHost.NewFrame();
