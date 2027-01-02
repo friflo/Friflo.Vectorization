@@ -12,7 +12,7 @@ namespace Friflo.SmGui.Session;
 
 internal sealed class LocalSession : SmSession
 {
-    public LocalSession(SmClient client, GuiHost host, SessionKeys keys) : base(client, host, keys) { }
+    internal LocalSession(SmClient client, GuiHost host, SessionKeys keys) : base(client, host, keys) { }
 
     protected internal override SmBatch         Batch   => throw new NotImplementedException();
     
@@ -27,7 +27,7 @@ internal sealed class LocalClient : SmClient
 {
     private readonly LocalHost? localHost;
     
-    public LocalClient(SmSessionLoop loop)
+    internal LocalClient(SmSessionLoop loop)
         : base(loop)
     {
         localHost = loop.localHost;
