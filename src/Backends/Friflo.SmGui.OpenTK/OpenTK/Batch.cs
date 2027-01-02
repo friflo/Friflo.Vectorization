@@ -85,7 +85,7 @@ public sealed class OpenTkBatch : SmBatch
 
             var tex = (OpenTkTexture)cmd.texture.native;
             GL.BindTexture(TextureTarget.Texture2D, tex.TextureId);
-            ApplySamplerFilter(tex.TextureId, cmd.samplerFilter);
+            ApplySamplerFilter(cmd.samplerFilter);
 
             int indexCount  = cmd.indexView.length;
             int indexOffset = cmd.indexView.offset * sizeof(uint);
@@ -136,7 +136,7 @@ public sealed class OpenTkBatch : SmBatch
         }
     }
 
-    private static void ApplySamplerFilter(int textureId, SamplerFilter filter)
+    private static void ApplySamplerFilter(SamplerFilter filter)
     {
         var glFilter = filter == SamplerFilter.Nearest
             ? TextureMinFilter.Nearest
