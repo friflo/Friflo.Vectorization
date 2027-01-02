@@ -24,6 +24,7 @@ var webApp = HttpUtils.CreateWebApplication(new IPEndPoint(IPAddress.IPv6Any, 80
 webApp.UseWebSocketGuiSessions(config, new Uri("https://localhost:8081"));
 webApp.UseSignaling(signaling);
 HttpUtils.Start(webApp);
-    
-loop.Run(); // Blocks Main-Thread
+
+var runner = new LoopRunner(loop);
+runner.Run(); // Blocks Main-Thread
 

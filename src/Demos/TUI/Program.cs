@@ -77,7 +77,8 @@ loop.UseConsoleTuiSession();
 // TCP server for Terminal Emulator sessions.  source: TerminalUtils.cs
 loop.UseTerminalTuiSessions(new IPEndPoint(IPAddress.IPv6Any, 9000));
 
-loop.Run(); // Blocks Main-Thread directly
+var runner = new LoopRunner(loop);
+runner.Run(); // Blocks Main-Thread directly
 
 HttpUtils.Stop(webApp);
 client.Close();

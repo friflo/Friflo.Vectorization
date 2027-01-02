@@ -62,7 +62,7 @@ public delegate void SessionsChanged(SessionsChangedArgs args);
 /// Use <see cref="Run"/> to let the loop run automatically (ideal for console and terminal applications).<br/>
 /// Alternatively, call <see cref="IterateSessions"/> periodically if your application manages its own custom event loop, such as a game loop.
 /// </remarks>
-public sealed partial class SmSessionLoop : IDisposable
+public sealed partial class SmSessionLoop
 {
     public   readonly   AssetResources          resources;
     public              IAppConfig              Config              => config;
@@ -130,7 +130,7 @@ public sealed partial class SmSessionLoop : IDisposable
     /// <summary>
     /// Note: Must be called from loop (main) thread.
     /// </summary>
-    public void Dispose()
+    internal void Shutdown()
     {
         if (isDisposed) {
             return;

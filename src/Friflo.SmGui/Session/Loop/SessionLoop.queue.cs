@@ -6,7 +6,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
-
+// ReSharper disable ConvertToPrimaryConstructor
 // ReSharper disable InlineTemporaryVariable
 // ReSharper disable SuggestVarOrType_SimpleTypes
 // ReSharper disable SwitchStatementMissingSomeEnumCasesNoDefault
@@ -14,9 +14,31 @@ using System.Threading;
 namespace Friflo.SmGui.Session;
 
 
+public sealed class LoopRunner
+{
+    private readonly    SmSessionLoop   loop;
+
+    public LoopRunner(SmSessionLoop loop) {
+        this.loop = loop;
+    }
+    
+    public void Run()
+    {
+        try {
+            loop.Run();
+        }
+        finally {
+            loop.Shutdown();
+        }
+    }
+    
+    public void Shutdown() => loop.Shutdown();
+}
+
+
 public partial class SmSessionLoop
 {
-    public void Run()
+    internal void Run()
     {
         ObjectDisposedException.ThrowIf(isDisposed, this);
         if (sessionThreadId != Environment.CurrentManagedThreadId) throw InvalidThreadException();

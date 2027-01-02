@@ -40,13 +40,14 @@ public class Cli : IDisposable
 
     public void Run() {
         Help();
-        _ = Task.Run(ReadConsoleLoopAsync);
-        loop.Run();
+        var runner = new LoopRunner(loop);
+        _ = Task.Run(() => ReadConsoleLoopAsync(runner));
+        runner.Run();
     }
     
     private bool running = true;
     
-    private async Task ReadConsoleLoopAsync()
+    private async Task ReadConsoleLoopAsync(LoopRunner runner)
     {
         while (running) {
             await ThreadPoolAwaiter.SwitchToAsync();    // ensure running on ThreadPool worker thread
@@ -57,7 +58,7 @@ public class Cli : IDisposable
             await ExecuteCommandAsync(cmd);             // <- now running on main (loop) thread here
         }
         await Cout.WriteLineAsync($"exiting");
-        loop.Dispose();
+        runner.Shutdown();
     }
     
     // ----------------------------- commands ----------------------------- 

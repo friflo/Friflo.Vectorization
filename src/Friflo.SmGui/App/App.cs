@@ -45,8 +45,9 @@ public abstract class SmGuiApp
         };
     }
     
-    public void Shutdown() {
-        SessionLoop.Dispose();
+    public void Shutdown()
+    {
+        SessionLoop.Shutdown();
         Dispose();
     }
     
