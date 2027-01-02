@@ -135,9 +135,8 @@ public sealed class SkiaGuiView : ContentView
     
     private void Dispose()
     {
-        localHost.Shutdown(app);
+        localHost.Shutdown(app, batch);
         app = null;
-        batch?.Dispose();
         batch = null;
         guiBackend?.Dispose();
         guiBackend = null;

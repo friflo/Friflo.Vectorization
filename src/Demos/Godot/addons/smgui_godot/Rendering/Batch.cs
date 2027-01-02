@@ -214,7 +214,7 @@ public sealed class GodotBatch : SmBatch
         targetHeight = 0;
     }
 
-    public override void Dispose()
+    protected override void Dispose()
     {
         /* foreach (var cachedRid in uniformSetCache.Values) {
             if (cachedRid.IsValid) {
