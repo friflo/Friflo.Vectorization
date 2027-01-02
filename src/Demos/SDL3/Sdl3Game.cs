@@ -31,7 +31,7 @@ public class Sdl3Game : Sdl3GpuWindow
         SDL.ShowWindow(Window);
         
         var format = SDL.GPUShaderFormat.SPIRV | SDL.GPUShaderFormat.DXIL | SDL.GPUShaderFormat.MetalLib;
-        const bool debugMode = false; // true improves performance by ~50%
+        const bool debugMode = false; // false improves performance by ~50%
         gpuDevice = SDL.CreateGPUDevice(format, debugMode, null);
         if (gpuDevice == 0) throw new InvalidOperationException($"CreateGPUDevice failed: {SDL.GetError()}");
         
