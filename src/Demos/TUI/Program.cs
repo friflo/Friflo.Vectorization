@@ -71,13 +71,14 @@ webApp.MapGet("/api/speed", async () => {
 });
 HttpUtils.Start(webApp);
 
+var runner = new LoopRunner(loop);
+
 // Acquire stdin/stdout for Console session
-loop.UseConsoleTuiSession();
+runner.UseConsoleTuiSession();
 
 // TCP server for Terminal Emulator sessions.  source: TerminalUtils.cs
-loop.UseTerminalTuiSessions(new IPEndPoint(IPAddress.IPv6Any, 9000));
+runner.UseTerminalTuiSessions(new IPEndPoint(IPAddress.IPv6Any, 9000));
 
-var runner = new LoopRunner(loop);
 runner.Run(); // Blocks Main-Thread directly
 
 HttpUtils.Stop(webApp);

@@ -15,12 +15,12 @@ namespace Friflo.SmGui.Session;
 
 public static class SmConsoleExtensions
 {
-    public static SmSessionLoop UseConsoleTuiSession(this SmSessionLoop loop, CancellationToken cancellationToken = default)
+    public static LoopRunner UseConsoleTuiSession(this LoopRunner runner, CancellationToken cancellationToken = default)
     {
-        var consoleClient = new ConsoleClient(loop);
+        var consoleClient = new ConsoleClient(runner.loop);
         _ = consoleClient.HandleConsoleIOAsync(cancellationToken);
         
-        return loop;
+        return runner;
     }
 }
 

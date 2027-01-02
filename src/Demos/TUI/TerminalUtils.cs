@@ -6,11 +6,11 @@ using Friflo.SmGui.Session;
 // ReSharper disable CheckNamespace
 internal static class TerminalUtils
 {
-    internal static SmSessionLoop UseTerminalTuiSessions(this SmSessionLoop loop, IPEndPoint endPoint)
+    internal static LoopRunner UseTerminalTuiSessions(this LoopRunner runner, IPEndPoint endPoint)
     {
-        _ = Task.Run(() => RunTcpServerAsync(loop, endPoint));
+        _ = Task.Run(() => RunTcpServerAsync(runner.loop, endPoint));
         
-        return loop;
+        return runner;
     }
     
     private static async Task RunTcpServerAsync(SmSessionLoop loop, IPEndPoint endPoint)

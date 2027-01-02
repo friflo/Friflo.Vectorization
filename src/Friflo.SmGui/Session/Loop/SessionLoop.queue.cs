@@ -16,7 +16,7 @@ namespace Friflo.SmGui.Session;
 
 public sealed class LoopRunner
 {
-    private readonly    SmSessionLoop   loop;
+    public readonly SmSessionLoop loop;
 
     public LoopRunner(SmSessionLoop loop) {
         this.loop = loop;
