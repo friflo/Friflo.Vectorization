@@ -58,7 +58,7 @@ public class GuiHost
         this.clientAction = clientAction ?? throw new ArgumentNullException(nameof(clientAction));
     }
     
-    public void Dispose()
+    internal void Shutdown()
     {
         windows.Clear();
         windowOrder.Clear();
@@ -93,6 +93,7 @@ public class GuiHost
     }
 }
 
+
 /// <summary>
 /// Used exclusively by the app shell to push keyboard and mouse events to a GUI for a local backend.
 /// </summary>
@@ -115,9 +116,14 @@ public sealed class LocalHost : GuiHost
     public     void AddMousePositionState(float x, float y)                 => input.AddMousePositionState(x, y);
     public     void AddMouseButtonState  (SmMouseButton button, bool down)  => input.AddMouseButtonState(button, down);
     
-
     
     internal void InvalidateLocalView() {
         LocalViewInvalidated?.Invoke();
+    }
+    
+    public void Shutdown(SmGuiApp? app)
+    {
+        Shutdown();
+        app?.Shutdown();
     }
 }

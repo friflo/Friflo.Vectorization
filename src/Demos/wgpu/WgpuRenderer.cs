@@ -21,7 +21,6 @@ public sealed class WgpuRenderer : IWgpuRenderer
 
     public void OnShutdown()
     {
-        app?.Shutdown();
         batch?.Dispose();
     }
     

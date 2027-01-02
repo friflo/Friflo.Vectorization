@@ -52,7 +52,7 @@ public sealed class RaylibGui
 
     public void Dispose()
     {
-        App?.Shutdown();
+        localHost.Shutdown(App);
         App = null;
         batch?.Dispose();
         batch = null;

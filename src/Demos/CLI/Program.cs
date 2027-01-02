@@ -31,7 +31,7 @@ public static class CliRunner
     {
         var cli = new Cli(title, createGuiApp);
         cli.Run();
-        cli.Dispose();
+        cli.Shutdown();
         return 0;
     }
 }

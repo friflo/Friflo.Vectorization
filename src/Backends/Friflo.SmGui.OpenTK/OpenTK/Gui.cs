@@ -53,7 +53,7 @@ public sealed class OpenTkGui
 
     public void Dispose()
     {
-        App?.Shutdown();
+        localHost.Shutdown(App);
         App = null;
         batch?.Dispose();
         batch = null;

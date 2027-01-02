@@ -14,7 +14,7 @@ namespace CLI;
 /// Minimal CLI implementation supporting remote browser sessions.<br/>
 /// Copy this class to customize it, or subclass it and override <see cref="ExecuteCommandAsync"/>.
 /// </summary>
-public class Cli : IDisposable
+public class Cli
 {
     private readonly        CpuBackend      guiBackend;
     private readonly        SmGuiApp        app;
@@ -32,9 +32,9 @@ public class Cli : IDisposable
         Cout.WriteLine($"WebRTC: {loop.Config.WebRtcApp}");
     }
     
-    public void Dispose()
+    public void Shutdown()
     {
-        app.Shutdown();
+        localHost.Shutdown(app);
         guiBackend.Dispose();
     }
 

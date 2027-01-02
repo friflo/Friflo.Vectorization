@@ -109,7 +109,7 @@ public class SkiaGuiControl : SKGLControl
 
     protected override void Dispose(bool disposing) {
         if (disposing) {
-            app?.Shutdown();
+            localHost.Shutdown(app);
             app = null;
             batch?.Dispose();
             batch = null;

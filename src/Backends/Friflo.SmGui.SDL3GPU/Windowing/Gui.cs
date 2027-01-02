@@ -56,7 +56,7 @@ public sealed class Sdl3GpuGui
 
     public void Dispose()
     {
-        App?.Shutdown();
+        localHost.Shutdown(App);
         App = null;
         batch?.Dispose();
         batch = null;
